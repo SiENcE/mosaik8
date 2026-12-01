@@ -780,6 +780,11 @@ module "rooms" {
                     var bh: u8 = clips.meta_h(fk)
                     bh = bh * 8
                     entity.set_box(slot, bw, bh)
+                    var sbw: u8 = clips.meta_w(fk)
+                    sbw = sbw * 8
+                    var sbh: u8 = clips.meta_h(fk)
+                    sbh = sbh * 8
+                    actor.set_box(slot, sbw, sbh, 0, 0)
                     slot += 1
                     core.music_pump()
                 }
@@ -989,6 +994,7 @@ module "rooms" {
         player.set_interact_gate(entity.probe)
         canim.set_player(scenes.KIND_PLAYER)
         core.set_anim(canim.tick_all)
+        player.set_actor_block(actor.blocked)
         if platform == "sms" or platform == "gamegear" {
             core.set_redraw(redraw)
             core.set_redraw_cols(redraw_cols)

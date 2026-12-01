@@ -253,11 +253,57 @@ def test_generator_is_opt_in():
           "... including a world whose actors have no On Interact script")
 
 
+def test_kind_without_hitbox_falls_back():
+    """A kind with no [hitbox.<kind>] section, in a world that authors some,
+    blocks over its DRAWN rectangle, as every kind does in a world that
+    authors none. Until 2026-12-01 it got an all-zero row, which is "does
+    not block": one authored hitbox made every other kind walk-through
+    (found by vm-fjaum's collision check, C1f)."""
+    print("\n[a kind with no hitbox section falls back to the drawn rectangle]")
+    kinds = {0, 1, 2, 3}                      # 1 authored, 2 solid = false, 0 / 3 none
+    boxes = {1: (16, 8, 0, 8), 2: (0, 0, 0, 0)}
+    uni = dict(CLIPS, per_kind_size=False)
+    u = emit_rooms_mos(dict(BASE, clips=uni, solid_actors=True, nkinds=4,
+                            kind_boxes=boxes, kind_id_set=kinds))
+    check("const KBW: array[u8, 4] = [ 16, 16, 0, 16 ]" in u
+          and "const KBH: array[u8, 4] = [ 16, 8, 0, 16 ]" in u
+          and "const KBY: array[u8, 4] = [ 0, 8, 0, 0 ]" in u,
+          "uniform world: a kind with no section gets the drawn 2x2 rectangle "
+          "in its row; the authored box and solid = false keep theirs")
+    check("KBD" not in u, "... baked into the table: no run-time branch")
+    n = emit_rooms_mos(dict(BASE, solid_actors=True, nkinds=4,
+                            kind_boxes=boxes, kind_id_set=kinds))
+    check("const KBW: array[u8, 4] = [ 8, 16, 0, 8 ]" in n
+          and "const KBH: array[u8, 4] = [ 8, 8, 0, 8 ]" in n,
+          "no clips module: 8 x 8, the box a world without sections registers")
+    m = emit_rooms_mos(dict(BASE, clips=dict(CLIPS), solid_actors=True, nkinds=4,
+                            kind_boxes=boxes, kind_id_set=kinds))
+    check("const KBD: array[u8, 4] = [ 1, 0, 0, 1 ]" in m
+          and "if KBD[fk] == 1 {" in m and "var dbw: u8 = clips.meta_w(fk)" in m
+          and "actor.set_box(slot, dbw, dbh, 0, 0)" in m,
+          "mixed sizes: the kinds without a section read clips.meta_w / meta_h "
+          "at run time (KBD flags them)")
+    full = emit_rooms_mos(dict(BASE, clips=dict(CLIPS), solid_actors=True, nkinds=4,
+                               kind_boxes={0: (8, 8, 0, 0), 1: (16, 8, 0, 8),
+                                           2: (0, 0, 0, 0), 3: (8, 8, 0, 0)},
+                               kind_id_set=kinds))
+    old = emit_rooms_mos(dict(BASE, clips=dict(CLIPS), solid_actors=True, nkinds=4,
+                              kind_boxes={0: (8, 8, 0, 0), 1: (16, 8, 0, 8),
+                                          2: (0, 0, 0, 0), 3: (8, 8, 0, 0)}))
+    check(full == old and "KBD" not in full,
+          "every kind authored: the module is the one generated before the fix")
+    gap = emit_rooms_mos(dict(BASE, clips=uni, solid_actors=True, nkinds=4,
+                              kind_boxes=boxes, kind_id_set={1, 2, 3}))
+    check("const KBW: array[u8, 4] = [ 0, 16, 0, 16 ]" in gap,
+          "an id that names no kind keeps the zero row")
+
+
 def main():
     test_opcode_lockstep()
     test_event_lowering_and_refvm()
     test_runtime_sources()
     test_generator_is_opt_in()
+    test_kind_without_hitbox_falls_back()
     print()
     if _FAILED:
         print("SOME CHECKS FAILED (%d)" % len(_FAILED))

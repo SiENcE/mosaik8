@@ -4,8 +4,8 @@
 One section of the generated `rooms` module. `emit(c, L)` appends its
 lines to `L`, reading the derived world shape off the RoomsCtx `c`
 (see rooms.context)."""
-from .config import (BKG_TILES, _dim_h, _dim_w, _meta_h, _meta_w, _rowlim,
-                     _wants_boxes)
+from .config import (BKG_TILES, _dim_h, _dim_w, _kind_box_rows, _meta_h, _meta_w,
+                     _rowlim, _wants_boxes)
 
 
 # The two `trigger.add` forms. `vm.trigger` FORKS on whether a world binds an On
@@ -647,7 +647,20 @@ def emit(c, L):
             # probes with. So a projectile game registers it whether or not its
             # actors block - without that a 16x16 enemy is only shootable
             # through the 8x8 cell at its top-left corner.
-            if info.get("kind_boxes"):
+            if info.get("kind_boxes") and _kind_box_rows(info)[1]:
+                # A kind with no [hitbox] section in a world that MIXES
+                # sizes: its drawn rectangle, read at run time (KBD flags it;
+                # config._kind_box_rows). Every other kind: its table row.
+                L += [ind + "if KBD[fk] == 1 {",
+                      ind + "    var dbw: u8 = %s" % _meta_w(info, "fk"),
+                      ind + "    dbw = dbw * 8",
+                      ind + "    var dbh: u8 = %s" % _meta_h(info, "fk"),
+                      ind + "    dbh = dbh * 8",
+                      ind + "    actor.set_box(slot, dbw, dbh, 0, 0)",
+                      ind + "} else {",
+                      ind + "    actor.set_box(slot, KBW[fk], KBH[fk], KBX[fk], KBY[fk])",
+                      ind + "}"]
+            elif info.get("kind_boxes"):
                 L.append(ind + "actor.set_box(slot, KBW[fk], KBH[fk], "
                                "KBX[fk], KBY[fk])")
             elif clips:

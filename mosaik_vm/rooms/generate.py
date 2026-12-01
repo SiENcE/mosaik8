@@ -993,6 +993,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
             box = (0, 0, 0, 0)          # authored NON-blocking
         kboxes[kmap[kname]] = tuple(max(0, min(255, v)) for v in box)
     info["kind_boxes"] = kboxes
+    info["kind_id_set"] = set(kmap.values())     # a kind with no section: config._kind_box_rows
     info["nkinds"] = (max(kmap.values()) + 1) if kmap else 0
     # Register the box-HEIGHT seam only when the generated scripts module
     # actually provides it. Read from the emitted file rather than inferred, so

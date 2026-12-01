@@ -18,7 +18,10 @@ is APPEND-ONLY and each chapter has a LEVEL CAP its new moves sit above:
   moves the stage-1 kind learned by then (a refracting Fjaum never runs the
   new kind's rows at or under that level);
 - each line learns a 4th move at level 10 (its element's new move, 90
-  accuracy), so "FORGET WHICH?" first shows with Chapter 2's first new move.
+  accuracy), so "FORGET WHICH?" first shows with Chapter 2's first new move;
+- Chapter 1 SHIPPED (2026-12-01): its learnset rows are frozen (its kinds,
+  at or under L15, in table order, by digest); a later chapter appends its
+  rows above 15.
 
 The fixes from the docs pass ride here too, each run in the reference VM:
 the starter is SEEN and OWNED, the pause menu's TONIC heals the LEAD, a won
@@ -57,6 +60,14 @@ ARRAYS = {"p_sp": 3, "p_lv": 3, "p_hp": 3, "p_xp": 3, "p_st": 3, "p_mv": 12,
           "p_pu": 12, "it_gem": 9}
 CAP = 15
 LV4 = 10
+# Chapter 1 SHIPPED (2026-12-01): its learnset rows FROZEN. Every row of a
+# Chapter 1 kind (ids 0..21) at or under its cap, in table order, by digest.
+# `learn_new` teaches only the rows of the exact level reached, so a row a
+# later chapter put AT OR UNDER L15 for one of these kinds would never reach a
+# carried Fjaum (and `learn_moves` keeps the first four rows in table order);
+# a later chapter appends its rows ABOVE 15, which leaves the digest alone.
+CH1_KINDS, CH1_CAP = 22, 15
+CH1_LEARNSET = (88, "5f326b5f7dc5930be1d2cb4dbce9a0acb8f54136")
 ALWAYS = lambda: 0  # noqa: E731
 BASE = {"m_atk": 5, "m_foc": 5, "f_atk": 5, "f_foc": 5, "f_def": 5, "m_def": 5,
         "f_el": 4, "m_el": 4, "f_hp": 99, "f_mhp": 99, "m_hp": 99, "m_mhp": 99}
@@ -101,6 +112,11 @@ def level_cap(g):
     ls = g.tab["learnset"]["rows"]
     check("every learnset row is at or under the cap (nothing out of reach)",
           all(r[1] <= cap for r in ls), [r for r in ls if r[1] > cap])
+    ch1 = [r for r in ls if r[0] < CH1_KINDS and r[1] <= CH1_CAP]
+    check("Chapter 1's %d learnset rows (its kinds, at or under L%d) are the shipped ones, "
+          "in order" % (CH1_LEARNSET[0], CH1_CAP),
+          (len(ch1), hashlib.sha1(repr(ch1).encode()).hexdigest()) == CH1_LEARNSET,
+          (len(ch1), hashlib.sha1(repr(ch1).encode()).hexdigest()))
     w = g.tab["wild"]
     top = max(r[col(w, "lv")] + r[col(w, "span")] - 1 for r in w["rows"])
     tp = [r[1] for r in g.tab["tparty"]["rows"] if r[0] != 255]

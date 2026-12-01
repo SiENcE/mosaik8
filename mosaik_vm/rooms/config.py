@@ -174,6 +174,44 @@ def _wants_boxes(info):
     return bool(info.get("solid_actors") or info.get("uses_projectile"))
 
 
+def _kind_box_rows(info):
+    """The per-kind box table (`KBW`/`KBH`/`KBX`/`KBY` rows, one per kind
+    id) and the kind ids whose box is decided at RUN time.
+
+    A kind with a `[hitbox.<kind>]` section gets its authored box (all zero
+    for `solid = false`). A kind WITHOUT one gets what a world that authors no
+    section gives every actor: the drawn rectangle (`_meta_w` / `_meta_h`,
+    the one size decider), or 8 x 8 with no clips module. Until 2026-12-01
+    such a kind got an all-zero row, which is "does not block": one authored
+    hitbox made every other kind walk-through. A uniform world bakes the
+    rectangle into the row; a world that MIXES sizes knows it only through
+    `clips.meta_w(kind)`, so those kinds are returned for a run-time branch.
+    Ids that name no kind keep the zero row, so a world that authors every
+    kind (or none) is byte-identical.
+    """
+    kboxes = info.get("kind_boxes") or {}
+    kinds = info.get("kind_id_set") or set()
+    nk = max(1, int(info.get("nkinds") or 0))
+    clips = info.get("clips") or {}
+    if not clips:
+        drawn = (8, 8, 0, 0)
+    elif not clips.get("per_kind_size"):
+        drawn = (min(255, int(clips.get("meta_w", 1)) * 8),
+                 min(255, int(clips.get("meta_h", 1)) * 8), 0, 0)
+    else:
+        drawn = None
+    rows, late = [], []
+    for k in range(nk):
+        if k in kboxes or k not in kinds:
+            rows.append(kboxes.get(k, (0, 0, 0, 0)))
+        elif drawn:
+            rows.append(drawn)
+        else:
+            rows.append((0, 0, 0, 0))
+            late.append(k)
+    return rows, late
+
+
 # The VM8 runtime slot pools, and the sizes `lib/vm` ships with. A project
 # raises them with `[build] actor_pool` / `trigger_pool` (mosaik.toml), which
 # feeds the same numbers to the compiler as integer defines -- so the refusal

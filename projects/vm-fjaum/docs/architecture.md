@@ -49,7 +49,7 @@ python tests/fjaum_chapter1_test.py                     # likewise every tests/f
 
 `--project DIR` (on `verify.py` and every test module except
 `fjaum_core_data_test.py`) runs the same checks on a copy of the project, which
-is how the checks are mutation-tested. `tests/run_all.py` picks up all five
+is how the checks are mutation-tested. `tests/run_all.py` picks up all eight
 test modules and `tests/project_verify_test.py` runs `verify.py`. Section 10
 says what each covers.
 
@@ -135,6 +135,15 @@ two on the Ridgeway, each with an On Enter and an On Leave), `wren_spot` on
 Mossway's path below Wren, and `hew_gate` over the thorn bush and the air
 above it.
 
+**Collision.** Each room's `collision` layer is the wall map: a cell is solid
+or clear, and the player's 16x16 body is refused a step when any cell it
+would overlap is solid. People are solid too (`studio.toml [scenes]
+solid_actors`): in a top-down room the player stops flush against an NPC's
+16x16 box, and every NPC walk (the kid's stroll, Wren's step towards the
+player) carries `collide_with = 3`, so it stops at a wall cell or at the
+player instead of walking through. On the Ridgeway, the side-view room,
+figures do not block: the engine's platform rule.
+
 ## 4. Scripts
 
 Field and battle are split by file, not by room: `field.evt.toml` holds
@@ -159,7 +168,7 @@ party and fill move slots. Both compile into one blob.
 | --- | --- |
 | `mom_talk` | no party: points the player to the Elder; else heals the party |
 | `elder_talk` | no party: the starter menu (MOSSLING / EMBERKIT / BUBBUN), sets Wren's species (`rv_sp`) to the one strong against the pick, fills party slot 0 at level 5 with a random facet (EVEN included) and its moves, and marks it SEEN and OWNED; else heals the party and calls `dex_reward` |
-| `kid_talk`, `kid_walk` | two tips; a looping stroll |
+| `kid_talk`, `kid_walk` | two tips; a looping stroll that stops at walls and at the player |
 | `rival_talk`, `wren_spot` | Wren: without a party the spot trigger turns the player back; with one and `flags` bit 0 clear he challenges (emote, `trn = 0`, `trainer_start`) |
 | `farmhand_talk`, `forager_talk`, `pilgrim_talk`, `alpinist_talk`, `keeper_talk` | one shape each: no party, "COME BACK WITH A FJAUM!"; not beaten, the emote, the challenge, `trn`, `trainer_start`; beaten, the line after |
 | `shop_talk`, `shop_run`, `give_item` | `shop = 0`, the buy loop over the `shops` / `wares` tables, item ids 0 tonic, 1 shard, 2 glint shard, 3 prism shard |
@@ -515,4 +524,49 @@ prepared heap, with text boxes dismissed and menus answered from a queue
 | `fjaum_battle_systems_test.py` | status both ways, stat stages, the catch tiers, refraction, move uses, a whole battle |
 | `fjaum_core_systems_test.py` | facets, gems and sockets, trainers by table, the Dex and the Elder's rewards, gold and the shop, learning on level-up, a whole run |
 | `fjaum_chapter1_test.py` | the encounter tables, the counted grass, the Chapter 1 trainers and the Keeper, the six newer species (rows, learnsets, HUD spelling, refraction), the party order (LEAD), "forget which?", Hew and the world data it depends on |
-| `fjaum_carry_over_test.py` | carrying over: the append-only ids, the pinned heap and `save_version`, the level cap and every level under it, the 4th move at 10, the refraction rule; and the starter's Dex bits, the TONIC on the lead, XP from `species.xp`, a miss |
+| `fjaum_carry_over_test.py` | carrying over: the append-only ids, the pinned heap and `save_version`, the level cap and every level under it, Chapter 1's learnset rows frozen, the 4th move at 10, the refraction rule; and the starter's Dex bits, the TONIC on the lead, XP from `species.xp`, a miss |
+
+### The collision check (`tests/fjaum_collision_test.py`, a Game Boy ROM)
+
+Every room's collision, measured on a `--debug` Game Boy build (PyBoy, in a
+child process), in three pairs:
+
+1. **The player against the walls.** In each top-down room the body walks
+   every 8-px position it can reach, trying all four directions from each;
+   the same walk is predicted from the room's `collision` layer and the ROM
+   must agree probe for probe (an open step arrives, a refused one does not
+   move). The Ridgeway is crossed east and back, jumping: the body never
+   enters a solid cell and stands only on solid ground.
+2. **The NPCs against the walls.** Every NPC's box, read off the ROM after
+   its room loads, lies on clear cells (on the Ridgeway, on the ground), and
+   the kid's stroll never enters a solid cell.
+3. **The NPCs against the player.** From each side of each NPC the player
+   walks into it and stops flush, never overlapping; the kid walking into a
+   player on its path never overlaps it.
+
+Two data checks keep the collision honest about the picture: each room's
+collision rows are pinned by digest (a changed digest means the walls moved:
+look at the room, then re-pin), and no tile drawn under a solid cell is also
+under a cell the body can cover, except each room's listed stand-off tiles
+(plain ground left solid on purpose, such as the grass row in front of
+Mossway's two ledges).
+
+### The playthrough (`tests/fjaum_playthrough_test.py`, the reference VM)
+
+Chapter 1 played through once per starter, on five seeds each: the game's
+own scripts in story order on ONE heap carried from each to the next
+(the title's NEW GAME, the Elder's starter, Wren, the farmhand, the forager,
+the pilgrim, the Moss Keeper, the alpinist, HEW at the thorn bush). A lost
+battle sends the player home healed, as the game does; the player then
+trains in the tall grass (`encounter_tick`, then the battle) and tries
+again, and heals at home (`mom_talk`) before each trainer. A starter that is
+not a leaf kind buys SHARDs at the shop and catches a leaf one (HEW needs
+it), weakening it below half its HP first. The battle's menus are answered
+in its own order: FIGHT with the hardest-hitting move that has uses left,
+CATCH a leaf foe while one is wanted.
+
+Every run must win every trainer, earn the MOSS badge and cut the bush, never
+pass the chapter's level cap and never ask "forget which?"; each starter's
+median run must need at most 60 wild battles. Each run's numbers (battles,
+losses, the lead's level at each trainer, the party at the end) are printed:
+the chapter's balance, read off the game.

@@ -898,6 +898,7 @@ event = "actor_move_to"
 actor = 0
 x = 200
 y = 104
+collide_with = 3
 
 [[script.events]]
 event = "wait"
@@ -908,6 +909,7 @@ event = "actor_move_to"
 actor = 0
 x = 152
 y = 104
+collide_with = 3
 
 [[script.events]]
 event = "wait"
@@ -955,6 +957,7 @@ event = "actor_move_to"
 actor = 0
 x = 160
 y = 184
+collide_with = 3
 
 [[script.events.else.then]]
 event = "say"

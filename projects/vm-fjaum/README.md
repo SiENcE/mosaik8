@@ -64,13 +64,19 @@ Notes per console:
 python projects/vm-fjaum/verify.py          # the ROM checks (GB and SMS by default)
 python tests/fjaum_chapter1_test.py         # the Chapter 1 rules on the reference interpreter
 python tests/fjaum_carry_over_test.py       # what a save needs to carry over to Chapter 2
+python tests/fjaum_collision_test.py        # every room's walls and people, on a Game Boy ROM
+python tests/fjaum_playthrough_test.py      # Chapter 1 played through, once per starter
 ```
 
 `verify.py` builds the ROMs and drives them headless through whole power
 cycles: saving and continuing, the doors between the rooms, the people, a
-battle and the thorn bush on the Ridgeway. The `tests/fjaum_*.py` modules run
-the scripts on the reference interpreter (`mosaik_vm.refvm`) and check the
-battle, the data tables and every Chapter 1 system.
+battle and the thorn bush on the Ridgeway. `fjaum_collision_test.py` walks
+every room on a ROM: the player against the walls, the people against the
+walls and against the player. The other `tests/fjaum_*.py` modules run the
+scripts on the reference interpreter (`mosaik_vm.refvm`) and check the
+battle, the data tables and every Chapter 1 system;
+`fjaum_playthrough_test.py` plays the whole chapter with each starter, from
+NEW GAME to the thorn bush cut on the way to the Ridgeway top.
 
 ## Inside
 

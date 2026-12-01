@@ -4,7 +4,8 @@ per-room residency tables and the collision probes.
 One section of the generated `rooms` module. `emit(c, L)` appends its
 lines to `L`, reading the derived world shape off the RoomsCtx `c`
 (see rooms.context)."""
-from .config import HOT_PIN, _SHMUP_DEFAULT_PACE, _dim_h, _dim_w, _meta_h, _meta_w, _wants_boxes
+from .config import (HOT_PIN, _SHMUP_DEFAULT_PACE, _dim_h, _dim_w, _kind_box_rows, _meta_h,
+                     _meta_w, _wants_boxes)
 
 
 def emit(c, L):
@@ -196,12 +197,17 @@ def emit(c, L):
             # id; an all-zero row is a kind that does not block (its `solid =
             # false`), so opting scenery out costs a table row instead of an
             # opcode in every one of its scripts.
-            nk = max(1, int(info.get("nkinds") or 0))
+            # A kind with NO section blocks over its drawn rectangle
+            # (`_kind_box_rows`); in a world that mixes sizes that is a
+            # run-time read, flagged per kind in KBD (emitted only then).
+            rows, late = _kind_box_rows(info)
+            nk = len(rows)
             for col, tbl in ((0, "KBW"), (1, "KBH"), (2, "KBX"), (3, "KBY")):
                 L.append("    const %s: array[u8, %d] = [ %s ]"
-                         % (tbl, nk,
-                            ", ".join(str(kboxes.get(k, (0, 0, 0, 0))[col])
-                                      for k in range(nk))))
+                         % (tbl, nk, ", ".join(str(r[col]) for r in rows)))
+            if late:
+                L.append("    const KBD: array[u8, %d] = [ %s ]"
+                         % (nk, ", ".join("1" if k in late else "0" for k in range(nk))))
         L += ["    const PTILE: u8 = %d" % p["tile"],
               "    const SH_SPEED: u8 = %d" % p["shmup_speed"],
               # the shmup's DEFAULT scroll pace is a genre default, not a [player]
