@@ -61,11 +61,6 @@ mon_screelet_back = "mon_screelet_back"
 mon_quarrapede_back = "mon_quarrapede_back"
 thorns = "thorns"
 
-[audio]
-gb = "vm"
-smsgg = "vm"
-lynx = "off"
-
 [player]
 width = 16
 height = 16
