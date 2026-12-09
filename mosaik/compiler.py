@@ -1,6 +1,7 @@
 """Top-level driver: lex + parse + typecheck + codegen for a program."""
 
 import dataclasses
+import re
 import sys
 
 from .errors import CompileError
@@ -12,6 +13,12 @@ from .platforms import canonical_platform, obj16_effective
 from .stdlib import stdlib_module_names
 from .ast_nodes import *  # noqa: F401,F403  (AST node types used by tree-shaking)
 from .ast_nodes import (Program, Module, FunctionDecl, ASTNode)
+
+
+def _line_of(error):
+    """The `at line N` a lexer / parser message carries, or None."""
+    m = re.search(r"\bat line (\d+)", str(error))
+    return int(m.group(1)) if m else None
 
 
 # Integer defines that size a FIXED RUNTIME POOL in `lib/vm`, with the sizes
@@ -368,11 +375,22 @@ class MosaikCompiler:
             modules = []
             module_files = {}  # module name -> defining file (for diagnostics)
             for filename, source_code in sources:
-                self.lexer = Lexer(source_code)
-                tokens = self.lexer.tokenize()
-                self.parser = Parser(tokens, platform=platform,
-                                     defines=all_defines)
-                ast = self.parser.parse()
+                # A lex / parse failure names the FILE as well as the line:
+                # the parser's own text says only "at line N", so a build
+                # that compiles a dozen modules reported a line of nobody's
+                # file, and an IDE could not jump to it.
+                try:
+                    self.lexer = Lexer(source_code)
+                    tokens = self.lexer.tokenize()
+                    self.parser = Parser(tokens, platform=platform,
+                                         defines=all_defines)
+                    ast = self.parser.parse()
+                except CompileError as located:
+                    located.file = located.file or filename
+                    raise
+                except Exception as parse_error:
+                    raise CompileError(str(parse_error), file=filename,
+                                       line=_line_of(parse_error)) from parse_error
                 for module in ast.modules:
                     if module.name in module_files:
                         raise RuntimeError(

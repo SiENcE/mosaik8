@@ -228,7 +228,23 @@ def test_build_diagnostic_lines():
           "the comparison on line 7 is reported at line 7 (%r)" % diags)
 
 
+def test_parse_error_names_its_file():
+    print("[a lex / parse error names the FILE, not only the line]")
+    # The parser's own text is "... at line N": with a dozen modules in one
+    # build that line belonged to nobody, and the studio could not jump to it.
+    good = ("other.mos", 'module "other" {\n    const K: u8 = 1\n    export K\n}\n')
+    src = MAIN % ("", "") + "\nfunction broken( {\n"
+    line = src.splitlines().index("function broken( {") + 1
+    out, _ = compile_src(src, extra=[good])
+    check(out.startswith("Compilation error: main.mos:%d: " % line),
+          "a parse error reads main.mos:<line> (%r)" % out[:90])
+    out, _ = compile_src(MAIN % ("", ""), extra=[("other.mos", "module \"o\" { ` }")])
+    check(out.startswith("Compilation error: other.mos:1: "),
+          "a lexer error names the file it is in (%r)" % out[:90])
+
+
 def main():
+    test_parse_error_names_its_file()
     test_diagnostic_lines_and_signed_compare()
     test_signed_compare_literals()
     test_build_diagnostic_lines()
