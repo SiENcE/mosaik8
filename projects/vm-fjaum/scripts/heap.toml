@@ -153,6 +153,12 @@ cells = [
     "nm3",
     "pj",
     "lv_cap",
+    "act",
+    "bcont",
+    "f_ton",
+    "bx_a",
+    "bx_b",
+    "bx_x",
 ]
 
 # ARRAYS (E2): name = length, consecutive cells read and
@@ -171,3 +177,6 @@ dex_own = 5
 f_mv = 4
 p_pu = 12
 it_gem = 9
+bx_a = 4
+bx_b = 4
+bx_x = 4

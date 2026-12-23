@@ -41,12 +41,12 @@ PROJECT = bt.project_arg()
 
 # The save-visible ids as Chapter 1 has them. APPEND to a table; never
 # reorder, rename or delete a row (a retired one keeps its place).
-SPECIES = ["mossling", "mossback", "thornwyrm", "emberkit", "kilnbat", "lavamole",
-           "bubbun", "riptusk", "coralisk", "pebblit", "cragoat", "geodrake",
-           "steamoth", "clayfern", "padling", "tessra", "burrbit", "thistlehare",
-           "budwick", "petalisk", "screelet", "quarrapede"]
-MOVES = ["ram", "vine_lash", "douse", "rock_toss", "cinder", "prism", "glower",
-         "brace", "bramble", "undertow", "stonefall", "scorch"]
+SPECIES = ["lyngi", "lyngbak", "lyngorm", "eldi", "eldblaka", "eldvarp",
+           "boli", "bolrosti", "bolkrans", "grjoti", "grjotgeit", "grjotdreki",
+           "glodmol", "leiri", "paddi", "tigla", "borri", "borrhar",
+           "blomi", "blomkragi", "skridla", "skridfot"]
+MOVES = ["stangi", "teinslag", "skvetta", "grjotkast", "neisti", "ljosbrot", "glapa",
+         "herda", "thyrnir", "sogalda", "grjothrun", "svida"]
 GEMS = ["none", "spark", "moss", "tide", "stone", "ember", "mend", "lure", "wind"]
 FACETS = ["even", "fierce", "daring", "stout", "steady", "fleet", "eager", "keen", "wise"]
 TRAINER_FLAGS = {"wren": 0, "moss_keeper": 1, "farmhand": 2, "forager": 3,
@@ -132,7 +132,7 @@ def level_cap(g):
         want = 6 if row[el] == 4 else 8 + row[el]
         if fourth != [want] or len({r[2] for r in mine}) != 4:
             bad4.append((SPECIES[s], mine))
-    check("every kind learns a 4th, NEW move at L%d (its element's; PRISM: GLOWER)" % LV4,
+    check("every kind learns a 4th, NEW move at L%d (its element's; PRISM: GLAPA)" % LV4,
           not bad4, bad4[:3])
     new = moves["rows"][8:12]
     check("the four new moves: elements 0..3, power 24, accuracy 90",
@@ -162,38 +162,38 @@ def xp_and_cap(g):
     print("\n[a won battle: XP from species.xp, and the cap]")
     sp = g.tab["species"]
     xpc = col(sp, "xp")
-    steamoth, pebblit, mossback = 12, 9, 1      # steamoth never refracts
-    vm = battle_won(g, steamoth, 10, 0, pebblit, 3)
-    want = sp["rows"][pebblit][xpc] * 3 // 10 + 4
+    glodmol, grjoti, lyngbak = 12, 9, 1      # glodmol never refracts
+    vm = battle_won(g, glodmol, 10, 0, grjoti, 3)
+    want = sp["rows"][grjoti][xpc] * 3 // 10 + 4
     check("a 60-xp kind at L3 gives %d XP (the old f_lv * 6 + 4)" % want,
           g.said(vm, "battle_foe_fainted") and g.h(vm, "p_xp+0") == want == 3 * 6 + 4,
           g.h(vm, "p_xp+0"))
-    vm = battle_won(g, steamoth, 10, 0, mossback, 4)
-    want = sp["rows"][mossback][xpc] * 4 // 10 + 4
+    vm = battle_won(g, glodmol, 10, 0, lyngbak, 4)
+    want = sp["rows"][lyngbak][xpc] * 4 // 10 + 4
     check("a 90-xp kind at L4 gives %d (it read f_lv * 6 + 4 = 28 before)" % want,
           g.said(vm, "battle_foe_fainted") and g.h(vm, "p_xp+0") == want != 28,
           g.h(vm, "p_xp+0"))
-    vm = battle_won(g, steamoth, CAP, 0, pebblit, 3)
+    vm = battle_won(g, glodmol, CAP, 0, grjoti, 3)
     check("at the cap (L%d): no XP, 'CAN'T GROW PAST L%d YET', the level stays" % (CAP, CAP),
           g.said(vm, "battle_at_cap") and not g.said(vm, "battle_gained_xp")
           and g.h(vm, "p_lv+0") == CAP and g.h(vm, "p_xp+0") == 0,
           (g.h(vm, "p_lv+0"), g.h(vm, "p_xp+0")))
-    vm = battle_won(g, steamoth, CAP - 1, (CAP - 1) * 12 - 1, pebblit, 3)
+    vm = battle_won(g, glodmol, CAP - 1, (CAP - 1) * 12 - 1, grjoti, 3)
     check("one under it, a win reaches L%d, no further, and XP is held at 0" % CAP,
           g.said(vm, "battle_level_up_now") and g.h(vm, "p_lv+0") == CAP
           and g.h(vm, "p_xp+0") == 0, (g.h(vm, "p_lv+0"), g.h(vm, "p_xp+0")))
-    vm = battle_won(g, steamoth, CAP - 1, 20 * 12 * 6, pebblit, 3)
+    vm = battle_won(g, glodmol, CAP - 1, 20 * 12 * 6, grjoti, 3)
     check("...even with XP for many levels (stops at L%d)" % CAP,
           g.h(vm, "p_lv+0") == CAP and g.h(vm, "p_xp+0") == 0, (g.h(vm, "p_lv+0"), g.h(vm, "p_xp+0")))
 
 
 def fourth_move(g):
     print("\n[the 4th move at L10]")
-    mossling = 0
-    heap = {"m_sp": mossling, "m_lv": LV4, "lead": 0,
+    lyngi = 0
+    heap = {"m_sp": lyngi, "m_lv": LV4, "lead": 0,
             "p_mv+0": 0, "p_mv+1": 1, "p_mv+2": 7, "p_mv+3": 255}
     vm = g.run("learn_new", heap, frames=600)
-    check("a mossling reaching L10 learns BRAMBLE into its free 4th slot",
+    check("a lyngi reaching L10 learns THYRNIR into its free 4th slot",
           [g.h(vm, "p_mv+%d" % i) for i in range(4)] == [0, 1, 7, 8] and g.said(vm, "battle_learned")
           and not g.said(vm, "battle_forget_ask"), [g.h(vm, "p_mv+%d" % i) for i in range(4)])
     full, short = [], []
@@ -213,7 +213,7 @@ def misses(g):
     print("\n[accuracy: a 90-accuracy move can miss]")
     high = lambda: 95  # noqa: E731  rand(100) -> 95
     vm = g.run("do_move", dict(BASE, side=0, mv=8), rnd=high, frames=600)
-    check("BRAMBLE (90) with rand(100) = 95: BUT IT MISSED!, no damage",
+    check("THYRNIR (90) with rand(100) = 95: BUT IT MISSED!, no damage",
           g.said(vm, "battle_missed") and g.h(vm, "f_hp") == 99, g.h(vm, "f_hp"))
     vm = g.run("do_move", dict(BASE, side=0, mv=0), rnd=high, frames=600)
     check("RAM (100) with the same roll hits", not g.said(vm, "battle_missed") and g.h(vm, "f_hp") < 99)

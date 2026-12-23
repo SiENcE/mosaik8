@@ -13,11 +13,13 @@ it, and reads the heap back:
     level, in table order, the rest 255; no other member's slots move;
   - add_caught: the caught fjaum goes into the first free slot with
     full HP (`sp_stats`), XP 0, no status and its moves, and GOTCHA says it
-    joined; a full party takes nothing and says it was let go (there is no
-    storage; it said "IT WAITS AT HOME" until 2026-11-20);
+    joined; a full party takes nothing: the catch goes into the Elder's
+    ledger (G2, `fjaum_g2_test`), and with the ledger full too it is let go
+    (it said "IT WAITS AT HOME" until 2026-11-20);
   - heal_party: every member back to full HP and no status, an empty slot
     untouched;
-  - party_load / party_store: the lead's fields, by index, both ways;
+  - party_load / party_store: the active member's fields (`act`, since G2
+    the member out in a battle), by index, both ways;
   - calc_damage: `eltab` gives the effectiveness the old formula did for
     every attacking and defending element (0..4, prism neutral);
   - battle: the ally's palette is the LEAD's species read from the arrays
@@ -154,12 +156,14 @@ def add_caught(g):
           (g.get(h, "p_hp", 2), g.get(h, "p_xp", 2), g.get(h, "p_st", 2)))
     check("...and its learnset's moves in slots 4..7 %s" % g.moves(9, 4),
           g.get(h, "p_mv", 8)[4:] == g.moves(9, 4), g.get(h, "p_mv", 8))
-    full = dict(base, **{"p_sp+1": 6, "p_sp+2": 0, "party_n": 3})
+    # every ledger place used too (G2: a free place takes the catch)
+    full = dict(base, **{"p_sp+1": 6, "p_sp+2": 0, "party_n": 3},
+                **{"bx_a+%d" % i: 105 for i in range(4)})
     h = g.run("add_caught", full, tap=True)
     check("a full party (3) takes nothing",
           g.get(h, "p_sp", 3) == [3, 6, 0] and h[g.at("party_n")] == 3,
           (g.get(h, "p_sp", 3), h[g.at("party_n")]))
-    check("...and says it was let go, not that it joined (no storage)",
+    check("...and, the ledger full too, says it was let go, not that it joined",
           g.said("battle_party_full") and not g.said("battle_caught")
           and "LET IT GO" in g.text("battle_party_full"),
           [g.prog.strings[s] for s in g.vm.text_log])
@@ -177,18 +181,18 @@ def heal_party(g):
 
 
 def party_lead(g):
-    print("\n[party_load / party_store: the lead by index]")
-    h = g.run("party_load", {"lead": 1, "p_sp+1": 10, "p_lv+1": 8, "p_hp+1": 20,
+    print("\n[party_load / party_store: the active member (act) by index]")
+    h = g.run("party_load", {"act": 1, "p_sp+1": 10, "p_lv+1": 8, "p_hp+1": 20,
                              "p_xp+1": 33, "p_st+1": 2, "p_sp+0": 1})
-    check("party_load reads slot `lead` into m_*",
+    check("party_load reads slot `act` into m_*",
           [h[g.at(n)] for n in ("m_sp", "m_lv", "m_hp", "m_xp", "m_st")]
           == [10, 8, 20, 33, 2], [h[g.at(n)] for n in ("m_sp", "m_lv", "m_hp")])
     check("...and its stats from the species table (max HP %d)" % g.max_hp(10, 8),
           h[g.at("m_mhp")] == g.max_hp(10, 8)
           and h[g.at("m_el")] == g.col("species", 10, "el"))
-    h = g.run("party_store", {"lead": 2, "m_sp": 7, "m_lv": 9, "m_hp": 5,
+    h = g.run("party_store", {"act": 2, "m_sp": 7, "m_lv": 9, "m_hp": 5,
                               "m_xp": 6, "m_st": 1, "p_sp+1": 4})
-    check("party_store writes m_* into slot `lead` only",
+    check("party_store writes m_* into slot `act` only",
           g.get(h, "p_sp", 3) == [0, 4, 7] and g.get(h, "p_lv", 3)[2] == 9
           and g.get(h, "p_hp", 3)[2] == 5 and g.get(h, "p_xp", 3)[2] == 6
           and g.get(h, "p_st", 3)[2] == 1, g.get(h, "p_sp", 3))

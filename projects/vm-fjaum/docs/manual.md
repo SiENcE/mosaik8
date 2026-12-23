@@ -3,18 +3,18 @@
 Fjaum is a small monster-collecting role-playing game for the Game Boy, Game
 Boy Color, Master System, Game Gear and PC Engine. The monsters are called
 Fjaum. This is **Chapter 1** of a game planned in four chapters: the town of
-Tessel and the country around it.
+Flisby and the country around it.
 
 Words in CAPITALS are written the way the game shows them.
 
 ## The story so far
 
-You live in Tessel with your mom. One morning she greets you with "YOU'RE UP!
+You live in Flisby with your mom. One morning she greets you with "YOU'RE UP!
 THE ELDER ASKED FOR YOU." The Elder lives in the house with the green roof,
 across the road. When you visit him he says the keystone lit up in your hand,
 that you are the one, and that you should take a Fjaum along.
 
-Wren, your rival, has a Fjaum too and means to win the cup. On the way you
+Rindil, your rival, has a Fjaum too and means to win the cup. On the way you
 will meet other trainers, and in the woods a shrine whose Keeper says your
 keystone woke it.
 
@@ -25,10 +25,10 @@ keystone woke it.
 | Walk, move a menu cursor | D-pad | D-pad | D-pad | D-pad |
 | Talk, confirm, close a text box | A | button 2 | button 2 | I |
 | Back, cancel a menu | B | button 1 | button 1 | II |
-| Jump (on the Ridgeway) | A | button 2 | button 2 | I |
+| Jump (on the Hryggstig) | A | button 2 | button 2 | I |
 | Pause menu | START | START | PAUSE (on the console) | RUN |
 
-To talk to someone, face them and press A. The Ridgeway is seen from the
+To talk to someone, face them and press A. The Hryggstig is seen from the
 side: there A jumps, unless you face someone. The pause menu opens in the
 town, the routes and the houses, never during a conversation or a battle. On
 the Master System it is the PAUSE button on the console itself, not the pad.
@@ -45,17 +45,17 @@ You start with 3 TONICS, 5 SHARDS and 100 gold.
 
 | Place | What is there |
 | --- | --- |
-| Tessel | your town: your home (Mom), the Elder's house, TESSEL SHOP, a kid with tips, a pond. The road north leads to Mossway |
+| Flisby | your town: your home (Mom), the Elder's house, FLISBY SHOP, a kid with tips, a pond. The road north leads to Mosagata |
 | Your home | Mom, who heals your Fjaum |
-| The Elder's house | the Elder: your first Fjaum, healing, and rewards for the Fjaum you catch |
-| Tessel Shop | the clerk sells TONICS and shards |
-| Mossway | the first route, with tall grass. Wren and a farmhand wait here. West lies Mosswood, a gap in the north leads to the Ridgeway |
-| Mosswood | a forest with ferns where Fjaum hide; a forager and a pilgrim; the shrine |
+| The Elder's house | the Elder: your first Fjaum, healing, and rewards for the Fjaum you catch; his ledger at the desk keeps Fjaum for you |
+| Flisby Shop | the clerk sells TONICS and shards |
+| Mosagata | the first route, with tall grass. Rindil and a farmhand wait here. West lies Mosaskog, a gap in the north leads to the Hryggstig |
+| Mosaskog | a forest with ferns where Fjaum hide; a forager and a pilgrim; the shrine |
 | The shrine's hall | the Moss Keeper |
-| The Ridgeway | a side-view path along a ridge, with heath grass, an alpinist on a high ledge, and thick thorns further on |
-| The Ridgeway top | a lookout at the end of the Ridgeway, past the thorns |
+| The Hryggstig | a side-view path along a ridge, with heath grass, an alpinist on a high ledge, and thick thorns further on |
+| The Utsyn | a lookout at the end of the Hryggstig, past the thorns |
 
-The way on from the Ridgeway top is not open in Chapter 1.
+The way on from the Utsyn is not open in Chapter 1.
 
 ## Fjaum and their elements
 
@@ -78,17 +78,17 @@ The Fjaum you can meet in Chapter 1:
 
 | Fjaum | Element | Where | Moves it learns |
 | --- | --- | --- | --- |
-| MOSSLING | LEAF | a first Fjaum; Mossway, Mosswood | RAM, VINE LASH, BRACE, BRAMBLE |
-| MOSSBACK | LEAF | the Moss Keeper | RAM, VINE LASH, BRACE, BRAMBLE |
-| BURRBIT | LEAF | Mossway, Mosswood | RAM, VINE LASH, GLOWER, BRAMBLE |
-| BUDWICK | LEAF | Mosswood | RAM, VINE LASH, BRACE, BRAMBLE |
-| EMBERKIT | FLAME | a first Fjaum | RAM, CINDER, GLOWER, SCORCH |
-| BUBBUN | TIDE | a first Fjaum | RAM, DOUSE, GLOWER, UNDERTOW |
-| PADLING | TIDE | Mossway | RAM, DOUSE, GLOWER, UNDERTOW |
-| PEBBLIT | CRAG | Mossway, the Ridgeway | RAM, ROCK TOSS, BRACE, STONEFALL |
-| CLAYFERN | CRAG | the Moss Keeper, the pilgrim | RAM, ROCK TOSS, BRACE, STONEFALL |
-| SCREELET | CRAG | the Ridgeway | RAM, ROCK TOSS, BRACE, STONEFALL |
-| QUARRAPEDE | CRAG | the alpinist | RAM, ROCK TOSS, BRACE, STONEFALL |
+| LYNGI | LEAF | a first Fjaum; Mosagata, Mosaskog | RAM, TEINSLAG, HERDA, THYRNIR |
+| LYNGBAK | LEAF | the Moss Keeper | RAM, TEINSLAG, HERDA, THYRNIR |
+| BORRI | LEAF | Mosagata, Mosaskog | RAM, TEINSLAG, GLAPA, THYRNIR |
+| BLOMI | LEAF | Mosaskog | RAM, TEINSLAG, HERDA, THYRNIR |
+| ELDI | FLAME | a first Fjaum | RAM, NEISTI, GLAPA, SVIDA |
+| BOLI | TIDE | a first Fjaum | RAM, SKVETTA, GLAPA, SOGALDA |
+| PADDI | TIDE | Mosagata | RAM, SKVETTA, GLAPA, SOGALDA |
+| GRJOTI | CRAG | Mosagata, the Hryggstig | RAM, GRJOTKAST, HERDA, GRJOTHRUN |
+| LEIRI | CRAG | the Moss Keeper, the pilgrim | RAM, GRJOTKAST, HERDA, GRJOTHRUN |
+| SKRIDLA | CRAG | the Hryggstig | RAM, GRJOTKAST, HERDA, GRJOTHRUN |
+| SKRIDFOT | CRAG | the alpinist | RAM, GRJOTKAST, HERDA, GRJOTHRUN |
 
 Every Fjaum knows RAM and its element move from level 1, learns its third
 move at level 4 and its fourth at level 10.
@@ -98,31 +98,38 @@ FOC (focus) on both sides instead. SPD decides who moves first.
 
 ## Your first Fjaum
 
-Talk to the Elder and choose **MOSSLING**, **EMBERKIT** or **BUBBUN**. It
-starts at level 5. Wren then picks the one strong against yours.
+Talk to the Elder and choose **LYNGI**, **ELDI** or **BOLI**. It
+starts at level 5. Rindil then picks the one strong against yours.
 
-Until you have a Fjaum, no wild Fjaum appear, Wren turns you back on the path
-through Mossway ("THE GRASS IS RISKY!"), and the other trainers tell you to
+Until you have a Fjaum, no wild Fjaum appear, Rindil turns you back on the path
+through Mosagata ("THE GRASS IS RISKY!"), and the other trainers tell you to
 come back with one.
 
 ## Battles
 
-Wild Fjaum hide in Mossway's tall grass, Mosswood's ferns and the Ridgeway's
+Wild Fjaum hide in Mosagata's tall grass, Mosaskog's ferns and the Hryggstig's
 heath grass. They only appear while you are walking there. Right after a
 battle you get a few safe steps.
 
-Your **lead** Fjaum fights; the others wait. If the lead faints, the battle is
-lost. Each turn you choose a command:
+Your **lead** Fjaum goes out first (if it cannot fight, the first one that
+can). The whole party fights: when the Fjaum out faints ("... FAINTED!"),
+"SEND OUT WHICH FJAUM?" lets you pick the next one, and the battle goes on
+against the same foe ("GO, ...!"). Only when none is left ("YOU HAVE NO FJAUM
+LEFT TO FIGHT...") is the battle lost. Each turn you choose a command:
 
-- **FIGHT** shows the lead's moves. An empty slot shows `-`. B goes back.
-- **CATCH** throws a shard (see below). Not against a trainer: "YOU CAN'T
-  CATCH A TRAINER'S FJAUM!"
-- **ITEM** uses a TONIC on your lead: 20 HP back.
+- **FIGHT** shows the moves of the Fjaum out. An empty slot shows `-`. B goes
+  back.
+- **ITEM**: **TONIC** (20 HP back for the Fjaum out) or a shard to catch the
+  foe: **SHARD**, **GLINT SHARD**, **PRISM SHARD** (see below). B goes back.
+  Not against a trainer: "YOU CAN'T CATCH A TRAINER'S FJAUM!"
+- **SWITCH** calls the Fjaum out back ("..., COME BACK!") and sends another.
+  The foe then gets a free move. A fainted Fjaum "CAN'T FIGHT!"; with nobody
+  else able: "NO OTHER FJAUM CAN FIGHT!"
 - **RUN** escapes a wild battle three times in four ("GOT AWAY SAFELY." or
   "COULDN'T GET AWAY!"). Never from a trainer: "NO RUNNING FROM A TRAINER!"
 
-With FIGHT, the faster Fjaum moves first (a tie is chance). After CATCH, ITEM
-or a failed RUN, the foe moves.
+With FIGHT, the faster Fjaum moves first (a tie is chance). After ITEM or a
+failed RUN, the foe moves.
 
 A strong blow can be "A CRITICAL HIT!" (double damage, the screen flashes). A
 defeated foe "SHATTERED INTO SPARKLES!"
@@ -132,16 +139,16 @@ defeated foe "SHATTERED INTO SPARKLES!"
 | Move | Element | Uses | What it does |
 | --- | --- | :-: | --- |
 | RAM | none | 35 | a plain hit with ATK |
-| VINE LASH | LEAF | 25 | a hit with FOC; may poison (1 in 5) |
-| DOUSE | TIDE | 25 | a hit with FOC; may put to sleep (1 in 7) |
-| ROCK TOSS | CRAG | 25 | a hit with FOC; may crack (1 in 5) |
-| CINDER | FLAME | 25 | a hit with FOC; may burn (1 in 5) |
-| GLOWER | - | 30 | the foe's power falls |
-| BRACE | - | 30 | your guard rises |
-| BRAMBLE | LEAF | 15 | a strong hit with ATK; may poison (1 in 5) |
-| UNDERTOW | TIDE | 15 | a strong hit with ATK; may put to sleep (1 in 7) |
-| STONEFALL | CRAG | 15 | a strong hit with ATK; may crack (1 in 5) |
-| SCORCH | FLAME | 15 | a strong hit with ATK; may burn (1 in 5) |
+| TEINSLAG | LEAF | 25 | a hit with FOC; may poison (1 in 5) |
+| SKVETTA | TIDE | 25 | a hit with FOC; may put to sleep (1 in 7) |
+| GRJOTKAST | CRAG | 25 | a hit with FOC; may crack (1 in 5) |
+| NEISTI | FLAME | 25 | a hit with FOC; may burn (1 in 5) |
+| GLAPA | - | 30 | the foe's power falls |
+| HERDA | - | 30 | your guard rises |
+| THYRNIR | LEAF | 15 | a strong hit with ATK; may poison (1 in 5) |
+| SOGALDA | TIDE | 15 | a strong hit with ATK; may put to sleep (1 in 7) |
+| GRJOTHRUN | CRAG | 15 | a strong hit with ATK; may crack (1 in 5) |
+| SVIDA | FLAME | 15 | a strong hit with ATK; may burn (1 in 5) |
 
 The four strong moves hit 9 times in 10 ("BUT IT MISSED!"); every other move
 always hits.
@@ -167,10 +174,11 @@ healed.
 
 ### Catching
 
-Choose CATCH, then a shard: **SHARD**, **GLINT SHARD** or **PRISM SHARD**.
+Choose ITEM, then a shard: **SHARD**, **GLINT SHARD** or **PRISM SHARD**.
 "YOU RAISE THE KEYSTONE...", the screen shakes up to three times, and then either
 "GOTCHA! IT JOINED YOUR PARTY!" or "IT BROKE FREE!" (then the foe moves).
-With a full party: "GOTCHA! BUT YOUR PARTY'S FULL, SO YOU LET IT GO."
+With a full party it goes to the Elder's ledger ("GOTCHA! YOUR PARTY IS FULL:
+IT RESTS IN THE KEYSTONE."); only when the ledger is full too do you let it go.
 
 The chance is better the less HP the foe has left, with a better shard (a
 GLINT SHARD counts one and a half times a SHARD, a PRISM SHARD twice), when
@@ -179,21 +187,42 @@ LURE GEM on your lead. Some Fjaum are easier to catch than others.
 
 ### Winning and losing
 
-A win gives your lead XP (the foe's level x 6, plus 4; a refracted foe
+A win gives the Fjaum out XP, if it is still standing (the foe's level x 6, plus 4; a refracted foe
 gives more: x 9 for a second form, x 12 for a third) and, from a wild
 Fjaum, gold (the foe's level x 3: "YOU FOUND ... GOLD."). Sometimes a wild
 Fjaum drops a gem (one win in eight). A trainer pays gold when you have beaten
-all of their Fjaum.
+all of their Fjaum: their level times what their kind of trainer pays.
 
-If your lead faints: "YOUR FJAUM FAINTED..." and "YOU HURRY HOME TO REST."
-You wake at home with the whole party healed and keep your gold. A trainer you
-lost to can be challenged again.
+If you lose, you drop half your gold ("YOU DROPPED ... GOLD ON THE WAY...")
+and "YOU HURRY BACK TO REST.": you wake where you were last healed (at home
+or at the Elder's), with the whole party healed. A trainer you lost to can be
+challenged again.
+
+### Trainers
+
+Trainers watch the path in front of them. Walk into their line of sight and
+they spot you ("!"), walk up to you and challenge you. You can also talk to
+them. Some trainers are cleverer than others: they pick the move that hurts
+you most, and some carry TONICS of their own ("... USED A TONIC!").
 
 ## Your party
 
-You carry up to **three** Fjaum. A Fjaum caught while the party is full does
-not join it: you let it go ("GOTCHA! BUT YOUR PARTY'S FULL, SO YOU LET IT
-GO."). It still counts as caught in the DEX. There is no storage.
+You carry up to **three** Fjaum. A Fjaum caught while the party is full rests
+in the Elder's ledger (below); with the ledger full too you let it go
+("GOTCHA! BUT YOUR PARTY'S FULL, SO YOU LET IT GO."). It still counts as
+caught in the DEX.
+
+### The Elder's ledger
+
+Step up to the Elder's desk: "THE ELDER'S LEDGER: ... OF 4 FJAUM REST IN THE
+KEYSTONE." It keeps up to **four** Fjaum.
+
+- **KEEP** leaves a Fjaum of your party in the keystone. You can't leave your
+  last one.
+- **TAKE** brings one back to your party (while it has room). It comes back
+  healed, with its level, facet, gem and XP; it knows the latest four moves
+  it has learned.
+- **LEAVE** (or B) closes the ledger.
 
 Mom and the Elder heal the whole party: HP, status effects and move uses.
 
@@ -207,8 +236,9 @@ two pages:
    **LEAD**.
 
 Then choose **NEXT** (the next card), **SOCKET** (give it a gem) or **LEAD**
-("... LEADS THE PARTY."). The lead is the Fjaum that fights, earns XP and
-uses its gem, so pick it before you walk into the grass or talk to a trainer.
+("... LEADS THE PARTY."). The lead goes out first in every battle. Only the
+Fjaum out earns XP and uses its gem, so a weak Fjaum you want to raise can
+lead while you train in the grass.
 
 ### Levels and learning moves
 
@@ -225,22 +255,22 @@ learns four moves at most, so this question does not come up yet.
 
 ### Refraction
 
-When your lead's level reaches its refraction level, it refracts after the
+When a Fjaum that fought reaches its refraction level, it refracts after the
 battle: "WHAT? YOUR ... IS REFRACTING!", the screen flashes, "IT BECAME ...!"
 It keeps its moves and the damage it has taken, and the new form counts as
 seen and caught in the DEX.
 
 | Fjaum | Level 12 | Level 24 |
 | --- | --- | --- |
-| MOSSLING | MOSSBACK | THORNWYRM |
-| EMBERKIT | KILNBAT | LAVAMOLE |
-| BUBBUN | RIPTUSK | CORALISK |
-| PEBBLIT | CRAGOAT | GEODRAKE |
-| BURRBIT | THISTLEHARE | - |
-| BUDWICK | PETALISK | - |
-| SCREELET | QUARRAPEDE | - |
+| LYNGI | LYNGBAK | LYNGORM |
+| ELDI | ELDBLAKA | ELDVARP |
+| BOLI | BOLROSTI | BOLKRANS |
+| GRJOTI | GRJOTGEIT | GRJOTDREKI |
+| BORRI | BORRHAR | - |
+| BLOMI | BLOMKRAGI | - |
+| SKRIDLA | SKRIDFOT | - |
 
-CLAYFERN and PADLING do not refract.
+LEIRI and PADDI do not refract.
 
 ### Facets
 
@@ -253,8 +283,8 @@ nothing.
 ### Gems
 
 A gem is socketed into one Fjaum (PARTY, then SOCKET on its card; REMOVE takes
-it out, and a gem you replace goes back to your bag). Only the lead's gem works
-in battle.
+it out, and a gem you replace goes back to your bag). Only the gem of the
+Fjaum out works in battle.
 
 | Gem | Effect |
 | --- | --- |
@@ -284,16 +314,17 @@ the Elder.
 ## Trainers and badges
 
 A trainer shows a "!" and challenges you. Their Fjaum come one after another,
-and your lead faces them all. Once beaten, a trainer only talks.
+and your party faces them all (switch to the Fjaum that suits each foe).
+Once beaten, a trainer only talks.
 
 | Trainer | Where | Prize |
 | --- | --- | --- |
-| WREN | Mossway | 50 gold |
-| FARMHAND | Mossway | 60 gold |
-| FORAGER | Mosswood | 80 gold |
-| PILGRIM | Mosswood | 100 gold |
+| RINDIL | Mosagata | 50 gold |
+| FARMHAND | Mosagata | 60 gold |
+| FORAGER | Mosaskog | 77 gold |
+| PILGRIM | Mosaskog | 104 gold |
 | MOSS KEEPER | the shrine's hall | 300 gold, the MOSS badge, a MOSS GEM |
-| ALPINIST | the Ridgeway | 150 gold |
+| ALPINIST | the Hryggstig | 156 gold |
 
 The **MOSS badge** is the badge of Chapter 1.
 
@@ -301,15 +332,15 @@ The Elder rewards you for the Fjaum you have caught (your first Fjaum and
 every refracted form count). Talk to him when you have caught 4, 8, 12 and 16
 kinds: 3 GLINT SHARDS, A LURE GEM, 2 PRISM SHARDS and 1000 GOLD.
 
-## Tessel Shop
+## Flisby Shop
 
 The clerk sells TONIC (30 G), SHARD (50 G), GLINT (a GLINT SHARD, 120 G) and
 PRISM (a PRISM SHARD, 250 G). LEAVE finishes. Without enough gold: "SORRY,
 THAT'S NOT ENOUGH GOLD."
 
-## The thorns on the Ridgeway
+## The thorns on the Hryggstig
 
-Part of the way along the Ridgeway, "THICK THORNS BAR THE WAY." Jumping does
+Part of the way along the Hryggstig, "THICK THORNS BAR THE WAY." Jumping does
 not get you past them. To clear them you need:
 
 - the **MOSS badge** from the Moss Keeper, and
@@ -317,7 +348,7 @@ not get you past them. To clear them you need:
 
 Then the game says that Fjaum "CAN HEW THE THORNS." Choose **HEW** and the
 thorns are gone for good; LEAVE keeps them for later. Past them lie the rest
-of the Ridgeway and the way up to the Ridgeway top.
+of the Hryggstig and the way up to the Utsyn.
 
 ## Saving and continuing
 

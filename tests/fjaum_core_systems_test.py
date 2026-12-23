@@ -14,7 +14,7 @@ G1d is game DATA only (no opcode, no RPN token the game did not use, so bank
   won wild battle; SOCKET on the party card, GEMS under ITEMS;
 - trainers by table: `trainers` + `tparty` (three rows a trainer), one
   `trainer_start`, the next of a party by re-entering the battle room, the
-  flag on a WIN, gold / badge / gem from the row (Wren row 0, the first
+  flag on a WIN, gold / badge / gem from the row (Rindil row 0, the first
   Keeper row 1);
 - the Dex page (pause menu, four a page as list-item options, a card,
   OWNED off `dex_own`) and the elder's rewards at 4 / 8 / 12 / 16 owned;
@@ -79,7 +79,7 @@ def facets(g):
         if got != want:
             ok = False
             print("     facet %d: %s != %s" % (f, got, want))
-    check("each of the 8 facets: + (1 + s/10) on `up`, - on `dn`, HP untouched (pebblit lv 20)", ok)
+    check("each of the 8 facets: + (1 + s/10) on `up`, - on `dn`, HP untouched (grjoti lv 20)", ok)
     vm = g.run("sp_stats", {"q_sp": 9, "q_lv": 20, "q_fac": 0}, frames=200)
     check("EVEN (0, every member saved before G1d) changes nothing",
           {s: g.h(vm, s) for s in stats} == {s: base_stats(g, 9, 20)[s] for s in stats})
@@ -160,7 +160,7 @@ def gems(g):
                   mend_hp == g.h(vm, "m_hp") + 2)
     heap = mon(3, 5, **{"p_gem+0": 7})
     heap.update(f_sp=0, f_lv=3, it_shard=2)
-    vm = g.run("battle", heap, picks=[1, 0], rnd=ONE, frames=900,
+    vm = g.run("battle", heap, picks=[1, 1], rnd=ONE, frames=900,
                snap=["battle_broke_free", "battle_caught"])
     rate = g.tab["species"]["rows"][0][g.tab["species"]["columns"].index("rate")]
     r = g.hs(g.snaps[0], "r") if g.snaps else None
@@ -202,7 +202,7 @@ def gems(g):
 def trainers(g):
     print("\n[trainers by table]")
     vm = g.run("trainer_start", {"trn": 0, "rv_sp": 9}, frames=300)
-    check("Wren (row 0): f_sp = the rival's species, lv 5, trainer 1, the battle room",
+    check("Rindil (row 0): f_sp = the rival's species, lv 5, trainer 1, the battle room",
           g.h(vm, "f_sp") == 9 and g.h(vm, "f_lv") == 5 and g.h(vm, "trainer") == 1
           and vm.change_log and vm.change_log[-1][0] == 3, (g.h(vm, "f_sp"), vm.change_log))
     vm = g.run("rival_talk", {"party_n": 1, "rv_sp": 9, "flags": 0}, frames=900)
@@ -230,7 +230,7 @@ def trainers(g):
     heap = mon(2, 30, **{"p_mv+0": 2})
     heap.update(f_sp=3, f_lv=5, trainer=1, trn=0, tslot=0, gold=0, flags=0)
     vm = g.run("battle", heap, picks=[0, 0] * 40, rnd=lcg(5), frames=30000)
-    check("Wren: 50 gold, flag bit 0, no badge, no gem",
+    check("Rindil: 50 gold, flag bit 0, no badge, no gem",
           g.h(vm, "gold") == 50 and g.h(vm, "flags") == 1 and g.h(vm, "badges") == 0
           and not g.said(vm, "battle_got_badge"))
     heap = mon(3, 2, **{"p_hp+0": 1})
@@ -250,17 +250,17 @@ def dex(g):
     h = {"dex_seen+0": 0b1000000000001001, "dex_own+0": 0b1000}
     vm = g.run("menu_dex", h, picks=[5], frames=600)
     unk = len(g.tab["species"]["rows"])          # ????? follows the last species
-    check("page 1: d0..d3 = MOSSLING, ?????, ?????, EMBERKIT (????? = %d)" % unk,
+    check("page 1: d0..d3 = LYNGI, ?????, ?????, ELDI (????? = %d)" % unk,
           [g.h(vm, "d%d" % j) for j in range(4)] == [0, unk, unk, 3],
           [g.h(vm, "d%d" % j) for j in range(4)])
     vm = g.run("menu_dex", h, picks=[3, 5], frames=900, snap=["dex_card"])
     s = g.snaps[0] if g.snaps else None
-    check("EMBERKIT's card: No.4, FIRE, CAUGHT",
+    check("ELDI's card: No.4, FIRE, CAUGHT",
           s is not None and g.hs(s, "q_nr") == 4 and g.hs(s, "q_el") == 3 and g.hs(s, "q_n") == 1)
     vm = g.run("menu_dex", h, picks=[1, 5], frames=900)
     check("an unseen one: 'not seen yet'", g.said(vm, "dex_unknown") and not g.said(vm, "dex_card"))
     vm = g.run("menu_dex", h, picks=[4, 4, 4, 5], frames=1200)
-    check("MORE pages to page 4 (TESSRA last: d3 = 15)",
+    check("MORE pages to page 4 (TIGLA last: d3 = 15)",
           g.h(vm, "dx_pg") == 3 and g.h(vm, "d3") == 15, (g.h(vm, "dx_pg"), g.h(vm, "d3")))
     pages = (unk + 3) // 4
     vm = g.run("menu_dex", h, picks=[4] * (pages - 1) + [5], frames=3000)
@@ -306,12 +306,12 @@ def learning(g):
     heap = mon(0, 3, **{"p_xp+0": 3 * 12 - 1, "p_mv+0": 0, "p_mv+1": 1})
     heap.update(f_sp=9, f_lv=2)
     vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(2), frames=20000)
-    check("MOSSLING reaching lv 4 learns BRACE into slot 2 (uses full)",
+    check("LYNGI reaching lv 4 learns HERDA into slot 2 (uses full)",
           g.h(vm, "p_lv+0") == 4 and g.h(vm, "p_mv+2") == 7 and g.h(vm, "p_pu+2") == 0
           and g.said(vm, "battle_learned"), (g.h(vm, "p_lv+0"), g.h(vm, "p_mv+2")))
     heap.update({"p_mv+2": 5, "p_mv+3": 3})
     vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(2), frames=20000)
-    check("...a full set asks which to forget (C1e; the next pick, 0, forgets RAM for BRACE)",
+    check("...a full set asks which to forget (C1e; the next pick, 0, forgets RAM for HERDA)",
           g.said(vm, "battle_forget_ask") and g.said(vm, "battle_forgot")
           and [g.h(vm, "p_mv+%d" % j) for j in range(4)] == [7, 1, 5, 3],
           [g.h(vm, "p_mv+%d" % j) for j in range(4)])

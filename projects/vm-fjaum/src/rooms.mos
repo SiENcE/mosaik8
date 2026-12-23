@@ -120,174 +120,174 @@ module "rooms" {
                 sprite.set_data(vb, clerk_tile_count, clerk_tiles)
             }
         } else if k == 9 {
-            sprite.set_data(vb, mon_mossling_tile_count, mon_mossling_tiles)
+            sprite.set_data(vb, mon_lyngi_tile_count, mon_lyngi_tiles)
         } else if k == 10 {
-            sprite.set_data(vb, mon_mossling_tile_count, mon_mossling_tiles)
+            sprite.set_data(vb, mon_lyngi_tile_count, mon_lyngi_tiles)
         } else if k == 11 {
-            sprite.set_data(vb, mon_mossback_tile_count, mon_mossback_tiles)
+            sprite.set_data(vb, mon_lyngbak_tile_count, mon_lyngbak_tiles)
         } else if k == 12 {
-            sprite.set_data(vb, mon_thornwyrm_tile_count, mon_thornwyrm_tiles)
+            sprite.set_data(vb, mon_lyngorm_tile_count, mon_lyngorm_tiles)
         } else if k == 13 {
-            sprite.set_data(vb, mon_emberkit_tile_count, mon_emberkit_tiles)
+            sprite.set_data(vb, mon_eldi_tile_count, mon_eldi_tiles)
         } else if k == 14 {
-            sprite.set_data(vb, mon_kilnbat_tile_count, mon_kilnbat_tiles)
+            sprite.set_data(vb, mon_eldblaka_tile_count, mon_eldblaka_tiles)
         } else if k == 15 {
-            sprite.set_data(vb, mon_lavamole_tile_count, mon_lavamole_tiles)
+            sprite.set_data(vb, mon_eldvarp_tile_count, mon_eldvarp_tiles)
         } else if k == 16 {
-            sprite.set_data(vb, mon_bubbun_tile_count, mon_bubbun_tiles)
+            sprite.set_data(vb, mon_boli_tile_count, mon_boli_tiles)
         } else if k == 17 {
-            sprite.set_data(vb, mon_riptusk_tile_count, mon_riptusk_tiles)
+            sprite.set_data(vb, mon_bolrosti_tile_count, mon_bolrosti_tiles)
         } else if k == 18 {
-            sprite.set_data(vb, mon_coralisk_tile_count, mon_coralisk_tiles)
+            sprite.set_data(vb, mon_bolkrans_tile_count, mon_bolkrans_tiles)
         } else if k == 19 {
-            sprite.set_data(vb, mon_pebblit_tile_count, mon_pebblit_tiles)
+            sprite.set_data(vb, mon_grjoti_tile_count, mon_grjoti_tiles)
         } else if k == 20 {
-            sprite.set_data(vb, mon_cragoat_tile_count, mon_cragoat_tiles)
+            sprite.set_data(vb, mon_grjotgeit_tile_count, mon_grjotgeit_tiles)
         } else if k == 21 {
-            sprite.set_data(vb, mon_geodrake_tile_count, mon_geodrake_tiles)
+            sprite.set_data(vb, mon_grjotdreki_tile_count, mon_grjotdreki_tiles)
         } else if k == 22 {
-            sprite.set_data(vb, mon_steamoth_tile_count, mon_steamoth_tiles)
+            sprite.set_data(vb, mon_glodmol_tile_count, mon_glodmol_tiles)
         } else if k == 23 {
-            sprite.set_data(vb, mon_clayfern_tile_count, mon_clayfern_tiles)
+            sprite.set_data(vb, mon_leiri_tile_count, mon_leiri_tiles)
         } else if k == 24 {
-            sprite.set_data(vb, mon_padling_tile_count, mon_padling_tiles)
+            sprite.set_data(vb, mon_paddi_tile_count, mon_paddi_tiles)
         } else if k == 25 {
-            sprite.set_data(vb, mon_tessra_tile_count, mon_tessra_tiles)
+            sprite.set_data(vb, mon_tigla_tile_count, mon_tigla_tiles)
         } else if k == 26 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_mossling_back_tile_count, mon_mossling_back_tiles)
+                sprite.set_data(vb, mon_lyngi_back_tile_count, mon_lyngi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_mossling_back_tile_count, mon_mossling_back_tiles)
+                sprite.set_data(vb, mon_lyngi_back_tile_count, mon_lyngi_back_tiles)
             }
         } else if k == 27 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_mossback_back_tile_count, mon_mossback_back_tiles)
+                sprite.set_data(vb, mon_lyngbak_back_tile_count, mon_lyngbak_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_mossback_back_tile_count, mon_mossback_back_tiles)
+                sprite.set_data(vb, mon_lyngbak_back_tile_count, mon_lyngbak_back_tiles)
             }
         } else if k == 28 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_thornwyrm_back_tile_count, mon_thornwyrm_back_tiles)
+                sprite.set_data(vb, mon_lyngorm_back_tile_count, mon_lyngorm_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_thornwyrm_back_tile_count, mon_thornwyrm_back_tiles)
+                sprite.set_data(vb, mon_lyngorm_back_tile_count, mon_lyngorm_back_tiles)
             }
         } else if k == 29 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_emberkit_back_tile_count, mon_emberkit_back_tiles)
+                sprite.set_data(vb, mon_eldi_back_tile_count, mon_eldi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_emberkit_back_tile_count, mon_emberkit_back_tiles)
+                sprite.set_data(vb, mon_eldi_back_tile_count, mon_eldi_back_tiles)
             }
         } else if k == 30 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_kilnbat_back_tile_count, mon_kilnbat_back_tiles)
+                sprite.set_data(vb, mon_eldblaka_back_tile_count, mon_eldblaka_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_kilnbat_back_tile_count, mon_kilnbat_back_tiles)
+                sprite.set_data(vb, mon_eldblaka_back_tile_count, mon_eldblaka_back_tiles)
             }
         } else if k == 31 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_lavamole_back_tile_count, mon_lavamole_back_tiles)
+                sprite.set_data(vb, mon_eldvarp_back_tile_count, mon_eldvarp_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_lavamole_back_tile_count, mon_lavamole_back_tiles)
+                sprite.set_data(vb, mon_eldvarp_back_tile_count, mon_eldvarp_back_tiles)
             }
         } else if k == 32 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_bubbun_back_tile_count, mon_bubbun_back_tiles)
+                sprite.set_data(vb, mon_boli_back_tile_count, mon_boli_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_bubbun_back_tile_count, mon_bubbun_back_tiles)
+                sprite.set_data(vb, mon_boli_back_tile_count, mon_boli_back_tiles)
             }
         } else if k == 33 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_riptusk_back_tile_count, mon_riptusk_back_tiles)
+                sprite.set_data(vb, mon_bolrosti_back_tile_count, mon_bolrosti_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_riptusk_back_tile_count, mon_riptusk_back_tiles)
+                sprite.set_data(vb, mon_bolrosti_back_tile_count, mon_bolrosti_back_tiles)
             }
         } else if k == 34 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_coralisk_back_tile_count, mon_coralisk_back_tiles)
+                sprite.set_data(vb, mon_bolkrans_back_tile_count, mon_bolkrans_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_coralisk_back_tile_count, mon_coralisk_back_tiles)
+                sprite.set_data(vb, mon_bolkrans_back_tile_count, mon_bolkrans_back_tiles)
             }
         } else if k == 35 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_pebblit_back_tile_count, mon_pebblit_back_tiles)
+                sprite.set_data(vb, mon_grjoti_back_tile_count, mon_grjoti_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_pebblit_back_tile_count, mon_pebblit_back_tiles)
+                sprite.set_data(vb, mon_grjoti_back_tile_count, mon_grjoti_back_tiles)
             }
         } else if k == 36 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_cragoat_back_tile_count, mon_cragoat_back_tiles)
+                sprite.set_data(vb, mon_grjotgeit_back_tile_count, mon_grjotgeit_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_cragoat_back_tile_count, mon_cragoat_back_tiles)
+                sprite.set_data(vb, mon_grjotgeit_back_tile_count, mon_grjotgeit_back_tiles)
             }
         } else if k == 37 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_geodrake_back_tile_count, mon_geodrake_back_tiles)
+                sprite.set_data(vb, mon_grjotdreki_back_tile_count, mon_grjotdreki_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_geodrake_back_tile_count, mon_geodrake_back_tiles)
+                sprite.set_data(vb, mon_grjotdreki_back_tile_count, mon_grjotdreki_back_tiles)
             }
         } else if k == 38 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_steamoth_back_tile_count, mon_steamoth_back_tiles)
+                sprite.set_data(vb, mon_glodmol_back_tile_count, mon_glodmol_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_steamoth_back_tile_count, mon_steamoth_back_tiles)
+                sprite.set_data(vb, mon_glodmol_back_tile_count, mon_glodmol_back_tiles)
             }
         } else if k == 39 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_clayfern_back_tile_count, mon_clayfern_back_tiles)
+                sprite.set_data(vb, mon_leiri_back_tile_count, mon_leiri_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_clayfern_back_tile_count, mon_clayfern_back_tiles)
+                sprite.set_data(vb, mon_leiri_back_tile_count, mon_leiri_back_tiles)
             }
         } else if k == 40 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_padling_back_tile_count, mon_padling_back_tiles)
+                sprite.set_data(vb, mon_paddi_back_tile_count, mon_paddi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_padling_back_tile_count, mon_padling_back_tiles)
+                sprite.set_data(vb, mon_paddi_back_tile_count, mon_paddi_back_tiles)
             }
         } else if k == 41 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_tessra_back_tile_count, mon_tessra_back_tiles)
+                sprite.set_data(vb, mon_tigla_back_tile_count, mon_tigla_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_tessra_back_tile_count, mon_tessra_back_tiles)
+                sprite.set_data(vb, mon_tigla_back_tile_count, mon_tigla_back_tiles)
             }
         } else if k == 42 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_mossling_back_tile_count, mon_mossling_back_tiles)
+                sprite.set_data(vb, mon_lyngi_back_tile_count, mon_lyngi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_mossling_back_tile_count, mon_mossling_back_tiles)
+                sprite.set_data(vb, mon_lyngi_back_tile_count, mon_lyngi_back_tiles)
             }
         } else if k == 43 {
             if platform == "sms" or platform == "gamegear" {
@@ -330,64 +330,64 @@ module "rooms" {
                 sprite.set_data(vb, alpinist_tile_count, alpinist_tiles)
             }
         } else if k == 48 {
-            sprite.set_data(vb, mon_burrbit_tile_count, mon_burrbit_tiles)
+            sprite.set_data(vb, mon_borri_tile_count, mon_borri_tiles)
         } else if k == 49 {
-            sprite.set_data(vb, mon_thistlehare_tile_count, mon_thistlehare_tiles)
+            sprite.set_data(vb, mon_borrhar_tile_count, mon_borrhar_tiles)
         } else if k == 50 {
-            sprite.set_data(vb, mon_budwick_tile_count, mon_budwick_tiles)
+            sprite.set_data(vb, mon_blomi_tile_count, mon_blomi_tiles)
         } else if k == 51 {
-            sprite.set_data(vb, mon_petalisk_tile_count, mon_petalisk_tiles)
+            sprite.set_data(vb, mon_blomkragi_tile_count, mon_blomkragi_tiles)
         } else if k == 52 {
-            sprite.set_data(vb, mon_screelet_tile_count, mon_screelet_tiles)
+            sprite.set_data(vb, mon_skridla_tile_count, mon_skridla_tiles)
         } else if k == 53 {
-            sprite.set_data(vb, mon_quarrapede_tile_count, mon_quarrapede_tiles)
+            sprite.set_data(vb, mon_skridfot_tile_count, mon_skridfot_tiles)
         } else if k == 54 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_burrbit_back_tile_count, mon_burrbit_back_tiles)
+                sprite.set_data(vb, mon_borri_back_tile_count, mon_borri_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_burrbit_back_tile_count, mon_burrbit_back_tiles)
+                sprite.set_data(vb, mon_borri_back_tile_count, mon_borri_back_tiles)
             }
         } else if k == 55 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_thistlehare_back_tile_count, mon_thistlehare_back_tiles)
+                sprite.set_data(vb, mon_borrhar_back_tile_count, mon_borrhar_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_thistlehare_back_tile_count, mon_thistlehare_back_tiles)
+                sprite.set_data(vb, mon_borrhar_back_tile_count, mon_borrhar_back_tiles)
             }
         } else if k == 56 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_budwick_back_tile_count, mon_budwick_back_tiles)
+                sprite.set_data(vb, mon_blomi_back_tile_count, mon_blomi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_budwick_back_tile_count, mon_budwick_back_tiles)
+                sprite.set_data(vb, mon_blomi_back_tile_count, mon_blomi_back_tiles)
             }
         } else if k == 57 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_petalisk_back_tile_count, mon_petalisk_back_tiles)
+                sprite.set_data(vb, mon_blomkragi_back_tile_count, mon_blomkragi_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_petalisk_back_tile_count, mon_petalisk_back_tiles)
+                sprite.set_data(vb, mon_blomkragi_back_tile_count, mon_blomkragi_back_tiles)
             }
         } else if k == 58 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_screelet_back_tile_count, mon_screelet_back_tiles)
+                sprite.set_data(vb, mon_skridla_back_tile_count, mon_skridla_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_screelet_back_tile_count, mon_screelet_back_tiles)
+                sprite.set_data(vb, mon_skridla_back_tile_count, mon_skridla_back_tiles)
             }
         } else if k == 59 {
             if platform == "sms" or platform == "gamegear" {
                 palette.set_2bpp(0x7650)
-                sprite.set_data(vb, mon_quarrapede_back_tile_count, mon_quarrapede_back_tiles)
+                sprite.set_data(vb, mon_skridfot_back_tile_count, mon_skridfot_back_tiles)
                 palette.set_2bpp(0x3210)
             } else {
-                sprite.set_data(vb, mon_quarrapede_back_tile_count, mon_quarrapede_back_tiles)
+                sprite.set_data(vb, mon_skridfot_back_tile_count, mon_skridfot_back_tiles)
             }
         } else if k == 60 {
             if platform == "sms" or platform == "gamegear" {

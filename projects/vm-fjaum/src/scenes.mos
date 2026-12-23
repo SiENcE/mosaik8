@@ -81,59 +81,59 @@ module "scenes" {
     const KIND_ELDER: u8 = 1
     const KIND_RIVAL: u8 = 2
     const KIND_KID: u8 = 3
-    const KIND_MON_MOSSLING: u8 = 10
-    const KIND_MON_MOSSBACK: u8 = 11
-    const KIND_MON_THORNWYRM: u8 = 12
-    const KIND_MON_EMBERKIT: u8 = 13
-    const KIND_MON_KILNBAT: u8 = 14
-    const KIND_MON_LAVAMOLE: u8 = 15
-    const KIND_MON_BUBBUN: u8 = 16
-    const KIND_MON_RIPTUSK: u8 = 17
-    const KIND_MON_CORALISK: u8 = 18
-    const KIND_MON_PEBBLIT: u8 = 19
-    const KIND_MON_CRAGOAT: u8 = 20
-    const KIND_MON_GEODRAKE: u8 = 21
-    const KIND_MON_STEAMOTH: u8 = 22
-    const KIND_MON_CLAYFERN: u8 = 23
-    const KIND_MON_PADLING: u8 = 24
-    const KIND_MON_TESSRA: u8 = 25
+    const KIND_MON_LYNGI: u8 = 10
+    const KIND_MON_LYNGBAK: u8 = 11
+    const KIND_MON_LYNGORM: u8 = 12
+    const KIND_MON_ELDI: u8 = 13
+    const KIND_MON_ELDBLAKA: u8 = 14
+    const KIND_MON_ELDVARP: u8 = 15
+    const KIND_MON_BOLI: u8 = 16
+    const KIND_MON_BOLROSTI: u8 = 17
+    const KIND_MON_BOLKRANS: u8 = 18
+    const KIND_MON_GRJOTI: u8 = 19
+    const KIND_MON_GRJOTGEIT: u8 = 20
+    const KIND_MON_GRJOTDREKI: u8 = 21
+    const KIND_MON_GLODMOL: u8 = 22
+    const KIND_MON_LEIRI: u8 = 23
+    const KIND_MON_PADDI: u8 = 24
+    const KIND_MON_TIGLA: u8 = 25
     const KIND_FOE: u8 = 9
     const KIND_MOM: u8 = 4
     const KIND_CLERK: u8 = 5
-    const KIND_MON_MOSSLING_BACK: u8 = 26
-    const KIND_MON_MOSSBACK_BACK: u8 = 27
-    const KIND_MON_THORNWYRM_BACK: u8 = 28
-    const KIND_MON_EMBERKIT_BACK: u8 = 29
-    const KIND_MON_KILNBAT_BACK: u8 = 30
-    const KIND_MON_LAVAMOLE_BACK: u8 = 31
-    const KIND_MON_BUBBUN_BACK: u8 = 32
-    const KIND_MON_RIPTUSK_BACK: u8 = 33
-    const KIND_MON_CORALISK_BACK: u8 = 34
-    const KIND_MON_PEBBLIT_BACK: u8 = 35
-    const KIND_MON_CRAGOAT_BACK: u8 = 36
-    const KIND_MON_GEODRAKE_BACK: u8 = 37
-    const KIND_MON_STEAMOTH_BACK: u8 = 38
-    const KIND_MON_CLAYFERN_BACK: u8 = 39
-    const KIND_MON_PADLING_BACK: u8 = 40
-    const KIND_MON_TESSRA_BACK: u8 = 41
+    const KIND_MON_LYNGI_BACK: u8 = 26
+    const KIND_MON_LYNGBAK_BACK: u8 = 27
+    const KIND_MON_LYNGORM_BACK: u8 = 28
+    const KIND_MON_ELDI_BACK: u8 = 29
+    const KIND_MON_ELDBLAKA_BACK: u8 = 30
+    const KIND_MON_ELDVARP_BACK: u8 = 31
+    const KIND_MON_BOLI_BACK: u8 = 32
+    const KIND_MON_BOLROSTI_BACK: u8 = 33
+    const KIND_MON_BOLKRANS_BACK: u8 = 34
+    const KIND_MON_GRJOTI_BACK: u8 = 35
+    const KIND_MON_GRJOTGEIT_BACK: u8 = 36
+    const KIND_MON_GRJOTDREKI_BACK: u8 = 37
+    const KIND_MON_GLODMOL_BACK: u8 = 38
+    const KIND_MON_LEIRI_BACK: u8 = 39
+    const KIND_MON_PADDI_BACK: u8 = 40
+    const KIND_MON_TIGLA_BACK: u8 = 41
     const KIND_ALLY: u8 = 42
     const KIND_KEEPER: u8 = 43
     const KIND_FARMHAND: u8 = 44
     const KIND_FORAGER: u8 = 45
     const KIND_PILGRIM: u8 = 46
     const KIND_ALPINIST: u8 = 47
-    const KIND_MON_BURRBIT: u8 = 48
-    const KIND_MON_THISTLEHARE: u8 = 49
-    const KIND_MON_BUDWICK: u8 = 50
-    const KIND_MON_PETALISK: u8 = 51
-    const KIND_MON_SCREELET: u8 = 52
-    const KIND_MON_QUARRAPEDE: u8 = 53
-    const KIND_MON_BURRBIT_BACK: u8 = 54
-    const KIND_MON_THISTLEHARE_BACK: u8 = 55
-    const KIND_MON_BUDWICK_BACK: u8 = 56
-    const KIND_MON_PETALISK_BACK: u8 = 57
-    const KIND_MON_SCREELET_BACK: u8 = 58
-    const KIND_MON_QUARRAPEDE_BACK: u8 = 59
+    const KIND_MON_BORRI: u8 = 48
+    const KIND_MON_BORRHAR: u8 = 49
+    const KIND_MON_BLOMI: u8 = 50
+    const KIND_MON_BLOMKRAGI: u8 = 51
+    const KIND_MON_SKRIDLA: u8 = 52
+    const KIND_MON_SKRIDFOT: u8 = 53
+    const KIND_MON_BORRI_BACK: u8 = 54
+    const KIND_MON_BORRHAR_BACK: u8 = 55
+    const KIND_MON_BLOMI_BACK: u8 = 56
+    const KIND_MON_BLOMKRAGI_BACK: u8 = 57
+    const KIND_MON_SKRIDLA_BACK: u8 = 58
+    const KIND_MON_SKRIDFOT_BACK: u8 = 59
     const KIND_THORNS: u8 = 60
 
     const TILESET: array[u8, 416] = [
@@ -1980,8 +1980,14 @@ module "scenes" {
     -- event script entry (scripts.ENTRY_*), NO_SCRIPT = unbound.
     const NO_SCRIPT: u16 = 0xFFFF
     function obj_init(i: u16) -> u16 {
+        if i == 3 {
+            return scripts.ENTRY_face_left
+        }
         if i == 11 {
             return scripts.ENTRY_thorns_init
+        }
+        if i == 13 {
+            return scripts.ENTRY_face_right
         }
         return NO_SCRIPT
     }
@@ -2005,26 +2011,26 @@ module "scenes" {
         return SCENE_INIT_TAB[scene]
     }
 
-    const TRIG_COUNT: u8 = 17
-    const TRIG_FROM: array[u8, 17] = [
-        2, 2, 2, 2, 1, 2, 2, 8, 8, 8, 8, 8, 8, 7, 7, 7,
-        2
+    const TRIG_COUNT: u8 = 21
+    const TRIG_FROM: array[u8, 21] = [
+        5, 2, 8, 8, 2, 2, 2, 2, 1, 2, 2, 8, 8, 8, 8, 8,
+        8, 7, 7, 7, 2
     ]
-    const TRIG_TX: array[u8, 17] = [
-        4, 28, 30, 4, 18, 24, 0, 4, 8, 12, 14, 18, 24, 32, 48, 45,
-        16
+    const TRIG_TX: array[u8, 21] = [
+        5, 18, 30, 10, 4, 28, 30, 4, 18, 24, 0, 4, 8, 12, 14, 18,
+        24, 32, 48, 45, 16
     ]
-    const TRIG_TY: array[u8, 17] = [
-        2, 2, 16, 20, 0, 24, 14, 12, 24, 26, 18, 22, 10, 13, 10, 6,
-        0
+    const TRIG_TY: array[u8, 21] = [
+        11, 16, 22, 16, 2, 2, 16, 20, 0, 24, 14, 12, 24, 26, 18, 22,
+        10, 13, 10, 6, 0
     ]
-    const TRIG_TW: array[u8, 17] = [
-        8, 8, 8, 8, 4, 2, 1, 4, 4, 4, 4, 8, 6, 6, 4, 4,
-        4
+    const TRIG_TW: array[u8, 21] = [
+        2, 4, 2, 4, 8, 8, 8, 8, 4, 2, 1, 4, 4, 4, 4, 8,
+        6, 6, 4, 4, 4
     ]
-    const TRIG_TH: array[u8, 17] = [
-        4, 4, 8, 6, 1, 4, 2, 6, 4, 4, 4, 2, 4, 2, 2, 6,
-        1
+    const TRIG_TH: array[u8, 21] = [
+        1, 2, 2, 2, 4, 4, 8, 6, 1, 4, 2, 6, 4, 4, 4, 2,
+        4, 2, 2, 6, 1
     ]
     function trig_from_at(i: u8) -> u8 {
         return TRIG_FROM[i]
@@ -2041,7 +2047,8 @@ module "scenes" {
     function trig_th_at(i: u8) -> u8 {
         return TRIG_TH[i]
     }
-    const TRIGGER_ENTER_TAB: array[u16, 17] = [
+    const TRIGGER_ENTER_TAB: array[u16, 21] = [
+        scripts.ENTRY_ledger, scripts.ENTRY_farmhand_spot, scripts.ENTRY_forager_spot, scripts.ENTRY_pilgrim_spot,
         scripts.ENTRY_grass_in_1, scripts.ENTRY_grass_in_1, scripts.ENTRY_grass_in_1, scripts.ENTRY_grass_in_1,
         scripts.ENTRY_to_mossway, scripts.ENTRY_wren_spot, scripts.ENTRY_to_mosswood, scripts.ENTRY_grass_in_2,
         scripts.ENTRY_grass_in_2, scripts.ENTRY_grass_in_2, scripts.ENTRY_grass_in_2, scripts.ENTRY_grass_in_2,
@@ -2052,7 +2059,8 @@ module "scenes" {
         return TRIGGER_ENTER_TAB[i]
     }
 
-    const TRIGGER_LEAVE_TAB: array[u16, 17] = [
+    const TRIGGER_LEAVE_TAB: array[u16, 21] = [
+        NO_SCRIPT, NO_SCRIPT, NO_SCRIPT, NO_SCRIPT,
         scripts.ENTRY_grass_out, scripts.ENTRY_grass_out, scripts.ENTRY_grass_out, scripts.ENTRY_grass_out,
         NO_SCRIPT, NO_SCRIPT, NO_SCRIPT, scripts.ENTRY_grass_out,
         scripts.ENTRY_grass_out, scripts.ENTRY_grass_out, scripts.ENTRY_grass_out, scripts.ENTRY_grass_out,
@@ -2597,5 +2605,5 @@ module "scenes" {
     } else {
     }
 
-    export TILE_COUNT, MAP_W, MAP_H, SCENE_COUNT, SCENE_W, SCENE_H, SCTYPE_TOPDOWN, SCTYPE_PLATFORM, SCTYPE_ADVENTURE, SCTYPE_SHMUP, SCTYPE_LOGO, SCTYPE_MENU, SCTYPE_POINTNCLICK, SCENE_TYPE, scene_type_at, PX_MAX, PX_FIXED, px_count, px_row, px_rows, px_shift, TILESET, map_tile, paint, KIND_PLAYER, KIND_ELDER, KIND_RIVAL, KIND_KID, KIND_MON_MOSSLING, KIND_MON_MOSSBACK, KIND_MON_THORNWYRM, KIND_MON_EMBERKIT, KIND_MON_KILNBAT, KIND_MON_LAVAMOLE, KIND_MON_BUBBUN, KIND_MON_RIPTUSK, KIND_MON_CORALISK, KIND_MON_PEBBLIT, KIND_MON_CRAGOAT, KIND_MON_GEODRAKE, KIND_MON_STEAMOTH, KIND_MON_CLAYFERN, KIND_MON_PADLING, KIND_MON_TESSRA, KIND_FOE, KIND_MOM, KIND_CLERK, KIND_MON_MOSSLING_BACK, KIND_MON_MOSSBACK_BACK, KIND_MON_THORNWYRM_BACK, KIND_MON_EMBERKIT_BACK, KIND_MON_KILNBAT_BACK, KIND_MON_LAVAMOLE_BACK, KIND_MON_BUBBUN_BACK, KIND_MON_RIPTUSK_BACK, KIND_MON_CORALISK_BACK, KIND_MON_PEBBLIT_BACK, KIND_MON_CRAGOAT_BACK, KIND_MON_GEODRAKE_BACK, KIND_MON_STEAMOTH_BACK, KIND_MON_CLAYFERN_BACK, KIND_MON_PADLING_BACK, KIND_MON_TESSRA_BACK, KIND_ALLY, KIND_KEEPER, KIND_FARMHAND, KIND_FORAGER, KIND_PILGRIM, KIND_ALPINIST, KIND_MON_BURRBIT, KIND_MON_THISTLEHARE, KIND_MON_BUDWICK, KIND_MON_PETALISK, KIND_MON_SCREELET, KIND_MON_QUARRAPEDE, KIND_MON_BURRBIT_BACK, KIND_MON_THISTLEHARE_BACK, KIND_MON_BUDWICK_BACK, KIND_MON_PETALISK_BACK, KIND_MON_SCREELET_BACK, KIND_MON_QUARRAPEDE_BACK, KIND_THORNS, MAPS, MAP_OFF, geom_set, G_S, G_W, G_H, COLLIDE_NONE, COLLIDE_SOLID, COLLIDE_PLATFORM, collision_at, COLLISION, PAL_SLOTS, PAL_STRIDE, load_palettes, PAL_LIB, set_palette, KIND_PAL, kind_pal_at, TILE_PAL, TILE_PAL_OFF, tile_pal, paint_attrs, OBJ_COUNT, OBJ_SCENE, OBJ_KIND, OBJ_X, OBJ_Y, DOOR_COUNT, DOOR_FROM, DOOR_TX, DOOR_TY, DOOR_TO, DOOR_EX, DOOR_EY, obj_scene_at, obj_kind_at, obj_x_at, obj_y_at, door_from_at, door_tx_at, door_ty_at, door_to_at, door_ex_at, door_ey_at, NO_SCRIPT, obj_init, obj_interact, scene_init, TRIG_COUNT, TRIG_FROM, TRIG_TX, TRIG_TY, TRIG_TW, TRIG_TH, trigger_enter, trig_from_at, trig_tx_at, trig_ty_at, trig_tw_at, trig_th_at, trigger_leave, warm, anim_tick, anim_tick_at, RTILE_COUNT, replace_tile, repaint
+    export TILE_COUNT, MAP_W, MAP_H, SCENE_COUNT, SCENE_W, SCENE_H, SCTYPE_TOPDOWN, SCTYPE_PLATFORM, SCTYPE_ADVENTURE, SCTYPE_SHMUP, SCTYPE_LOGO, SCTYPE_MENU, SCTYPE_POINTNCLICK, SCENE_TYPE, scene_type_at, PX_MAX, PX_FIXED, px_count, px_row, px_rows, px_shift, TILESET, map_tile, paint, KIND_PLAYER, KIND_ELDER, KIND_RIVAL, KIND_KID, KIND_MON_LYNGI, KIND_MON_LYNGBAK, KIND_MON_LYNGORM, KIND_MON_ELDI, KIND_MON_ELDBLAKA, KIND_MON_ELDVARP, KIND_MON_BOLI, KIND_MON_BOLROSTI, KIND_MON_BOLKRANS, KIND_MON_GRJOTI, KIND_MON_GRJOTGEIT, KIND_MON_GRJOTDREKI, KIND_MON_GLODMOL, KIND_MON_LEIRI, KIND_MON_PADDI, KIND_MON_TIGLA, KIND_FOE, KIND_MOM, KIND_CLERK, KIND_MON_LYNGI_BACK, KIND_MON_LYNGBAK_BACK, KIND_MON_LYNGORM_BACK, KIND_MON_ELDI_BACK, KIND_MON_ELDBLAKA_BACK, KIND_MON_ELDVARP_BACK, KIND_MON_BOLI_BACK, KIND_MON_BOLROSTI_BACK, KIND_MON_BOLKRANS_BACK, KIND_MON_GRJOTI_BACK, KIND_MON_GRJOTGEIT_BACK, KIND_MON_GRJOTDREKI_BACK, KIND_MON_GLODMOL_BACK, KIND_MON_LEIRI_BACK, KIND_MON_PADDI_BACK, KIND_MON_TIGLA_BACK, KIND_ALLY, KIND_KEEPER, KIND_FARMHAND, KIND_FORAGER, KIND_PILGRIM, KIND_ALPINIST, KIND_MON_BORRI, KIND_MON_BORRHAR, KIND_MON_BLOMI, KIND_MON_BLOMKRAGI, KIND_MON_SKRIDLA, KIND_MON_SKRIDFOT, KIND_MON_BORRI_BACK, KIND_MON_BORRHAR_BACK, KIND_MON_BLOMI_BACK, KIND_MON_BLOMKRAGI_BACK, KIND_MON_SKRIDLA_BACK, KIND_MON_SKRIDFOT_BACK, KIND_THORNS, MAPS, MAP_OFF, geom_set, G_S, G_W, G_H, COLLIDE_NONE, COLLIDE_SOLID, COLLIDE_PLATFORM, collision_at, COLLISION, PAL_SLOTS, PAL_STRIDE, load_palettes, PAL_LIB, set_palette, KIND_PAL, kind_pal_at, TILE_PAL, TILE_PAL_OFF, tile_pal, paint_attrs, OBJ_COUNT, OBJ_SCENE, OBJ_KIND, OBJ_X, OBJ_Y, DOOR_COUNT, DOOR_FROM, DOOR_TX, DOOR_TY, DOOR_TO, DOOR_EX, DOOR_EY, obj_scene_at, obj_kind_at, obj_x_at, obj_y_at, door_from_at, door_tx_at, door_ty_at, door_to_at, door_ex_at, door_ey_at, NO_SCRIPT, obj_init, obj_interact, scene_init, TRIG_COUNT, TRIG_FROM, TRIG_TX, TRIG_TY, TRIG_TW, TRIG_TH, trigger_enter, trig_from_at, trig_tx_at, trig_ty_at, trig_tw_at, trig_th_at, trigger_leave, warm, anim_tick, anim_tick_at, RTILE_COUNT, replace_tile, repaint
 }

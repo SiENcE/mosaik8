@@ -77,6 +77,7 @@ id = 22
 x = 176
 y = 128
 on_interact = "farmhand_talk"
+on_init = "face_left"
 
 [[scene.animated_tile]]
 tile = 73
@@ -254,6 +255,7 @@ id = 24
 x = 64
 y = 128
 on_interact = "pilgrim_talk"
+on_init = "face_right"
 
 [[scene.animated_tile]]
 tile = 42
@@ -500,6 +502,42 @@ ey = 80
 id = 21
 
 [[trigger]]
+from = "elder_house"
+tx = 5
+ty = 11
+tw = 2
+th = 1
+on_enter = "ledger"
+id = 25
+
+[[trigger]]
+from = "mossway"
+tx = 18
+ty = 16
+tw = 4
+th = 2
+on_enter = "farmhand_spot"
+id = 22
+
+[[trigger]]
+from = "mosswood"
+tx = 30
+ty = 22
+tw = 2
+th = 2
+on_enter = "forager_spot"
+id = 23
+
+[[trigger]]
+from = "mosswood"
+tx = 10
+ty = 16
+tw = 4
+th = 2
+on_enter = "pilgrim_spot"
+id = 24
+
+[[trigger]]
 from = "mossway"
 tx = 4
 ty = 2
@@ -689,67 +727,67 @@ name = "spr_kid"
 colors = [ "000000", "FFAAAA", "FFFF55", "555500",]
 
 [[palette]]
-name = "spr_mon_mossling"
+name = "spr_mon_lyngi"
 colors = [ "000000", "F0E8A0", "58B040", "1C5428",]
 
 [[palette]]
-name = "spr_mon_mossback"
+name = "spr_mon_lyngbak"
 colors = [ "000000", "D8D0A0", "5C9A3C", "244020",]
 
 [[palette]]
-name = "spr_mon_thornwyrm"
+name = "spr_mon_lyngorm"
 colors = [ "000000", "C8E070", "3C8C3C", "1C3C20",]
 
 [[palette]]
-name = "spr_mon_emberkit"
+name = "spr_mon_eldi"
 colors = [ "000000", "F8E0B0", "F08818", "80300C",]
 
 [[palette]]
-name = "spr_mon_kilnbat"
+name = "spr_mon_eldblaka"
 colors = [ "000000", "F8C848", "7C4860", "301828",]
 
 [[palette]]
-name = "spr_mon_lavamole"
+name = "spr_mon_eldvarp"
 colors = [ "000000", "F89838", "A07050", "301C18",]
 
 [[palette]]
-name = "spr_mon_bubbun"
+name = "spr_mon_boli"
 colors = [ "000000", "C8E8F8", "4888E0", "1C3480",]
 
 [[palette]]
-name = "spr_mon_riptusk"
+name = "spr_mon_bolrosti"
 colors = [ "000000", "E0F0F8", "A08878", "3C2C28",]
 
 [[palette]]
-name = "spr_mon_coralisk"
+name = "spr_mon_bolkrans"
 colors = [ "000000", "F8A0B0", "58B080", "1C4038",]
 
 [[palette]]
-name = "spr_mon_pebblit"
+name = "spr_mon_grjoti"
 colors = [ "000000", "C8C0B0", "706860", "2C2830",]
 
 [[palette]]
-name = "spr_mon_cragoat"
+name = "spr_mon_grjotgeit"
 colors = [ "000000", "E8DCC0", "A08868", "3C3028",]
 
 [[palette]]
-name = "spr_mon_geodrake"
+name = "spr_mon_grjotdreki"
 colors = [ "000000", "D0A8F0", "7C6C88", "2C2038",]
 
 [[palette]]
-name = "spr_mon_steamoth"
+name = "spr_mon_glodmol"
 colors = [ "000000", "F8F8F8", "A0A8C0", "384058",]
 
 [[palette]]
-name = "spr_mon_clayfern"
+name = "spr_mon_leiri"
 colors = [ "000000", "90C858", "B06C40", "3C2014",]
 
 [[palette]]
-name = "spr_mon_padling"
+name = "spr_mon_paddi"
 colors = [ "000000", "F8D0A0", "6CB048", "1C4030",]
 
 [[palette]]
-name = "spr_mon_tessra"
+name = "spr_mon_tigla"
 colors = [ "000000", "F0D060", "20B0A0", "3C2048",]
 
 [[palette]]
@@ -921,27 +959,27 @@ name = "spr_alpinist"
 colors = [ "000000", "FFAAAA", "00AAAA", "005555",]
 
 [[palette]]
-name = "spr_mon_burrbit"
+name = "spr_mon_borri"
 colors = [ "000000", "FFFFAA", "AAAA55", "555500",]
 
 [[palette]]
-name = "spr_mon_thistlehare"
+name = "spr_mon_borrhar"
 colors = [ "000000", "FFAAFF", "55AA55", "005500",]
 
 [[palette]]
-name = "spr_mon_budwick"
+name = "spr_mon_blomi"
 colors = [ "000000", "FFAAAA", "55AA55", "005500",]
 
 [[palette]]
-name = "spr_mon_petalisk"
+name = "spr_mon_blomkragi"
 colors = [ "000000", "FFAAAA", "AA5555", "550000",]
 
 [[palette]]
-name = "spr_mon_screelet"
+name = "spr_mon_skridla"
 colors = [ "000000", "FFAA55", "AA5500", "550000",]
 
 [[palette]]
-name = "spr_mon_quarrapede"
+name = "spr_mon_skridfot"
 colors = [ "000000", "FFAA55", "AA5500", "550000",]
 
 [[palette]]
@@ -980,59 +1018,59 @@ player = 0
 elder = 1
 rival = 2
 kid = 3
-mon_mossling = 10
-mon_mossback = 11
-mon_thornwyrm = 12
-mon_emberkit = 13
-mon_kilnbat = 14
-mon_lavamole = 15
-mon_bubbun = 16
-mon_riptusk = 17
-mon_coralisk = 18
-mon_pebblit = 19
-mon_cragoat = 20
-mon_geodrake = 21
-mon_steamoth = 22
-mon_clayfern = 23
-mon_padling = 24
-mon_tessra = 25
+mon_lyngi = 10
+mon_lyngbak = 11
+mon_lyngorm = 12
+mon_eldi = 13
+mon_eldblaka = 14
+mon_eldvarp = 15
+mon_boli = 16
+mon_bolrosti = 17
+mon_bolkrans = 18
+mon_grjoti = 19
+mon_grjotgeit = 20
+mon_grjotdreki = 21
+mon_glodmol = 22
+mon_leiri = 23
+mon_paddi = 24
+mon_tigla = 25
 foe = 9
 mom = 4
 clerk = 5
-mon_mossling_back = 26
-mon_mossback_back = 27
-mon_thornwyrm_back = 28
-mon_emberkit_back = 29
-mon_kilnbat_back = 30
-mon_lavamole_back = 31
-mon_bubbun_back = 32
-mon_riptusk_back = 33
-mon_coralisk_back = 34
-mon_pebblit_back = 35
-mon_cragoat_back = 36
-mon_geodrake_back = 37
-mon_steamoth_back = 38
-mon_clayfern_back = 39
-mon_padling_back = 40
-mon_tessra_back = 41
+mon_lyngi_back = 26
+mon_lyngbak_back = 27
+mon_lyngorm_back = 28
+mon_eldi_back = 29
+mon_eldblaka_back = 30
+mon_eldvarp_back = 31
+mon_boli_back = 32
+mon_bolrosti_back = 33
+mon_bolkrans_back = 34
+mon_grjoti_back = 35
+mon_grjotgeit_back = 36
+mon_grjotdreki_back = 37
+mon_glodmol_back = 38
+mon_leiri_back = 39
+mon_paddi_back = 40
+mon_tigla_back = 41
 ally = 42
 keeper = 43
 farmhand = 44
 forager = 45
 pilgrim = 46
 alpinist = 47
-mon_burrbit = 48
-mon_thistlehare = 49
-mon_budwick = 50
-mon_petalisk = 51
-mon_screelet = 52
-mon_quarrapede = 53
-mon_burrbit_back = 54
-mon_thistlehare_back = 55
-mon_budwick_back = 56
-mon_petalisk_back = 57
-mon_screelet_back = 58
-mon_quarrapede_back = 59
+mon_borri = 48
+mon_borrhar = 49
+mon_blomi = 50
+mon_blomkragi = 51
+mon_skridla = 52
+mon_skridfot = 53
+mon_borri_back = 54
+mon_borrhar_back = 55
+mon_blomi_back = 56
+mon_blomkragi_back = 57
+mon_skridla_back = 58
+mon_skridfot_back = 59
 thorns = 60
 
 [kind_palettes]
@@ -1040,65 +1078,65 @@ player = 0
 elder = 1
 rival = 1
 kid = 2
-mon_mossling = 0
-mon_mossback = 0
-mon_thornwyrm = 0
-mon_emberkit = 0
-mon_kilnbat = 0
-mon_lavamole = 0
-mon_bubbun = 0
-mon_riptusk = 0
-mon_coralisk = 0
-mon_pebblit = 0
-mon_cragoat = 0
-mon_geodrake = 0
-mon_steamoth = 0
-mon_clayfern = 0
-mon_padling = 0
-mon_tessra = 0
+mon_lyngi = 0
+mon_lyngbak = 0
+mon_lyngorm = 0
+mon_eldi = 0
+mon_eldblaka = 0
+mon_eldvarp = 0
+mon_boli = 0
+mon_bolrosti = 0
+mon_bolkrans = 0
+mon_grjoti = 0
+mon_grjotgeit = 0
+mon_grjotdreki = 0
+mon_glodmol = 0
+mon_leiri = 0
+mon_paddi = 0
+mon_tigla = 0
 foe = 0
 mom = 1
 clerk = 1
-mon_mossling_back = 1
-mon_mossback_back = 1
-mon_thornwyrm_back = 1
-mon_emberkit_back = 1
-mon_kilnbat_back = 1
-mon_lavamole_back = 1
-mon_bubbun_back = 1
-mon_riptusk_back = 1
-mon_coralisk_back = 1
-mon_pebblit_back = 1
-mon_cragoat_back = 1
-mon_geodrake_back = 1
-mon_steamoth_back = 1
-mon_clayfern_back = 1
-mon_padling_back = 1
-mon_tessra_back = 1
+mon_lyngi_back = 1
+mon_lyngbak_back = 1
+mon_lyngorm_back = 1
+mon_eldi_back = 1
+mon_eldblaka_back = 1
+mon_eldvarp_back = 1
+mon_boli_back = 1
+mon_bolrosti_back = 1
+mon_bolkrans_back = 1
+mon_grjoti_back = 1
+mon_grjotgeit_back = 1
+mon_grjotdreki_back = 1
+mon_glodmol_back = 1
+mon_leiri_back = 1
+mon_paddi_back = 1
+mon_tigla_back = 1
 ally = 1
 keeper = 1
 farmhand = 2
 forager = 1
 pilgrim = 2
 alpinist = 1
-mon_burrbit = 0
-mon_thistlehare = 0
-mon_budwick = 0
-mon_petalisk = 0
-mon_screelet = 0
-mon_quarrapede = 0
-mon_burrbit_back = 1
-mon_thistlehare_back = 1
-mon_budwick_back = 1
-mon_petalisk_back = 1
-mon_screelet_back = 1
-mon_quarrapede_back = 1
+mon_borri = 0
+mon_borrhar = 0
+mon_blomi = 0
+mon_blomkragi = 0
+mon_skridla = 0
+mon_skridfot = 0
+mon_borri_back = 1
+mon_borrhar_back = 1
+mon_blomi_back = 1
+mon_blomkragi_back = 1
+mon_skridla_back = 1
+mon_skridfot_back = 1
 thorns = 2
 
 [kind_variants.foe]
 var = "f_sp"
-kinds = [ "mon_mossling", "mon_mossback", "mon_thornwyrm", "mon_emberkit", "mon_kilnbat", "mon_lavamole", "mon_bubbun", "mon_riptusk", "mon_coralisk", "mon_pebblit", "mon_cragoat", "mon_geodrake", "mon_steamoth", "mon_clayfern", "mon_padling", "mon_tessra", "mon_burrbit", "mon_thistlehare", "mon_budwick", "mon_petalisk", "mon_screelet", "mon_quarrapede",]
+kinds = [ "mon_lyngi", "mon_lyngbak", "mon_lyngorm", "mon_eldi", "mon_eldblaka", "mon_eldvarp", "mon_boli", "mon_bolrosti", "mon_bolkrans", "mon_grjoti", "mon_grjotgeit", "mon_grjotdreki", "mon_glodmol", "mon_leiri", "mon_paddi", "mon_tigla", "mon_borri", "mon_borrhar", "mon_blomi", "mon_blomkragi", "mon_skridla", "mon_skridfot",]
 
 [kind_variants.ally]
 var = "m_sp"
-kinds = [ "mon_mossling_back", "mon_mossback_back", "mon_thornwyrm_back", "mon_emberkit_back", "mon_kilnbat_back", "mon_lavamole_back", "mon_bubbun_back", "mon_riptusk_back", "mon_coralisk_back", "mon_pebblit_back", "mon_cragoat_back", "mon_geodrake_back", "mon_steamoth_back", "mon_clayfern_back", "mon_padling_back", "mon_tessra_back", "mon_burrbit_back", "mon_thistlehare_back", "mon_budwick_back", "mon_petalisk_back", "mon_screelet_back", "mon_quarrapede_back",]
+kinds = [ "mon_lyngi_back", "mon_lyngbak_back", "mon_lyngorm_back", "mon_eldi_back", "mon_eldblaka_back", "mon_eldvarp_back", "mon_boli_back", "mon_bolrosti_back", "mon_bolkrans_back", "mon_grjoti_back", "mon_grjotgeit_back", "mon_grjotdreki_back", "mon_glodmol_back", "mon_leiri_back", "mon_paddi_back", "mon_tigla_back", "mon_borri_back", "mon_borrhar_back", "mon_blomi_back", "mon_blomkragi_back", "mon_skridla_back", "mon_skridfot_back",]

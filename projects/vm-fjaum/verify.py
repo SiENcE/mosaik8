@@ -11,33 +11,33 @@ real power cycles, and reads the result out of RAM:
   1. A fresh cart: the title offers NEW GAME alone; NEW GAME starts in the
      home room; SAVE before the first fjaum refuses; START opens the pause
      menu again in the same room once it was closed; with a party (poked
-     into the heap) and a walk in Tessel, SAVE says the journey was saved.
+     into the heap) and a walk in Flisby, SAVE says the journey was saved.
   2. Power off, power on: the title offers CONTINUE; CONTINUE puts the player
      back in the SAVED room at the SAVED position with every heap cell (all
      `[build] vm_heap` of them) as saved; a second SAVE asks before it saves
      over.
   3. Power off, power on, CONTINUE: the second save is the one that loads.
-  4. A fresh cart, NEW GAME, the elder, EMBERKIT (G1a, 2026-11-17): the
+  4. A fresh cart, NEW GAME, the elder, ELDI (G1a, 2026-11-17): the
      party lives in heap ARRAYS and a member's moves come from the
      `learnset` data table, so the starter must land in slot 0 of every
      array (species, level 5, its full HP from the `species` table), with
-     RAM and CINDER in its first two move slots and the other two empty,
+     RAM and NEISTI in its first two move slots and the other two empty,
      `party_n` 1 and slots 1 and 2 still empty.
   5. (G1b) a battle, entered from the title with a poked party: the HUD's
      script-written tiles (names, level, HP bar) survive the first box close
      (on the SMS that close used to reload the tileset over them), FIGHT
      opens the move menu on the lead's four slots (options that ARE list
-     items, `$mvn[mv0]$`), and slot 1 says "YOU USED CINDER!" first.
+     items, `$mvn[mv0]$`), and slot 1 says "YOU USED NEISTI!" first.
   6. (Chapter 1, C1c) the ways between the rooms: the player is put beside
      every exit of the zone-1 rooms (each door and exit trigger), walks into
      it, and must arrive in the room behind it where that door puts the player
-     (Mossway <-> Tessel, the Ridgeway and Mosswood; Mosswood <-> the
-     shrine's hall; the Ridgeway <-> its top).
+     (Mosagata <-> Flisby, the Hryggstig and Mosaskog; Mosaskog <-> the
+     shrine's hall; the Hryggstig <-> its top).
   7. (Chapter 1, C1d) the people: with a party, the player walks up to each
      Chapter 1 trainer and the Moss Keeper where the world places them,
      presses A, reads their lines, and must stand in the battle room against
      that trainer (`trainer` = its row + 1).
-  8. (Chapter 1, C1e) Hew on the Ridgeway: walking AND jumping at the thorn
+  8. (Chapter 1, C1e) Hew on the Hryggstig: walking AND jumping at the thorn
      bush without the MOSS badge stops at it ("thick thorns") and walks the
      player back out of its gate; with the badge but no leaf member the same
      ("a leaf fjaum could hew them"); LEAVE walks back too; HEW (a leaf
@@ -79,9 +79,9 @@ sys.path.insert(0, ROOT)
 PROJECT = os.environ.get("FJAUM_VERIFY_PROJECT") or HERE
 
 #: Where NEW GAME starts (the title's change_scene) and where this check
-#: enters Tessel (its north edge, the door from Mossway).
+#: enters Flisby (its north edge, the door from Mosagata).
 HOME_ROOM, HOME_X, HOME_Y = 4, 112, 96
-TESSEL, TESSEL_X, TESSEL_Y = 1, 144, 16
+FLISBY, TESSEL_X, TESSEL_Y = 1, 144, 16
 
 #: The pause menu's options, in order (PARTY, ITEMS, DEX, TRAINER, SAVE,
 #: CLOSE since G1d: SAVE is the fifth).
@@ -98,13 +98,13 @@ GOLD2 = 4321
 #: the elder (who stands at x 80, y 56), the y the walk up stops at (right
 #: under the elder: an actor does not block the player, so a TIMED walk
 #: passes through it and faces the wall), the starter menu's row for
-#: EMBERKIT and the level every starter is given.
+#: ELDI and the level every starter is given.
 ELDER_ROOM, ELDER_X, ELDER_Y, ELDER_FACE_Y = 5, 80, 112, 74
 STARTER_ROW, STARTER_LV = 1, 5
 
 #: The battle (G1b): the room, and what this check pokes before requesting
-#: it from the title - EMBERKIT lv 5 knowing RAM and CINDER with two empty
-#: slots, against a wild PEBBLIT lv 3 (slower: SPD 9 + 5 against 5 + 3, so
+#: it from the title - ELDI lv 5 knowing RAM and NEISTI with two empty
+#: slots, against a wild GRJOTI lv 3 (slower: SPD 9 + 5 against 5 + 3, so
 #: YOUR move comes first).
 BATTLE_ROOM = 3
 BATTLE = (("p_sp", 3), ("p_lv", 5), ("p_hp", 34), ("p_mv", 0), ("p_mv+1", 4),
@@ -115,33 +115,36 @@ BATTLE = (("p_sp", 3), ("p_lv", 5), ("p_hp", 34), ("p_mv", 0), ("p_mv+1", 4),
 #: The ways between the rooms (C1c): (label, room, start x, y, the button
 #: held, the room it leads to, where the player arrives). Each start is
 #: where the way back puts the player, so every arrival is also a start.
-#: Rooms: 1 Tessel, 2 Mossway, 7 the Ridgeway, 8 Mosswood, 9 the shrine's
-#: hall, 10 the Ridgeway top.
+#: Rooms: 1 Flisby, 2 Mosagata, 7 the Hryggstig, 8 Mosaskog, 9 the shrine's
+#: hall, 10 the Utsyn.
 DOOR_WALKS = (
-    ("Mossway south -> Tessel", 2, 168, 224, "down", 1, 144, 16),
-    ("Mossway north -> the Ridgeway", 2, 136, 24, "up", 7, 16, 104),
-    ("the Ridgeway west -> Mossway", 7, 16, 104, "left", 2, 136, 24),
-    ("Mossway west -> Mosswood", 2, 16, 112, "left", 8, 288, 112),
-    ("Mosswood east -> Mossway", 8, 288, 112, "right", 2, 16, 112),
-    ("Mosswood shrine -> the hall", 8, 80, 96, "up", 9, 72, 112),
-    ("the hall's doormat -> Mosswood", 9, 72, 112, "down", 8, 80, 88),
-    ("the Ridgeway east -> its top", 7, 480, 80, "right", 10, 96, 112),
-    ("the Ridgeway top -> the Ridgeway", 10, 96, 112, "down", 7, 480, 80),
+    ("Mosagata south -> Flisby", 2, 168, 224, "down", 1, 144, 16),
+    ("Mosagata north -> the Hryggstig", 2, 136, 24, "up", 7, 16, 104),
+    ("the Hryggstig west -> Mosagata", 7, 16, 104, "left", 2, 136, 24),
+    ("Mosagata west -> Mosaskog", 2, 16, 112, "left", 8, 288, 112),
+    ("Mosaskog east -> Mosagata", 8, 288, 112, "right", 2, 16, 112),
+    ("Mosaskog shrine -> the hall", 8, 80, 96, "up", 9, 72, 112),
+    ("the hall's doormat -> Mosaskog", 9, 72, 112, "down", 8, 80, 88),
+    ("the Hryggstig east -> its top", 7, 480, 80, "right", 10, 96, 112),
+    ("the Utsyn -> the Hryggstig", 10, 96, 112, "down", 7, 480, 80),
 )
 #: The people (C1d): (label, room, start x, y, the button held, the axis it
 #: walks (1 x, 2 y) and where it stops (an actor does not block the player:
 #: stop beside it, see ELDER_FACE_Y), the `trainer` value of their battle).
-#: Rooms: 2 Mossway, 7 the Ridgeway, 8 Mosswood, 9 the shrine's hall.
+#: Rooms: 2 Mosagata, 7 the Hryggstig, 8 Mosaskog, 9 the shrine's hall.
+#: The forager is approached from the NORTH: since G2 his sight line (the
+#: `forager_spot` trigger) lies south of him, and walking up through it
+#: starts the battle before A is pressed (a spot, not a talk).
 PEOPLE_TALKS = (
-    ("the farmhand (Mossway)", 2, 176, 160, "up", 2, 146, 3),
-    ("the forager (Mosswood)", 8, 240, 192, "up", 2, 178, 4),
-    ("the pilgrim (Mosswood)", 8, 64, 160, "up", 2, 146, 5),
+    ("the farmhand (Mosagata)", 2, 176, 160, "up", 2, 146, 3),
+    ("the forager (Mosaskog)", 8, 240, 112, "down", 2, 142, 4),
+    ("the pilgrim (Mosaskog)", 8, 64, 160, "up", 2, 146, 5),
     ("the Moss Keeper (the hall)", 9, 72, 96, "up", 2, 66, 2),
-    ("the alpinist (the Ridgeway)", 7, 176, 80, "right", 1, 190, 6),
+    ("the alpinist (the Hryggstig)", 7, 176, 80, "right", 1, 190, 6),
 )
-#: Hew (C1e): the Ridgeway (room 7), a start on the bush's ledge west of it,
+#: Hew (C1e): the Hryggstig (room 7), a start on the bush's ledge west of it,
 #: the bush's x (its gate covers cells 45..48), where a refused player is
-#: walked back to, and an x past the bush. Species: EMBERKIT (flame), BUDWICK
+#: walked back to, and an x past the bush. Species: ELDI (flame), BLOMI
 #: (leaf). Each case: (label, party, badges, the jump held, the menu row).
 RIDGE_ROOM, HEW_X0, HEW_Y, THORN_X, HEW_BACK_W, HEW_PAST = 7, 336, 80, 368, 344, 420
 HEW_BUSH = 1                 # the bush's actor slot (the alpinist is 0)
@@ -455,7 +458,7 @@ def hew_answer(g, row):
 
 
 def bush(g):
-    """1 while the thorn bush (the Ridgeway's actor HEW_BUSH) is active."""
+    """1 while the thorn bush (the Hryggstig's actor HEW_BUSH) is active."""
     return g.m.read(g.sym["_vm_actor_a_active"] + HEW_BUSH)
 
 
@@ -488,8 +491,8 @@ def cycle(platform, phase, rom, noi, out):
         g.m.run(30)
         obs["pause_again"] = g.pause()               # same room: START again
         g.close_pause()
-        # into Tessel through the engine's own scene-change request
-        g.goto(TESSEL, TESSEL_X, TESSEL_Y)
+        # into Flisby through the engine's own scene-change request
+        g.goto(FLISBY, TESSEL_X, TESSEL_Y)
         # The party AFTER the room's On Init: a value that only the save can
         # bring back, so a room init that rewrites a saved cell on the load
         # shows up in the whole-heap comparison.
@@ -507,7 +510,7 @@ def cycle(platform, phase, rom, noi, out):
         g.close_pause()
     elif phase == "continue":
         g.tap("a")                                   # CONTINUE (row 0)
-        g.settle_in(TESSEL)
+        g.settle_in(FLISBY)
         obs["loaded_where"] = list(g.where())
         obs["loaded_heap"] = g.heap()
         g.set_cell("gold", GOLD2)
@@ -617,7 +620,7 @@ def cycle(platform, phase, rom, noi, out):
         obs["hew_again"] = [at] + list(hew_walk(g)[:2]) + [g.cell("flags"), bush(g)]
     else:                                            # "again"
         g.tap("a")
-        g.settle_in(TESSEL)
+        g.settle_in(FLISBY)
         obs["gold"] = g.cell("gold")
     g.m.power_off()
     with open(out, "w", encoding="utf-8") as f:
@@ -716,7 +719,7 @@ def verify(platform, tmp):
           "box %s" % a["save_box"])
     saved = tuple(a["saved_where"])
     check(p + "the save was made away from where NEW GAME starts",
-          saved[0] == TESSEL and saved[1:] != (HOME_X, HOME_Y)
+          saved[0] == FLISBY and saved[1:] != (HOME_X, HOME_Y)
           and saved[2] > TESSEL_Y, "saved at %s" % (saved,))
 
     b = run_cycle(platform, "continue", rom, noi)
@@ -827,11 +830,11 @@ def verify(platform, tmp):
         mvn = tomllib.load(f)["lists"]["mvn"]["items"]
     dash = len(mvn) - 1     # "-", after the moves (item 12 since 2026-11-20)
     check(p + "FIGHT opens the move menu on the lead's four slots "
-          "(RAM, CINDER, -, -: mv0..3 [0, 4, %d, %d], '-' the list's last item)" % (dash, dash),
+          "(RAM, NEISTI, -, -: mv0..3 [0, 4, %d, %d], '-' the list's last item)" % (dash, dash),
           e["move_menu"] == 4 and mvn[dash] == "-" and e["mv"] == [0, 4, dash, dash],
           "menu %s, mv %s" % (e["move_menu"], e["mv"]))
-    check(p + "...slot 1 is CINDER, and the faster EMBERKIT moves first "
-          "('YOU USED CINDER!')",
+    check(p + "...slot 1 is NEISTI, and the faster ELDI moves first "
+          "('YOU USED NEISTI!')",
           e["pm"] == 4 and e["used_box"] == string_id(prog, "battle_you_used"),
           "pm %s, box %s" % (e["pm"], e["used_box"]))
 

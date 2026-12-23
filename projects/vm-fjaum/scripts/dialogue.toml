@@ -9,7 +9,7 @@ text = "GOTCHA! IT JOINED\nYOUR PARTY!"
 
 [defs.battle_command]
 text = ""
-choices = [ "FIGHT", "CATCH", "ITEM", "RUN",]
+choices = [ "FIGHT", "ITEM", "SWITCH", "RUN",]
 var = "pick"
 
 [defs.battle_couldnt_escape]
@@ -40,7 +40,7 @@ text = "GOT AWAY SAFELY."
 text = "HEALED! HP $m_hp$/$m_mhp$"
 
 [defs.battle_hurry_home]
-text = "YOU HURRY HOME\nTO REST."
+text = "YOU HURRY BACK\nTO REST."
 
 [defs.battle_level_up_now]
 text = "LEVEL UP!\nNOW LV $m_lv$."
@@ -64,7 +64,7 @@ text = "GOTCHA! BUT YOUR\nPARTY'S FULL, SO\nYOU LET IT GO."
 text = "YOU RAISE THE\nKEYSTONE..."
 
 [defs.battle_fjaum_fainted]
-text = "YOUR FJAUM\nFAINTED..."
+text = "$species[m_sp]$\nFAINTED!"
 
 [defs.battle_super_effective]
 text = "IT'S SUPER\nEFFECTIVE!"
@@ -76,7 +76,7 @@ text = "A WILD $species[f_sp]$\nAPPEARED!"
 text = "YOURS IS HURT\nBY POISON."
 
 [defs.elder_go_north]
-text = "IT TRUSTS YOU\nALREADY. GO NORTH\nTO MOSSWAY."
+text = "IT TRUSTS YOU\nALREADY. GO NORTH\nTO MOSAGATA."
 
 [defs.elder_heal]
 text = "ELDER: REST A\nMOMENT... THERE,\nALL HEALED."
@@ -86,7 +86,7 @@ text = "ELDER: SO THE\nKEYSTONE LIT UP\nIN YOUR HAND..."
 
 [defs.elder_starter_pick]
 text = ""
-choices = [ "MOSSLING", "EMBERKIT", "BUBBUN",]
+choices = [ "LYNGI", "ELDI", "BOLI",]
 var = "pick"
 
 [defs.elder_take_fjaum]
@@ -158,22 +158,22 @@ text = "SORRY, THAT'S\nNOT ENOUGH GOLD."
 text = "YOU HAVE $gold$ G.\nTONICS: $it_tonic$\nSHARDS $it_shard$/$it_shard2$/$it_shard3$"
 
 [defs.shop_welcome]
-text = "CLERK: WELCOME TO\nTESSEL SHOP!"
+text = "CLERK: WELCOME TO\nFLISBY SHOP!"
 
 [defs.wren_after_battle]
-text = "WREN: NEXT TIME\nI WIN. THE CUP\nIS MINE!"
+text = "RINDIL: NEXT TIME\nI WIN. THE CUP\nIS MINE!"
 
 [defs.wren_challenge]
-text = "WREN: YOU GOT ONE\nTOO? MINE BEATS\nYOURS. WATCH!"
+text = "RINDIL: ONE TOO?\nMINE BEATS YOURS.\nWATCH!"
 
 [defs.wren_no_starter]
-text = "WREN: NO\nFJAUM? SEE THE\nELDER, SLOWCOACH."
+text = "RINDIL: NO\nFJAUM? SEE THE\nELDER, SLOWCOACH."
 
 [defs.wren_spot_challenge]
-text = "WREN: THERE YOU\nARE! MINE BEATS\nYOURS. WATCH!"
+text = "RINDIL: THERE YOU\nARE! MINE BEATS\nYOURS. WATCH!"
 
 [defs.wren_turn_back]
-text = "WREN: HEY! NO\nFJAUM? THE\nGRASS IS RISKY!"
+text = "RINDIL: HEY! NO\nFJAUM? THE\nGRASS IS RISKY!"
 
 [defs.battle_you_used]
 text = "YOU USED\n$mvn[mv]$!"
@@ -299,7 +299,7 @@ text = "PILGRIM: GO ON.\nTHE KEEPER WAITS."
 text = "ALPINIST: THE VIEW\nUP TOP IS MINE.\nEARN IT!"
 
 [defs.alpinist_after]
-text = "ALPINIST: FROM THE\nTOP YOU CAN SEE\nKILN HOLLOW."
+text = "ALPINIST: FROM THE\nTOP YOU CAN SEE\nOFNGJA."
 
 [defs.keeper_hi]
 text = "KEEPER: YOUR\nKEYSTONE WOKE THE\nSHRINE. SHOW ME!"
@@ -337,11 +337,62 @@ text = "LEAD  $facet[q_fac]$ FACET\nSPD $q_spd$ FOC $q_foc$\nGEM: $gemn[q_gem]$"
 [defs.battle_at_cap]
 text = "$species[m_sp]$ CAN'T\nGROW PAST L$lv_cap$\nYET."
 
+[defs.battle_go]
+text = "GO, $species[m_sp]$!"
+
+[defs.battle_come_back]
+text = "$species[q_sp]$,\nCOME BACK!"
+
+[defs.battle_send_which]
+text = "SEND OUT WHICH\nFJAUM?"
+
+[defs.battle_cant_fight]
+text = "$species[q_sp]$\nCAN'T FIGHT!"
+
+[defs.battle_already_out]
+text = "$species[q_sp]$\nIS ALREADY OUT!"
+
+[defs.battle_no_switch]
+text = "NO OTHER FJAUM\nCAN FIGHT!"
+
+[defs.battle_none_left]
+text = "YOU HAVE NO FJAUM\nLEFT TO FIGHT..."
+
+[defs.battle_foe_tonic]
+text = "$tname[trn]$ USED\nA TONIC!"
+
+[defs.battle_lost_gold]
+text = "YOU DROPPED $r$\nGOLD ON THE WAY..."
+
+[defs.ledger_intro]
+text = "THE ELDER'S LEDGER:\n$i$ OF 4 FJAUM REST\nIN THE KEYSTONE."
+
+[defs.ledger_last]
+text = "YOU CAN'T LEAVE\nYOUR LAST FJAUM!"
+
+[defs.ledger_full]
+text = "THE KEYSTONE IS\nFULL."
+
+[defs.ledger_kept]
+text = "$species[q_sp]$\nRESTS IN THE\nKEYSTONE."
+
+[defs.ledger_empty]
+text = "NO FJAUM REST IN\nTHE KEYSTONE."
+
+[defs.ledger_party_full]
+text = "YOUR PARTY IS\nFULL."
+
+[defs.ledger_took]
+text = "$species[q_sp]$\nJOINS YOUR PARTY!"
+
+[defs.battle_caught_box]
+text = "GOTCHA! YOUR PARTY\nIS FULL: IT RESTS\nIN THE KEYSTONE."
+
 [lists.species]
-items = [ "MOSSLING", "MOSSBACK", "THORNWYRM", "EMBERKIT", "KILNBAT", "LAVAMOLE", "BUBBUN", "RIPTUSK", "CORALISK", "PEBBLIT", "CRAGOAT", "GEODRAKE", "STEAMOTH", "CLAYFERN", "PADLING", "TESSRA", "BURRBIT", "THISTLEHARE", "BUDWICK", "PETALISK", "SCREELET", "QUARRAPEDE", "?????",]
+items = [ "LYNGI", "LYNGBAK", "LYNGORM", "ELDI", "ELDBLAKA", "ELDVARP", "BOLI", "BOLROSTI", "BOLKRANS", "GRJOTI", "GRJOTGEIT", "GRJOTDREKI", "GLODMOL", "LEIRI", "PADDI", "TIGLA", "BORRI", "BORRHAR", "BLOMI", "BLOMKRAGI", "SKRIDLA", "SKRIDFOT", "?????", "-",]
 
 [lists.mvn]
-items = [ "RAM", "VINE LASH", "DOUSE", "ROCK TOSS", "CINDER", "PRISM", "GLOWER", "BRACE", "BRAMBLE", "UNDERTOW", "STONEFALL", "SCORCH", "-",]
+items = [ "STANGI", "TEINSLAG", "SKVETTA", "GRJOTKAST", "NEISTI", "LJOSBROT", "GLAPA", "HERDA", "THYRNIR", "SOGALDA", "GRJOTHRUN", "SVIDA", "-",]
 
 [lists.who]
 items = [ "THE FOE", "YOURS",]
@@ -353,7 +404,7 @@ items = [ "EVEN", "FIERCE", "DARING", "STOUT", "STEADY", "FLEET", "EAGER", "KEEN
 items = [ "NONE", "SPARK GEM", "MOSS GEM", "TIDE GEM", "STONE GEM", "EMBER GEM", "MEND GEM", "LURE GEM", "WIND GEM",]
 
 [lists.tname]
-items = [ "WREN", "MOSS KEEPER", "FARMHAND", "FORAGER", "PILGRIM", "ALPINIST",]
+items = [ "RINDIL", "MOSS KEEPER", "FARMHAND", "FORAGER", "PILGRIM", "ALPINIST",]
 
 [lists.badge]
 items = [ "MOSS", "KILN", "TIDE", "CRAG", "GALE", "RIME", "UMBRA", "PRISM",]

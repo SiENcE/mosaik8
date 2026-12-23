@@ -15,7 +15,7 @@ module's `Game`.
 The project's own compiled blob and TABLES (`compile_path`) run in `RefVM`.
 A driver dismisses every text box with an A edge and answers each menu from
 a queue of picks (down edges, then A). The ROM side (the move menu's items
-on screen, "YOU USED CINDER!") is `projects/vm-fjaum/verify.py`.
+on screen, "YOU USED NEISTI!") is `projects/vm-fjaum/verify.py`.
 
     python tests/fjaum_battle_test.py [--project DIR]
 
@@ -146,7 +146,7 @@ def mon(sp, lv):
 
 def order(g):
     print("\n[turn order: SPD]")
-    # emberkit (spd 9) vs pebblit (spd 5): +lv each, same level -> emberkit first
+    # eldi (spd 9) vs grjoti (spd 5): +lv each, same level -> eldi first
     for mine, foe, want in ((3, 9, "you"), (9, 3, "foe")):
         heap = dict(mon(mine, 5), f_sp=foe, f_lv=5)
         heap["p_mv+0"], heap["p_mv+1"] = 0, 255     # RAM only
@@ -168,7 +168,7 @@ def order(g):
         def rnd(state=state):
             state[0] = (state[0] * 1103515245 + 12345) & 0x7FFFFFFF
             return state[0] >> 8
-        heap = dict(mon(6, 5), f_sp=6, f_lv=5)      # bubbun vs bubbun
+        heap = dict(mon(6, 5), f_sp=6, f_lv=5)      # boli vs boli
         vm = g.run("battle", heap, picks=[0, 0], rnd=rnd, frames=500)
         you, them = g.said(vm, "battle_you_used"), g.said(vm, "battle_foe_used_move")
         if you and them:
@@ -182,10 +182,10 @@ def focus(g):
     print("\n[do_move: FOC for element moves, ATK for RAM]")
     base = {"side": 0, "m_atk": 5, "m_foc": 20, "f_def": 5, "f_foc": 10,
             "f_el": 4, "f_hp": 50, "f_mhp": 50, "m_hp": 9, "m_mhp": 9}
-    for mv, st, want, what in ((1, 0, 18, "VINE LASH: FOC 20 vs FOC 10"),
+    for mv, st, want, what in ((1, 0, 18, "TEINSLAG: FOC 20 vs FOC 10"),
                                (0, 0, 5, "RAM: ATK 5 vs DEF 5"),
                                (0, 1, 2, "RAM while burned: ATK halved"),
-                               (1, 1, 18, "VINE LASH while burned: FOC is not halved")):
+                               (1, 1, 18, "TEINSLAG while burned: FOC is not halved")):
         vm = g.run("do_move", dict(base, mv=mv, m_st=st), rnd=lambda: 1, frames=400)
         check("%s -> %d damage" % (what, want),
               g.done and g.h(vm, "dmg") == want and g.h(vm, "f_hp") == 50 - want,
@@ -202,34 +202,36 @@ def effects(g):
     base = {"m_atk": 5, "m_foc": 5, "f_atk": 5, "f_foc": 5, "f_def": 5, "m_def": 5,
             "f_el": 4, "m_el": 4, "f_hp": 99, "f_mhp": 99, "m_hp": 99, "m_mhp": 99}
     always = lambda: 0                               # noqa: E731  every chance hits
-    for mv, var, val, what in ((4, "f_st", 1, "CINDER burns"),
-                               (1, "f_st", 2, "VINE LASH poisons"),
-                               (2, "f_slp", 2, "DOUSE puts to sleep")):
+    for mv, var, val, what in ((4, "f_st", 1, "NEISTI burns"),
+                               (1, "f_st", 2, "TEINSLAG poisons"),
+                               (2, "f_slp", 2, "SKVETTA puts to sleep")):
         vm = g.run("do_move", dict(base, side=0, mv=mv), rnd=always, frames=600)
         check("%s the foe" % what, g.h(vm, var) == val, g.h(vm, var))
     vm = g.run("do_move", dict(base, side=0, mv=4), rnd=lambda: 1, frames=600)
     check("...not when the 1-in-N roll misses", g.h(vm, "f_st") == 0, g.h(vm, "f_st"))
     vm = g.run("do_move", dict(base, side=1, mv=4), rnd=always, frames=600)
-    check("the foe's CINDER burns YOU (G1c: one apply_fx for both sides)",
+    check("the foe's NEISTI burns YOU (G1c: one apply_fx for both sides)",
           g.h(vm, "m_st") == 1 and g.h(vm, "f_st") == 0, (g.h(vm, "m_st"), g.h(vm, "f_st")))
 
 
 def menu(g):
-    print("\n[the move menu: the LEAD's four slots]")
-    heap = dict(mon(3, 5), f_sp=9, f_lv=2, lead=1)
+    print("\n[the move menu: the ACTIVE member's four slots]")
+    # since G2 the battle reads `act`, the member out (`pick_act` sets it
+    # from `lead` before a battle starts; a direct run sets both)
+    heap = dict(mon(3, 5), f_sp=9, f_lv=2, lead=1, act=1)
     heap.update({"p_sp+1": 3, "p_lv+1": 5, "p_hp+1": 200, "party_n": 2})
     heap.update({"p_mv+4": 4, "p_mv+5": 0, "p_mv+6": 255, "p_mv+7": 255})
-    # FIGHT, slot 2 (empty -> asks again), FIGHT, slot 0 (CINDER)
+    # FIGHT, slot 2 (empty -> asks again), FIGHT, slot 0 (NEISTI)
     vm = g.run("battle", heap, picks=[0, 2, 0, 0], rnd=lambda: 1, frames=900)
     # the empty slot reads the move list's LAST item, "-" (item 12 since the
     # four Chapter 1 moves were appended before it, 2026-11-20)
     with open(os.path.join(PROJECT, "scripts", "dialogue.toml"), "rb") as f:
         mvn = tomllib.load(f)["lists"]["mvn"]["items"]
     dash = len(mvn) - 1
-    check("mv0..mv3 show the lead's slots, an empty one as item %d ('%s', last)" % (dash, mvn[dash]),
+    check("mv0..mv3 show the active member's slots, an empty one as item %d ('%s', last)" % (dash, mvn[dash]),
           mvn[dash] == "-" and [g.h(vm, "mv%d" % j) for j in range(4)] == [4, 0, dash, dash],
           [g.h(vm, "mv%d" % j) for j in range(4)])
-    check("FIGHT then slot 0 uses it (pm 4, CINDER)",
+    check("FIGHT then slot 0 uses it (pm 4, NEISTI)",
           g.menus[:4] == [0, 2, 0, 0] and g.h(vm, "pm") == 4,
           (g.menus[:5], g.h(vm, "pm")))
     vm = g.run("battle", heap, picks=[0, 2], rnd=lambda: 1, frames=400, stop=True)
@@ -241,11 +243,11 @@ def menu(g):
 
 def foe_moves(g):
     print("\n[the foe's moves: its learnset, picked at random]")
-    heap = dict(mon(0, 5), f_sp=3, f_lv=4)          # foe emberkit: RAM, CINDER, GLOWER
+    heap = dict(mon(0, 5), f_sp=3, f_lv=4)          # foe eldi: RAM, NEISTI, GLAPA
     heap["p_mv+0"], heap["p_mv+1"] = 0, 255
     vm = g.run("battle", heap, picks=[0, 0], frames=300)
     fmv = [g.h(vm, "f_mv+%d" % j) for j in range(4)]
-    check("f_mv is the foe's learnset [0, 4, 6, 255] (GLOWER at lv 4), f_mn 3",
+    check("f_mv is the foe's learnset [0, 4, 6, 255] (GLAPA at lv 4), f_mn 3",
           fmv == [0, 4, 6, 255] and g.h(vm, "f_mn") == 3, (fmv, g.h(vm, "f_mn")))
     used = set()
     for seed in range(30):

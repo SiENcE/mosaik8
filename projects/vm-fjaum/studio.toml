@@ -6,59 +6,59 @@ player = "player"
 elder = "elder"
 rival = "rival"
 kid = "kid"
-mon_mossling = "mon_mossling"
-mon_mossback = "mon_mossback"
-mon_thornwyrm = "mon_thornwyrm"
-mon_emberkit = "mon_emberkit"
-mon_kilnbat = "mon_kilnbat"
-mon_lavamole = "mon_lavamole"
-mon_bubbun = "mon_bubbun"
-mon_riptusk = "mon_riptusk"
-mon_coralisk = "mon_coralisk"
-mon_pebblit = "mon_pebblit"
-mon_cragoat = "mon_cragoat"
-mon_geodrake = "mon_geodrake"
-mon_steamoth = "mon_steamoth"
-mon_clayfern = "mon_clayfern"
-mon_padling = "mon_padling"
-mon_tessra = "mon_tessra"
-foe = "mon_mossling"
+mon_lyngi = "mon_lyngi"
+mon_lyngbak = "mon_lyngbak"
+mon_lyngorm = "mon_lyngorm"
+mon_eldi = "mon_eldi"
+mon_eldblaka = "mon_eldblaka"
+mon_eldvarp = "mon_eldvarp"
+mon_boli = "mon_boli"
+mon_bolrosti = "mon_bolrosti"
+mon_bolkrans = "mon_bolkrans"
+mon_grjoti = "mon_grjoti"
+mon_grjotgeit = "mon_grjotgeit"
+mon_grjotdreki = "mon_grjotdreki"
+mon_glodmol = "mon_glodmol"
+mon_leiri = "mon_leiri"
+mon_paddi = "mon_paddi"
+mon_tigla = "mon_tigla"
+foe = "mon_lyngi"
 mom = "mom"
 clerk = "clerk"
-mon_mossling_back = "mon_mossling_back"
-mon_mossback_back = "mon_mossback_back"
-mon_thornwyrm_back = "mon_thornwyrm_back"
-mon_emberkit_back = "mon_emberkit_back"
-mon_kilnbat_back = "mon_kilnbat_back"
-mon_lavamole_back = "mon_lavamole_back"
-mon_bubbun_back = "mon_bubbun_back"
-mon_riptusk_back = "mon_riptusk_back"
-mon_coralisk_back = "mon_coralisk_back"
-mon_pebblit_back = "mon_pebblit_back"
-mon_cragoat_back = "mon_cragoat_back"
-mon_geodrake_back = "mon_geodrake_back"
-mon_steamoth_back = "mon_steamoth_back"
-mon_clayfern_back = "mon_clayfern_back"
-mon_padling_back = "mon_padling_back"
-mon_tessra_back = "mon_tessra_back"
-ally = "mon_mossling_back"
+mon_lyngi_back = "mon_lyngi_back"
+mon_lyngbak_back = "mon_lyngbak_back"
+mon_lyngorm_back = "mon_lyngorm_back"
+mon_eldi_back = "mon_eldi_back"
+mon_eldblaka_back = "mon_eldblaka_back"
+mon_eldvarp_back = "mon_eldvarp_back"
+mon_boli_back = "mon_boli_back"
+mon_bolrosti_back = "mon_bolrosti_back"
+mon_bolkrans_back = "mon_bolkrans_back"
+mon_grjoti_back = "mon_grjoti_back"
+mon_grjotgeit_back = "mon_grjotgeit_back"
+mon_grjotdreki_back = "mon_grjotdreki_back"
+mon_glodmol_back = "mon_glodmol_back"
+mon_leiri_back = "mon_leiri_back"
+mon_paddi_back = "mon_paddi_back"
+mon_tigla_back = "mon_tigla_back"
+ally = "mon_lyngi_back"
 keeper = "keeper"
 farmhand = "farmhand"
 forager = "forager"
 pilgrim = "pilgrim"
 alpinist = "alpinist"
-mon_burrbit = "mon_burrbit"
-mon_thistlehare = "mon_thistlehare"
-mon_budwick = "mon_budwick"
-mon_petalisk = "mon_petalisk"
-mon_screelet = "mon_screelet"
-mon_quarrapede = "mon_quarrapede"
-mon_burrbit_back = "mon_burrbit_back"
-mon_thistlehare_back = "mon_thistlehare_back"
-mon_budwick_back = "mon_budwick_back"
-mon_petalisk_back = "mon_petalisk_back"
-mon_screelet_back = "mon_screelet_back"
-mon_quarrapede_back = "mon_quarrapede_back"
+mon_borri = "mon_borri"
+mon_borrhar = "mon_borrhar"
+mon_blomi = "mon_blomi"
+mon_blomkragi = "mon_blomkragi"
+mon_skridla = "mon_skridla"
+mon_skridfot = "mon_skridfot"
+mon_borri_back = "mon_borri_back"
+mon_borrhar_back = "mon_borrhar_back"
+mon_blomi_back = "mon_blomi_back"
+mon_blomkragi_back = "mon_blomkragi_back"
+mon_skridla_back = "mon_skridla_back"
+mon_skridfot_back = "mon_skridfot_back"
 thorns = "thorns"
 
 [player]
@@ -124,73 +124,73 @@ up = [ "kid_up0", "kid_up1",]
 right = [ "kid_right0", "kid_right1",]
 flip_left = true
 
-[animations.mon_mossling.idle]
+[animations.mon_lyngi.idle]
 period = 255
-frames = [ "mon_mossling",]
+frames = [ "mon_lyngi",]
 
-[animations.mon_mossback.idle]
+[animations.mon_lyngbak.idle]
 period = 255
-frames = [ "mon_mossback",]
+frames = [ "mon_lyngbak",]
 
-[animations.mon_thornwyrm.idle]
+[animations.mon_lyngorm.idle]
 period = 255
-frames = [ "mon_thornwyrm",]
+frames = [ "mon_lyngorm",]
 
-[animations.mon_emberkit.idle]
+[animations.mon_eldi.idle]
 period = 255
-frames = [ "mon_emberkit",]
+frames = [ "mon_eldi",]
 
-[animations.mon_kilnbat.idle]
+[animations.mon_eldblaka.idle]
 period = 255
-frames = [ "mon_kilnbat",]
+frames = [ "mon_eldblaka",]
 
-[animations.mon_lavamole.idle]
+[animations.mon_eldvarp.idle]
 period = 255
-frames = [ "mon_lavamole",]
+frames = [ "mon_eldvarp",]
 
-[animations.mon_bubbun.idle]
+[animations.mon_boli.idle]
 period = 255
-frames = [ "mon_bubbun",]
+frames = [ "mon_boli",]
 
-[animations.mon_riptusk.idle]
+[animations.mon_bolrosti.idle]
 period = 255
-frames = [ "mon_riptusk",]
+frames = [ "mon_bolrosti",]
 
-[animations.mon_coralisk.idle]
+[animations.mon_bolkrans.idle]
 period = 255
-frames = [ "mon_coralisk",]
+frames = [ "mon_bolkrans",]
 
-[animations.mon_pebblit.idle]
+[animations.mon_grjoti.idle]
 period = 255
-frames = [ "mon_pebblit",]
+frames = [ "mon_grjoti",]
 
-[animations.mon_cragoat.idle]
+[animations.mon_grjotgeit.idle]
 period = 255
-frames = [ "mon_cragoat",]
+frames = [ "mon_grjotgeit",]
 
-[animations.mon_geodrake.idle]
+[animations.mon_grjotdreki.idle]
 period = 255
-frames = [ "mon_geodrake",]
+frames = [ "mon_grjotdreki",]
 
-[animations.mon_steamoth.idle]
+[animations.mon_glodmol.idle]
 period = 255
-frames = [ "mon_steamoth",]
+frames = [ "mon_glodmol",]
 
-[animations.mon_clayfern.idle]
+[animations.mon_leiri.idle]
 period = 255
-frames = [ "mon_clayfern",]
+frames = [ "mon_leiri",]
 
-[animations.mon_padling.idle]
+[animations.mon_paddi.idle]
 period = 255
-frames = [ "mon_padling",]
+frames = [ "mon_paddi",]
 
-[animations.mon_tessra.idle]
+[animations.mon_tigla.idle]
 period = 255
-frames = [ "mon_tessra",]
+frames = [ "mon_tigla",]
 
 [animations.foe.idle]
 period = 255
-frames = [ "mon_mossling",]
+frames = [ "mon_lyngi",]
 
 [animations.mom.idle]
 period = 255
@@ -206,73 +206,73 @@ up = [ "clerk_up0",]
 right = [ "clerk_right0",]
 flip_left = true
 
-[animations.mon_mossling_back.idle]
+[animations.mon_lyngi_back.idle]
 period = 255
-frames = [ "mon_mossling_back",]
+frames = [ "mon_lyngi_back",]
 
-[animations.mon_mossback_back.idle]
+[animations.mon_lyngbak_back.idle]
 period = 255
-frames = [ "mon_mossback_back",]
+frames = [ "mon_lyngbak_back",]
 
-[animations.mon_thornwyrm_back.idle]
+[animations.mon_lyngorm_back.idle]
 period = 255
-frames = [ "mon_thornwyrm_back",]
+frames = [ "mon_lyngorm_back",]
 
-[animations.mon_emberkit_back.idle]
+[animations.mon_eldi_back.idle]
 period = 255
-frames = [ "mon_emberkit_back",]
+frames = [ "mon_eldi_back",]
 
-[animations.mon_kilnbat_back.idle]
+[animations.mon_eldblaka_back.idle]
 period = 255
-frames = [ "mon_kilnbat_back",]
+frames = [ "mon_eldblaka_back",]
 
-[animations.mon_lavamole_back.idle]
+[animations.mon_eldvarp_back.idle]
 period = 255
-frames = [ "mon_lavamole_back",]
+frames = [ "mon_eldvarp_back",]
 
-[animations.mon_bubbun_back.idle]
+[animations.mon_boli_back.idle]
 period = 255
-frames = [ "mon_bubbun_back",]
+frames = [ "mon_boli_back",]
 
-[animations.mon_riptusk_back.idle]
+[animations.mon_bolrosti_back.idle]
 period = 255
-frames = [ "mon_riptusk_back",]
+frames = [ "mon_bolrosti_back",]
 
-[animations.mon_coralisk_back.idle]
+[animations.mon_bolkrans_back.idle]
 period = 255
-frames = [ "mon_coralisk_back",]
+frames = [ "mon_bolkrans_back",]
 
-[animations.mon_pebblit_back.idle]
+[animations.mon_grjoti_back.idle]
 period = 255
-frames = [ "mon_pebblit_back",]
+frames = [ "mon_grjoti_back",]
 
-[animations.mon_cragoat_back.idle]
+[animations.mon_grjotgeit_back.idle]
 period = 255
-frames = [ "mon_cragoat_back",]
+frames = [ "mon_grjotgeit_back",]
 
-[animations.mon_geodrake_back.idle]
+[animations.mon_grjotdreki_back.idle]
 period = 255
-frames = [ "mon_geodrake_back",]
+frames = [ "mon_grjotdreki_back",]
 
-[animations.mon_steamoth_back.idle]
+[animations.mon_glodmol_back.idle]
 period = 255
-frames = [ "mon_steamoth_back",]
+frames = [ "mon_glodmol_back",]
 
-[animations.mon_clayfern_back.idle]
+[animations.mon_leiri_back.idle]
 period = 255
-frames = [ "mon_clayfern_back",]
+frames = [ "mon_leiri_back",]
 
-[animations.mon_padling_back.idle]
+[animations.mon_paddi_back.idle]
 period = 255
-frames = [ "mon_padling_back",]
+frames = [ "mon_paddi_back",]
 
-[animations.mon_tessra_back.idle]
+[animations.mon_tigla_back.idle]
 period = 255
-frames = [ "mon_tessra_back",]
+frames = [ "mon_tigla_back",]
 
 [animations.ally.idle]
 period = 255
-frames = [ "mon_mossling_back",]
+frames = [ "mon_lyngi_back",]
 
 [animations.keeper.idle]
 period = 255
@@ -309,53 +309,53 @@ up = [ "alpinist_up0",]
 right = [ "alpinist_right0",]
 flip_left = true
 
-[animations.mon_burrbit.idle]
+[animations.mon_borri.idle]
 period = 255
-frames = [ "mon_burrbit",]
+frames = [ "mon_borri",]
 
-[animations.mon_thistlehare.idle]
+[animations.mon_borrhar.idle]
 period = 255
-frames = [ "mon_thistlehare",]
+frames = [ "mon_borrhar",]
 
-[animations.mon_budwick.idle]
+[animations.mon_blomi.idle]
 period = 255
-frames = [ "mon_budwick",]
+frames = [ "mon_blomi",]
 
-[animations.mon_petalisk.idle]
+[animations.mon_blomkragi.idle]
 period = 255
-frames = [ "mon_petalisk",]
+frames = [ "mon_blomkragi",]
 
-[animations.mon_screelet.idle]
+[animations.mon_skridla.idle]
 period = 255
-frames = [ "mon_screelet",]
+frames = [ "mon_skridla",]
 
-[animations.mon_quarrapede.idle]
+[animations.mon_skridfot.idle]
 period = 255
-frames = [ "mon_quarrapede",]
+frames = [ "mon_skridfot",]
 
-[animations.mon_burrbit_back.idle]
+[animations.mon_borri_back.idle]
 period = 255
-frames = [ "mon_burrbit_back",]
+frames = [ "mon_borri_back",]
 
-[animations.mon_thistlehare_back.idle]
+[animations.mon_borrhar_back.idle]
 period = 255
-frames = [ "mon_thistlehare_back",]
+frames = [ "mon_borrhar_back",]
 
-[animations.mon_budwick_back.idle]
+[animations.mon_blomi_back.idle]
 period = 255
-frames = [ "mon_budwick_back",]
+frames = [ "mon_blomi_back",]
 
-[animations.mon_petalisk_back.idle]
+[animations.mon_blomkragi_back.idle]
 period = 255
-frames = [ "mon_petalisk_back",]
+frames = [ "mon_blomkragi_back",]
 
-[animations.mon_screelet_back.idle]
+[animations.mon_skridla_back.idle]
 period = 255
-frames = [ "mon_screelet_back",]
+frames = [ "mon_skridla_back",]
 
-[animations.mon_quarrapede_back.idle]
+[animations.mon_skridfot_back.idle]
 period = 255
-frames = [ "mon_quarrapede_back",]
+frames = [ "mon_skridfot_back",]
 
 [animations.thorns.idle]
 period = 255

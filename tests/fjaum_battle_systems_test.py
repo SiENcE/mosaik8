@@ -6,9 +6,9 @@ G1c is game DATA only (no opcode, no RPN token the game did not use, so bank
 
 - status both ways: one `apply_fx` serves both sides (the target's status is
   copied into `x_*` and back), your sleep (`m_slp`, `my_act`), crack (status
-  bit 4: the defender's DEF halved, not FOC; ROCK TOSS 1 in 5);
+  bit 4: the defender's DEF halved, not FOC; GRJOTKAST 1 in 5);
 - stat stages -2..+2 per side (power `_sa`, guard `_sd`, x(2 + max(0, s)) /
-  (2 - min(0, s))), reset at every battle start; GLOWER / BRACE are move ROWS
+  (2 - min(0, s))), reset at every battle start; GLAPA / HERDA are move ROWS
   with no power; the learnset is grouped by species (`species.ls`);
 - capture tiers: SHARD / GLINT SHARD / PRISM SHARD, the chance from HP left,
   `rate`, the tier and the foe's status; the shop sells all three;
@@ -51,10 +51,10 @@ def mon(sp, lv, **kw):
 
 def status(g):
     print("\n[status both ways, your sleep, crack]")
-    for mv, var, want, ref, what in ((4, "m_st", 1, "st_burned", "CINDER burns you"),
-                                     (1, "m_st", 2, "st_poisoned", "VINE LASH poisons you"),
-                                     (2, "m_slp", None, "st_asleep", "DOUSE puts you to sleep"),
-                                     (3, "m_st", 4, "st_cracked", "ROCK TOSS cracks you")):
+    for mv, var, want, ref, what in ((4, "m_st", 1, "st_burned", "NEISTI burns you"),
+                                     (1, "m_st", 2, "st_poisoned", "TEINSLAG poisons you"),
+                                     (2, "m_slp", None, "st_asleep", "SKVETTA puts you to sleep"),
+                                     (3, "m_st", 4, "st_cracked", "GRJOTKAST cracks you")):
         vm = g.run("do_move", dict(BASE, side=1, mv=mv), rnd=ALWAYS, frames=600)
         v = g.h(vm, var)
         ok = (v in (2, 3)) if want is None else v == want
@@ -62,7 +62,7 @@ def status(g):
               ok and g.said(vm, ref) and g.h(vm, "tgt") == 1 and g.h(vm, "f_st") == 0
               and g.h(vm, "f_slp") == 0, (v, g.h(vm, "tgt")))
     vm = g.run("do_move", dict(BASE, side=0, mv=3), rnd=ALWAYS, frames=600)
-    check("your ROCK TOSS cracks the foe (f_st 4, tgt 0)",
+    check("your GRJOTKAST cracks the foe (f_st 4, tgt 0)",
           g.h(vm, "f_st") == 4 and g.h(vm, "m_st") == 0 and g.h(vm, "tgt") == 0)
     vm = g.run("do_move", dict(BASE, side=0, mv=4, f_hp=1), rnd=ALWAYS, frames=600)
     check("a fainted foe takes no status", g.h(vm, "f_hp") == 0 and g.h(vm, "f_st") == 0,
@@ -76,7 +76,7 @@ def status(g):
             d[st, mv] = g.h(vm, "dmg")
     check("crack halves DEF: RAM %d -> %d" % (d[0, 0], d[4, 0]),
           d[4, 0] > d[0, 0] and d[4, 0] == 5 * 12 // (5 // 2 + 8) + 1, d)
-    check("...but not FOC: VINE LASH %d == %d" % (d[0, 1], d[4, 1]), d[0, 1] == d[4, 1], d)
+    check("...but not FOC: TEINSLAG %d == %d" % (d[0, 1], d[4, 1]), d[0, 1] == d[4, 1], d)
     vm = g.run("my_act", dict(BASE, m_slp=2, pm=0, pick=0, pu=255), rnd=ONE, frames=600)
     check("asleep: my_act sleeps (m_slp 2 -> 1), no move",
           g.h(vm, "m_slp") == 1 and g.said(vm, "battle_yours_fast_asleep")
@@ -86,7 +86,7 @@ def status(g):
     hits = 0
     for seed in range(12):
         heap = mon(9, 9, **{"p_mv+0": 0, "p_mv+1": 255, "p_mv+2": 255, "p_mv+3": 255})
-        heap.update(f_sp=0, f_lv=6)                      # foe mossling: VINE LASH
+        heap.update(f_sp=0, f_lv=6)                      # foe lyngi: TEINSLAG
         vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(seed), frames=20000)
         if g.said(vm, "battle_yours_hurt_by"):
             hits += 1
@@ -96,16 +96,16 @@ def status(g):
 def stages(g):
     print("\n[stat stages -2..+2]")
     vm = g.run("do_move", dict(BASE, side=0, mv=6), rnd=ONE, frames=600)
-    check("your GLOWER: foe power -1, no damage",
+    check("your GLAPA: foe power -1, no damage",
           g.h(vm, "f_sa") == -1 and g.h(vm, "f_hp") == 99 and g.said(vm, "st_power_fell"),
           (g.h(vm, "f_sa"), g.h(vm, "f_hp")))
     vm = g.run("do_move", dict(BASE, side=0, mv=6, f_sa=-2), rnd=ONE, frames=600)
     check("...at -2 nothing happens", g.h(vm, "f_sa") == -2 and g.said(vm, "st_no_effect"))
     vm = g.run("do_move", dict(BASE, side=1, mv=7), rnd=ONE, frames=600)
-    check("the foe's BRACE raises ITS guard",
+    check("the foe's HERDA raises ITS guard",
           g.h(vm, "f_sd") == 1 and g.h(vm, "m_sd") == 0 and g.h(vm, "tgt") == 0)
     vm = g.run("do_move", dict(BASE, side=0, mv=7, m_sd=2), rnd=ONE, frames=600)
-    check("your BRACE at +2: nothing", g.h(vm, "m_sd") == 2 and g.said(vm, "st_no_effect"))
+    check("your HERDA at +2: nothing", g.h(vm, "m_sd") == 2 and g.said(vm, "st_no_effect"))
     want = (-2, -1, 0, 1, 2)
     got = {}
     for s in want:
@@ -151,7 +151,7 @@ def capture(g):
     for tier, cnt in ((0, "it_shard"), (1, "it_shard2"), (2, "it_shard3")):
         heap = mon(3, 5, **{"p_mv+0": 0, "p_mv+1": 255})
         heap.update(f_sp=0, f_lv=3, it_shard=2, it_shard2=2, it_shard3=2)
-        vm = g.run("battle", heap, picks=[1, tier], rnd=ONE, frames=900, snap=rolled)
+        vm = g.run("battle", heap, picks=[1, tier + 1], rnd=ONE, frames=900, snap=rolled)
         r = g.hs(g.snaps[0], "r") if g.snaps else None
         want = (100 - 66) * rate // 200 * (tier + 2) // 2
         counts = [g.h(vm, c) for c in ("it_shard", "it_shard2", "it_shard3")]
@@ -159,10 +159,10 @@ def capture(g):
               % (tier, want, rate, cnt, counts),
               r == want and counts == [2 - (tier == 0), 2 - (tier == 1), 2 - (tier == 2)],
               (r, counts))
-    # a foe put to sleep (DOUSE, every roll hits) and hurt: both bonuses
+    # a foe put to sleep (SKVETTA, every roll hits) and hurt: both bonuses
     heap = mon(6, 9, **{"p_mv+0": 2, "p_mv+1": 255})
     heap.update(f_sp=0, f_lv=9, it_shard=2)
-    vm = g.run("battle", heap, picks=[0, 0, 1, 0], rnd=ALWAYS, frames=2000, snap=rolled)
+    vm = g.run("battle", heap, picks=[0, 0, 1, 1], rnd=ALWAYS, frames=2000, snap=rolled)
     s = g.snaps[0] if g.snaps else None
     check("asleep and hurt: r = %s, the formula with +20 asleep (f_slp %s, f_hp %s/%s)"
           % (s and g.hs(s, "r"), s and g.hs(s, "f_slp"), s and g.hs(s, "f_hp"),
@@ -172,16 +172,16 @@ def capture(g):
           and g.hs(s, "r") >= 20 + (100 - 66) * rate // 200)
     heap = mon(3, 5, **{"p_mv+0": 0, "p_mv+1": 255})
     heap.update(f_sp=0, f_lv=3, it_shard=2, it_shard2=0, it_shard3=0)
-    vm = g.run("battle", heap, picks=[1, 1], frames=600, stop=True)
+    vm = g.run("battle", heap, picks=[1, 2], frames=600, stop=True)
     check("GLINT with none: 'none of those', the command menu again, nothing spent",
-          g.said(vm, "battle_no_shards_left") and g.menus == [1, 1, None]
+          g.said(vm, "battle_no_shards_left") and g.menus == [1, 2, None]
           and g.h(vm, "it_shard") == 2, (g.menus, g.h(vm, "it_shard")))
     caught = caught0 = 0
     for seed in range(60):
-        vm = g.run("battle", dict(heap, it_shard3=1), picks=[1, 2, 0, 0, 0, 0],
+        vm = g.run("battle", dict(heap, it_shard3=1), picks=[1, 3, 0, 0, 0, 0],
                    rnd=lcg(seed), frames=2000)
         caught += bool(g.said(vm, "battle_caught"))
-        vm = g.run("battle", dict(heap, it_shard=1), picks=[1, 0, 0, 0, 0, 0],
+        vm = g.run("battle", dict(heap, it_shard=1), picks=[1, 1, 0, 0, 0, 0],
                    rnd=lcg(seed), frames=2000)
         caught0 += bool(g.said(vm, "battle_caught"))
     check("PRISM catches more often than SHARD over 60 seeds (%d > %d)" % (caught, caught0),
@@ -201,7 +201,7 @@ def refraction(g):
     heap = {"m_sp": 0, "m_lv": 12, "m_hp": 10, "m_mhp": 56, "p_sp+0": 0}
     vm = g.run("refract", heap, frames=900)
     hp1 = sp["rows"][1][col.index("hp")] + 12 * 3
-    check("MOSSLING -> MOSSBACK: species, max HP %d, HP up by the gain" % hp1,
+    check("LYNGI -> LYNGBAK: species, max HP %d, HP up by the gain" % hp1,
           g.h(vm, "m_sp") == 1 and g.h(vm, "m_mhp") == hp1 and g.h(vm, "m_hp") == 10 + hp1 - 56
           and g.said(vm, "battle_refract_start") and g.said(vm, "battle_refract_done"),
           (g.h(vm, "m_sp"), g.h(vm, "m_mhp"), g.h(vm, "m_hp")))
@@ -210,19 +210,19 @@ def refraction(g):
     heap = mon(0, 11, **{"p_mv+0": 0, "p_mv+1": 255, "p_xp+0": 11 * 12 - 1, "p_hp+0": 99})
     heap.update(f_sp=9, f_lv=2)
     vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(3), frames=20000)
-    check("a won battle that reaches lv 12 refracts; p_sp stores MOSSBACK",
+    check("a won battle that reaches lv 12 refracts; p_sp stores LYNGBAK",
           g.said(vm, "battle_foe_fainted") and g.said(vm, "battle_refract_done")
           and g.h(vm, "p_sp+0") == 1 and g.h(vm, "p_lv+0") == 12,
           (g.h(vm, "p_sp+0"), g.h(vm, "p_lv+0")))
     heap = mon(15, 30, **{"p_mv+0": 0, "p_mv+1": 255, "p_hp+0": 200})
     heap.update(f_sp=9, f_lv=2)
     vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(3), frames=20000)
-    check("TESSRA (evo_lv 0) never refracts", g.said(vm, "battle_foe_fainted")
+    check("TIGLA (evo_lv 0) never refracts", g.said(vm, "battle_foe_fainted")
           and not g.said(vm, "battle_refract_start") and g.h(vm, "p_sp+0") == 15)
     heap = mon(2, 30, **{"p_mv+0": 0, "p_mv+1": 255, "p_hp+0": 200})
     heap.update(f_sp=9, f_lv=2)
     vm = g.run("battle", heap, picks=[0, 0] * 30, rnd=lcg(3), frames=20000)
-    check("THORNWYRM (last stage) never refracts", g.said(vm, "battle_foe_fainted")
+    check("LYNGORM (last stage) never refracts", g.said(vm, "battle_foe_fainted")
           and not g.said(vm, "battle_refract_start") and g.h(vm, "p_sp+0") == 2)
 
 
@@ -234,7 +234,7 @@ def uses(g):
                         "p_pu+0": u_cinder, "p_pu+1": 0})
     heap.update(f_sp=9, f_lv=2)
     vm = g.run("battle", heap, picks=[0, 0], frames=600, stop=True)
-    check("CINDER spent (%d of %d): 'no uses left', asks again, no move" % (u_cinder, u_cinder),
+    check("NEISTI spent (%d of %d): 'no uses left', asks again, no move" % (u_cinder, u_cinder),
           g.said(vm, "battle_no_uses") and g.menus == [0, 0, None]
           and not g.said(vm, "battle_you_used"))
     vm = g.run("battle", heap, picks=[0, 1, 0], frames=900, stop=True, rnd=ONE)

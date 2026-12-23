@@ -6,7 +6,7 @@ name = "battle"
 event = "array_get"
 var = "m_sp"
 array = "p_sp"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "call"
@@ -230,63 +230,118 @@ song = 3
 event = "lock"
 
 [[script.events]]
+event = "if"
+cond = "bcont == 0"
+[[script.events.then]]
 event = "set_var"
 var = "f_fac"
 expr = "rand(9)"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "q_fac"
 expr = "f_fac"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "q_sp"
 expr = "f_sp"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "q_lv"
 expr = "f_lv"
 
-[[script.events]]
+[[script.events.then]]
 event = "call"
 script = "sp_stats"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_mhp"
 expr = "q_mhp"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_hp"
 expr = "q_mhp"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_atk"
 expr = "q_atk"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_def"
 expr = "q_def"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_el"
 expr = "q_el"
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_st"
 value = 0
 
-[[script.events]]
+[[script.events.then]]
 event = "set_var"
 var = "f_slp"
 value = 0
+
+[[script.events.then]]
+event = "set_var"
+var = "f_sa"
+value = 0
+
+[[script.events.then]]
+event = "set_var"
+var = "f_sd"
+value = 0
+
+[[script.events.then]]
+event = "set_var"
+var = "f_spd"
+expr = "q_spd"
+
+[[script.events.then]]
+event = "set_var"
+var = "f_foc"
+expr = "q_foc"
+
+[[script.events.then]]
+event = "set_var"
+var = "k"
+value = 3
+
+[[script.events.then]]
+event = "call"
+script = "learn_moves"
+
+[[script.events.then]]
+event = "set_var"
+var = "f_mn"
+expr = "mv"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "dex_seen"
+index = "f_sp / 16"
+
+[[script.events.then]]
+event = "set_var"
+var = "r"
+expr = "r | (1 << (f_sp & 15))"
+
+[[script.events.then]]
+event = "array_set"
+array = "dex_seen"
+index = "f_sp / 16"
+value = "r"
+
 
 [[script.events]]
 event = "set_var"
@@ -304,57 +359,6 @@ var = "m_sd"
 value = 0
 
 [[script.events]]
-event = "set_var"
-var = "f_sa"
-value = 0
-
-[[script.events]]
-event = "set_var"
-var = "f_sd"
-value = 0
-
-[[script.events]]
-event = "set_var"
-var = "f_spd"
-expr = "q_spd"
-
-[[script.events]]
-event = "set_var"
-var = "f_foc"
-expr = "q_foc"
-
-[[script.events]]
-event = "set_var"
-var = "k"
-value = 3
-
-[[script.events]]
-event = "call"
-script = "learn_moves"
-
-[[script.events]]
-event = "set_var"
-var = "f_mn"
-expr = "mv"
-
-[[script.events]]
-event = "array_get"
-var = "r"
-array = "dex_seen"
-index = "f_sp / 16"
-
-[[script.events]]
-event = "set_var"
-var = "r"
-expr = "r | (1 << (f_sp & 15))"
-
-[[script.events]]
-event = "array_set"
-array = "dex_seen"
-index = "f_sp / 16"
-value = "r"
-
-[[script.events]]
 event = "call"
 script = "party_load"
 
@@ -368,15 +372,41 @@ script = "draw_hud"
 
 [[script.events]]
 event = "if"
-cond = "trainer > 0"
+cond = "bcont == 0"
 [[script.events.then]]
+event = "if"
+cond = "trainer > 0"
+[[script.events.then.then]]
 event = "say"
 ref = "battle_trainer_sends_out"
 
-[[script.events.else]]
+[[script.events.then.else]]
 event = "say"
 ref = "battle_wild_appeared"
 
+
+[[script.events.else]]
+event = "say"
+ref = "battle_go"
+
+
+[[script.events]]
+event = "if"
+cond = "bcont == 2"
+[[script.events.then]]
+event = "set_var"
+var = "bcont"
+value = 0
+
+[[script.events.then]]
+event = "goto"
+name = "foe"
+
+
+[[script.events]]
+event = "set_var"
+var = "bcont"
+value = 0
 
 [[script.events]]
 event = "label"
@@ -388,12 +418,62 @@ ref = "battle_command"
 
 [[script.events]]
 event = "if"
+cond = "pick == 3"
+[[script.events.then]]
+event = "set_var"
+var = "pick"
+value = 4
+
+
+[[script.events]]
+event = "if"
+cond = "pick == 2"
+[[script.events.then]]
+event = "set_var"
+var = "pick"
+value = 3
+
+
+[[script.events]]
+event = "if"
+cond = "pick == 1"
+[[script.events.then]]
+event = "menu"
+var = "tier"
+cancel_b = 1
+options = [ "TONIC", "SHARD", "GLINT SHARD", "PRISM SHARD",]
+
+[[script.events.then]]
+event = "if"
+cond = "tier < 0"
+[[script.events.then.then]]
+event = "goto"
+name = "turn"
+
+
+[[script.events.then]]
+event = "if"
+cond = "tier == 0"
+[[script.events.then.then]]
+event = "set_var"
+var = "pick"
+value = 2
+
+[[script.events.then.else]]
+event = "set_var"
+var = "tier"
+expr = "tier - 1"
+
+
+
+[[script.events]]
+event = "if"
 cond = "pick == 0"
 [[script.events.then]]
 event = "array_get"
 var = "mv0"
 array = "p_mv"
-index = "lead * 4 + 0"
+index = "act * 4 + 0"
 
 [[script.events.then]]
 event = "set_var"
@@ -404,7 +484,7 @@ expr = "min(mv0, 12)"
 event = "array_get"
 var = "mv1"
 array = "p_mv"
-index = "lead * 4 + 1"
+index = "act * 4 + 1"
 
 [[script.events.then]]
 event = "set_var"
@@ -415,7 +495,7 @@ expr = "min(mv1, 12)"
 event = "array_get"
 var = "mv2"
 array = "p_mv"
-index = "lead * 4 + 2"
+index = "act * 4 + 2"
 
 [[script.events.then]]
 event = "set_var"
@@ -426,7 +506,7 @@ expr = "min(mv2, 12)"
 event = "array_get"
 var = "mv3"
 array = "p_mv"
-index = "lead * 4 + 3"
+index = "act * 4 + 3"
 
 [[script.events.then]]
 event = "set_var"
@@ -451,7 +531,7 @@ name = "turn"
 event = "array_get"
 var = "pm"
 array = "p_mv"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 
 [[script.events.then]]
 event = "if"
@@ -465,7 +545,7 @@ name = "turn"
 event = "array_get"
 var = "pu"
 array = "p_pu"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 
 [[script.events.then]]
 event = "table_get"
@@ -534,7 +614,7 @@ event = "if"
 cond = "m_hp == 0"
 [[script.events.then.then.then]]
 event = "goto"
-name = "lost"
+name = "down"
 
 
 
@@ -573,20 +653,6 @@ cond = "trainer > 0"
 event = "say"
 ref = "battle_cant_catch_rival"
 
-[[script.events.then.then]]
-event = "goto"
-name = "turn"
-
-
-[[script.events.then]]
-event = "menu"
-var = "tier"
-cancel_b = 1
-options = [ "SHARD", "GLINT SHARD", "PRISM SHARD",]
-
-[[script.events.then]]
-event = "if"
-cond = "tier < 0"
 [[script.events.then.then]]
 event = "goto"
 name = "turn"
@@ -753,6 +819,76 @@ name = "foe"
 
 [[script.events]]
 event = "if"
+cond = "pick == 3"
+[[script.events.then]]
+event = "call"
+script = "able_n"
+
+[[script.events.then]]
+event = "if"
+cond = "i == 0"
+[[script.events.then.then]]
+event = "say"
+ref = "battle_no_switch"
+
+[[script.events.then.then]]
+event = "goto"
+name = "turn"
+
+
+[[script.events.then]]
+event = "call"
+script = "pick_switch"
+
+[[script.events.then]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then.then]]
+event = "goto"
+name = "turn"
+
+
+[[script.events.then]]
+event = "call"
+script = "party_store"
+
+[[script.events.then]]
+event = "set_var"
+var = "q_sp"
+expr = "m_sp"
+
+[[script.events.then]]
+event = "say"
+ref = "battle_come_back"
+
+[[script.events.then]]
+event = "set_var"
+var = "act"
+expr = "pick"
+
+[[script.events.then]]
+event = "set_var"
+var = "bcont"
+value = 2
+
+[[script.events.then]]
+event = "array_get"
+var = "m_sp"
+array = "p_sp"
+index = "act"
+
+[[script.events.then]]
+event = "change_scene"
+room = 3
+x = 0
+y = 0
+
+[[script.events.then]]
+event = "stop"
+
+
+[[script.events]]
+event = "if"
 cond = "trainer > 0"
 [[script.events.then]]
 event = "say"
@@ -855,7 +991,7 @@ event = "if"
 cond = "m_hp == 0"
 [[script.events.then]]
 event = "goto"
-name = "lost"
+name = "down"
 
 
 [[script.events]]
@@ -895,19 +1031,23 @@ var = "lv_cap"
 
 [[script.events]]
 event = "if"
-cond = "m_lv < lv_cap"
+cond = "m_hp > 0"
 [[script.events.then]]
+event = "if"
+cond = "m_lv < lv_cap"
+[[script.events.then.then]]
 event = "set_var"
 var = "m_xp"
 expr = "m_xp + dmg"
 
-[[script.events.then]]
+[[script.events.then.then]]
 event = "say"
 ref = "battle_gained_xp"
 
-[[script.events.else]]
+[[script.events.then.else]]
 event = "say"
 ref = "battle_at_cap"
+
 
 
 [[script.events]]
@@ -1037,6 +1177,11 @@ event = "if"
 cond = "trainer > 0"
 [[script.events.then]]
 event = "set_var"
+var = "w_k"
+expr = "f_lv"
+
+[[script.events.then]]
+event = "set_var"
 var = "tslot"
 expr = "tslot + 1"
 
@@ -1065,6 +1210,49 @@ event = "call"
 script = "party_store"
 
 [[script.events.then.then]]
+event = "if"
+cond = "m_hp == 0"
+[[script.events.then.then.then]]
+event = "call"
+script = "able_n"
+
+[[script.events.then.then.then]]
+event = "if"
+cond = "i == 0"
+[[script.events.then.then.then.then]]
+event = "goto"
+name = "lost"
+
+
+[[script.events.then.then.then]]
+event = "label"
+name = "again2"
+
+[[script.events.then.then.then]]
+event = "call"
+script = "pick_switch"
+
+[[script.events.then.then.then]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then.then.then.then]]
+event = "goto"
+name = "again2"
+
+
+[[script.events.then.then.then]]
+event = "set_var"
+var = "act"
+expr = "pick"
+
+[[script.events.then.then.then]]
+event = "array_get"
+var = "m_sp"
+array = "p_sp"
+index = "act"
+
+
+[[script.events.then.then]]
 event = "change_scene"
 room = 3
 x = 0
@@ -1078,8 +1266,20 @@ event = "stop"
 event = "table_get"
 table = "trainers"
 row = "trn"
-column = "gold"
+column = "cls"
 var = "r"
+
+[[script.events.then]]
+event = "table_get"
+table = "tclass"
+row = "r"
+column = "pay"
+var = "r"
+
+[[script.events.then]]
+event = "set_var"
+var = "r"
+expr = "r * w_k"
 
 [[script.events.then]]
 event = "set_var"
@@ -1191,7 +1391,7 @@ name = "end"
 
 [[script.events]]
 event = "label"
-name = "lost"
+name = "down"
 
 [[script.events]]
 event = "say"
@@ -1202,8 +1402,91 @@ event = "call"
 script = "party_store"
 
 [[script.events]]
+event = "call"
+script = "able_n"
+
+[[script.events]]
+event = "if"
+cond = "i == 0"
+[[script.events.then]]
+event = "goto"
+name = "lost"
+
+
+[[script.events]]
+event = "label"
+name = "again"
+
+[[script.events]]
+event = "call"
+script = "pick_switch"
+
+[[script.events]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then]]
+event = "goto"
+name = "again"
+
+
+[[script.events]]
+event = "set_var"
+var = "act"
+expr = "pick"
+
+[[script.events]]
+event = "set_var"
+var = "bcont"
+value = 1
+
+[[script.events]]
+event = "array_get"
+var = "m_sp"
+array = "p_sp"
+index = "act"
+
+[[script.events]]
+event = "change_scene"
+room = 3
+x = 0
+y = 0
+
+[[script.events]]
+event = "stop"
+
+[[script.events]]
+event = "label"
+name = "lost"
+
+[[script.events]]
+event = "say"
+ref = "battle_none_left"
+
+[[script.events]]
+event = "call"
+script = "party_store"
+
+[[script.events]]
 event = "say"
 ref = "battle_hurry_home"
+
+[[script.events]]
+event = "set_var"
+var = "r"
+expr = "gold / 2"
+
+[[script.events]]
+event = "if"
+cond = "r > 0"
+[[script.events.then]]
+event = "set_var"
+var = "gold"
+expr = "gold - r"
+
+[[script.events.then]]
+event = "say"
+ref = "battle_lost_gold"
+
 
 [[script.events]]
 event = "call"
@@ -1538,8 +1821,38 @@ var = "party_n"
 expr = "party_n + 1"
 
 [[script.events.else]]
+event = "call"
+script = "box_free"
+
+[[script.events.else]]
+event = "if"
+cond = "q_b < 4"
+[[script.events.else.then]]
+event = "array_set"
+array = "bx_a"
+index = "q_b"
+value = "f_sp * 100 + f_lv"
+
+[[script.events.else.then]]
+event = "array_set"
+array = "bx_b"
+index = "q_b"
+value = "f_fac * 16"
+
+[[script.events.else.then]]
+event = "array_set"
+array = "bx_x"
+index = "q_b"
+value = "0"
+
+[[script.events.else.then]]
+event = "say"
+ref = "battle_caught_box"
+
+[[script.events.else.else]]
 event = "say"
 ref = "battle_party_full"
+
 
 
 [[script.events]]
@@ -1624,31 +1937,31 @@ name = "party_load"
 event = "array_get"
 var = "m_sp"
 array = "p_sp"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "array_get"
 var = "m_lv"
 array = "p_lv"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "array_get"
 var = "m_hp"
 array = "p_hp"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "array_get"
 var = "m_xp"
 array = "p_xp"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "array_get"
 var = "m_st"
 array = "p_st"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "set_var"
@@ -1664,7 +1977,7 @@ expr = "m_lv"
 event = "array_get"
 var = "m_fac"
 array = "p_fac"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "set_var"
@@ -1709,7 +2022,7 @@ expr = "q_foc"
 event = "array_get"
 var = "m_gem"
 array = "p_gem"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "table_get"
@@ -1734,31 +2047,31 @@ name = "party_store"
 [[script.events]]
 event = "array_set"
 array = "p_sp"
-index = "lead"
+index = "act"
 value = "m_sp"
 
 [[script.events]]
 event = "array_set"
 array = "p_lv"
-index = "lead"
+index = "act"
 value = "m_lv"
 
 [[script.events]]
 event = "array_set"
 array = "p_hp"
-index = "lead"
+index = "act"
 value = "m_hp"
 
 [[script.events]]
 event = "array_set"
 array = "p_xp"
-index = "lead"
+index = "act"
 value = "m_xp"
 
 [[script.events]]
 event = "array_set"
 array = "p_st"
-index = "lead"
+index = "act"
 value = "m_st"
 
 [[script.events]]
@@ -2095,7 +2408,7 @@ var = "r"
 
 [[script.events.then.then]]
 event = "if"
-cond = "r < q_lv + 1 and mv < 4"
+cond = "r < q_lv + 1"
 [[script.events.then.then.then]]
 event = "table_get"
 table = "learnset"
@@ -2109,13 +2422,13 @@ cond = "k < 3"
 [[script.events.then.then.then.then]]
 event = "array_set"
 array = "p_mv"
-index = "k * 4 + mv"
+index = "k * 4 + mv % 4"
 value = "r"
 
 [[script.events.then.then.then.else]]
 event = "array_set"
 array = "f_mv"
-index = "mv"
+index = "mv % 4"
 value = "r"
 
 
@@ -2138,6 +2451,11 @@ expr = "lr + 1"
 
 
 [[script.events]]
+event = "set_var"
+var = "mv"
+expr = "min(mv, 4)"
+
+[[script.events]]
 event = "ret"
 
 
@@ -2156,10 +2474,66 @@ event = "say"
 ref = "battle_foe_fast_asleep"
 
 [[script.events.else]]
+event = "if"
+cond = "trainer > 0 and f_ton > 0 and f_hp > 0 and f_hp * 4 < f_mhp"
+[[script.events.else.then]]
+event = "set_var"
+var = "f_ton"
+expr = "f_ton - 1"
+
+[[script.events.else.then]]
+event = "set_var"
+var = "f_hp"
+expr = "min(f_mhp, f_hp + 20)"
+
+[[script.events.else.then]]
+event = "call"
+script = "draw_hud"
+
+[[script.events.else.then]]
+event = "sound_tone"
+freq = 900
+frames = 8
+
+[[script.events.else.then]]
+event = "say"
+ref = "battle_foe_tonic"
+
+[[script.events.else.then]]
+event = "ret"
+
+
+[[script.events.else]]
 event = "array_get"
 var = "mv"
 array = "f_mv"
 index = "rand(2520) % max(1, f_mn)"
+
+[[script.events.else]]
+event = "if"
+cond = "trainer > 0"
+[[script.events.else.then]]
+event = "table_get"
+table = "trainers"
+row = "trn"
+column = "cls"
+var = "r"
+
+[[script.events.else.then]]
+event = "table_get"
+table = "tclass"
+row = "r"
+column = "ai"
+var = "r"
+
+[[script.events.else.then]]
+event = "if"
+cond = "r > 0 and rand(4) != 0"
+[[script.events.else.then.then]]
+event = "call"
+script = "foe_pick"
+
+
 
 [[script.events.else]]
 event = "set_var"
@@ -2399,7 +2773,7 @@ cond = "pu < 255"
 [[script.events.else.then]]
 event = "array_set"
 array = "p_pu"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 value = "pu + 1"
 
 
@@ -3039,7 +3413,7 @@ cond = "lr < 4"
 event = "array_get"
 var = "r"
 array = "p_mv"
-index = "lead * 4 + lr"
+index = "act * 4 + lr"
 
 [[script.events.then]]
 event = "if"
@@ -3055,7 +3429,7 @@ var = "r"
 event = "array_get"
 var = "pu"
 array = "p_pu"
-index = "lead * 4 + lr"
+index = "act * 4 + lr"
 
 [[script.events.then.then]]
 event = "if"
@@ -3169,7 +3543,7 @@ cond = "i < 4"
 event = "array_get"
 var = "r"
 array = "p_mv"
-index = "lead * 4 + i"
+index = "act * 4 + i"
 
 [[script.events.then.then.then.then]]
 event = "if"
@@ -3177,13 +3551,13 @@ cond = "r == 255"
 [[script.events.then.then.then.then.then]]
 event = "array_set"
 array = "p_mv"
-index = "lead * 4 + i"
+index = "act * 4 + i"
 value = "mv"
 
 [[script.events.then.then.then.then.then]]
 event = "array_set"
 array = "p_pu"
-index = "lead * 4 + i"
+index = "act * 4 + i"
 value = "0"
 
 [[script.events.then.then.then.then.then]]
@@ -3214,25 +3588,25 @@ ref = "battle_learned"
 event = "array_get"
 var = "mv0"
 array = "p_mv"
-index = "lead * 4 + 0"
+index = "act * 4 + 0"
 
 [[script.events.then.then.then.else]]
 event = "array_get"
 var = "mv1"
 array = "p_mv"
-index = "lead * 4 + 1"
+index = "act * 4 + 1"
 
 [[script.events.then.then.then.else]]
 event = "array_get"
 var = "mv2"
 array = "p_mv"
-index = "lead * 4 + 2"
+index = "act * 4 + 2"
 
 [[script.events.then.then.then.else]]
 event = "array_get"
 var = "mv3"
 array = "p_mv"
-index = "lead * 4 + 3"
+index = "act * 4 + 3"
 
 [[script.events.then.then.then.else]]
 event = "say"
@@ -3255,18 +3629,18 @@ ref = "battle_cant_learn"
 event = "array_get"
 var = "r"
 array = "p_mv"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 
 [[script.events.then.then.then.else.else]]
 event = "array_set"
 array = "p_mv"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 value = "mv"
 
 [[script.events.then.then.then.else.else]]
 event = "array_set"
 array = "p_pu"
-index = "lead * 4 + pick"
+index = "act * 4 + pick"
 value = "0"
 
 [[script.events.then.then.then.else.else]]
@@ -3292,6 +3666,281 @@ event = "set_var"
 var = "lr"
 expr = "lr + 1"
 
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "able_n"
+[[script.events]]
+event = "set_var"
+var = "i"
+value = 0
+
+[[script.events]]
+event = "set_var"
+var = "k"
+value = 0
+
+[[script.events]]
+event = "while"
+cond = "k < party_n"
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_hp"
+index = "k"
+
+[[script.events.then]]
+event = "if"
+cond = "r > 0 and k != act"
+[[script.events.then.then]]
+event = "set_var"
+var = "i"
+expr = "i + 1"
+
+
+[[script.events.then]]
+event = "set_var"
+var = "k"
+expr = "k + 1"
+
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "pick_switch"
+[[script.events]]
+event = "array_get"
+var = "d0"
+array = "p_sp"
+index = "0"
+
+[[script.events]]
+event = "array_get"
+var = "d1"
+array = "p_sp"
+index = "1"
+
+[[script.events]]
+event = "array_get"
+var = "d2"
+array = "p_sp"
+index = "2"
+
+[[script.events]]
+event = "label"
+name = "ask"
+
+[[script.events]]
+event = "say"
+ref = "battle_send_which"
+
+[[script.events]]
+event = "if"
+cond = "party_n == 2"
+[[script.events.then]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "$species[d0]$", "$species[d1]$",]
+
+[[script.events.else]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "$species[d0]$", "$species[d1]$", "$species[d2]$",]
+
+
+[[script.events]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then]]
+event = "ret"
+
+
+[[script.events]]
+event = "array_get"
+var = "q_sp"
+array = "p_sp"
+index = "pick"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "p_hp"
+index = "pick"
+
+[[script.events]]
+event = "if"
+cond = "r == 0"
+[[script.events.then]]
+event = "say"
+ref = "battle_cant_fight"
+
+[[script.events.then]]
+event = "goto"
+name = "ask"
+
+
+[[script.events]]
+event = "if"
+cond = "pick == act"
+[[script.events.then]]
+event = "say"
+ref = "battle_already_out"
+
+[[script.events.then]]
+event = "goto"
+name = "ask"
+
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "pick_act"
+[[script.events]]
+event = "set_var"
+var = "act"
+expr = "lead"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "p_hp"
+index = "act"
+
+[[script.events]]
+event = "set_var"
+var = "k"
+value = 0
+
+[[script.events]]
+event = "while"
+cond = "r == 0 and k < party_n"
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_hp"
+index = "k"
+
+[[script.events.then]]
+event = "set_var"
+var = "act"
+expr = "k"
+
+[[script.events.then]]
+event = "set_var"
+var = "k"
+expr = "k + 1"
+
+
+[[script.events]]
+event = "set_var"
+var = "bcont"
+value = 0
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "foe_pick"
+[[script.events]]
+event = "set_var"
+var = "i"
+value = 0
+
+[[script.events]]
+event = "set_var"
+var = "lr"
+value = 0
+
+[[script.events]]
+event = "set_var"
+var = "w_i"
+expr = "mv"
+
+[[script.events]]
+event = "while"
+cond = "i < f_mn"
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "f_mv"
+index = "i"
+
+[[script.events.then]]
+event = "table_get"
+table = "moves"
+row = "r"
+column = "pow"
+var = "w_k"
+
+[[script.events.then]]
+event = "table_get"
+table = "moves"
+row = "r"
+column = "el"
+var = "mel"
+
+[[script.events.then]]
+event = "table_get"
+table = "eltab"
+row = "mel * 8 + m_el"
+column = "x"
+var = "cat"
+
+[[script.events.then]]
+event = "set_var"
+var = "w_k"
+expr = "w_k * (1 << cat)"
+
+[[script.events.then]]
+event = "if"
+cond = "w_k == 0"
+[[script.events.then.then]]
+event = "table_get"
+table = "moves"
+row = "r"
+column = "eff"
+var = "cat"
+
+[[script.events.then.then]]
+event = "set_var"
+var = "w_k"
+expr = "20 * ((cat == 5) * (m_sa + 2 > 0) + (cat == 6) * (m_sd + 2 > 0) + (cat == 7) * (f_sa < 2) + (cat == 8) * (f_sd < 2))"
+
+
+[[script.events.then]]
+event = "if"
+cond = "w_k > lr"
+[[script.events.then.then]]
+event = "set_var"
+var = "lr"
+expr = "w_k"
+
+[[script.events.then.then]]
+event = "set_var"
+var = "w_i"
+expr = "r"
+
+
+[[script.events.then]]
+event = "set_var"
+var = "i"
+expr = "i + 1"
+
+
+[[script.events]]
+event = "set_var"
+var = "mv"
+expr = "w_i"
 
 [[script.events]]
 event = "ret"

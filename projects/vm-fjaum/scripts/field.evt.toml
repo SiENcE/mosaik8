@@ -391,6 +391,10 @@ event = "call"
 script = "heal_party"
 
 [[script.events.else]]
+event = "call"
+script = "set_home"
+
+[[script.events.else]]
 event = "sound_tone"
 freq = 900
 frames = 8
@@ -603,10 +607,14 @@ axis = 1
 wait = 1
 
 [[script.events.then.else.then]]
+event = "call"
+script = "pick_act"
+
+[[script.events.then.else.then]]
 event = "array_get"
 var = "m_sp"
 array = "p_sp"
-index = "lead"
+index = "act"
 
 [[script.events.then.else.then]]
 event = "change_scene"
@@ -697,6 +705,10 @@ ref = "mom_elder_directions"
 [[script.events.else]]
 event = "call"
 script = "heal_party"
+
+[[script.events.else]]
+event = "call"
+script = "set_home"
 
 [[script.events.else]]
 event = "sound_tone"
@@ -1598,6 +1610,20 @@ var = "trainer"
 expr = "trn + 1"
 
 [[script.events]]
+event = "table_get"
+table = "trainers"
+row = "trn"
+column = "cls"
+var = "r"
+
+[[script.events]]
+event = "table_get"
+table = "tclass"
+row = "r"
+column = "ton"
+var = "f_ton"
+
+[[script.events]]
 event = "set_var"
 var = "tslot"
 value = 0
@@ -1629,10 +1655,14 @@ axis = 1
 wait = 1
 
 [[script.events]]
+event = "call"
+script = "pick_act"
+
+[[script.events]]
 event = "array_get"
 var = "m_sp"
 array = "p_sp"
-index = "lead"
+index = "act"
 
 [[script.events]]
 event = "change_scene"
@@ -2536,6 +2566,847 @@ expr = "flags | 64"
 [[script.events]]
 event = "actor_deactivate"
 actor = 1
+
+[[script.events]]
+event = "unlock"
+
+[[script.events]]
+event = "stop"
+
+
+[[script]]
+name = "face_left"
+[[script.events]]
+event = "actor_set_dir"
+actor = "self"
+dir = 2
+
+[[script.events]]
+event = "stop"
+
+
+[[script]]
+name = "face_right"
+[[script.events]]
+event = "actor_set_dir"
+actor = "self"
+dir = 3
+
+[[script.events]]
+event = "stop"
+
+
+[[script]]
+name = "farmhand_spot"
+[[script.events]]
+event = "if"
+cond = "party_n > 0 and (flags & 4) == 0"
+[[script.events.then]]
+event = "lock"
+
+[[script.events.then]]
+event = "actor_emote"
+actor = 1
+emote = "emote_exclaim"
+
+[[script.events.then]]
+event = "actor_move_to"
+actor = 1
+x = 144
+y = 128
+collide_with = 3
+
+[[script.events.then]]
+event = "say"
+ref = "farmhand_hi"
+
+[[script.events.then]]
+event = "set_var"
+var = "trn"
+value = 2
+
+[[script.events.then]]
+event = "call"
+script = "trainer_start"
+
+
+
+[[script]]
+name = "forager_spot"
+[[script.events]]
+event = "if"
+cond = "party_n > 0 and (flags & 8) == 0"
+[[script.events.then]]
+event = "lock"
+
+[[script.events.then]]
+event = "actor_emote"
+actor = 0
+emote = "emote_exclaim"
+
+[[script.events.then]]
+event = "actor_move_to"
+actor = 0
+x = 240
+y = 176
+collide_with = 3
+
+[[script.events.then]]
+event = "say"
+ref = "forager_hi"
+
+[[script.events.then]]
+event = "set_var"
+var = "trn"
+value = 3
+
+[[script.events.then]]
+event = "call"
+script = "trainer_start"
+
+
+
+[[script]]
+name = "pilgrim_spot"
+[[script.events]]
+event = "if"
+cond = "party_n > 0 and (flags & 16) == 0"
+[[script.events.then]]
+event = "lock"
+
+[[script.events.then]]
+event = "actor_emote"
+actor = 1
+emote = "emote_exclaim"
+
+[[script.events.then]]
+event = "actor_move_to"
+actor = 1
+x = 96
+y = 128
+collide_with = 3
+
+[[script.events.then]]
+event = "say"
+ref = "pilgrim_hi"
+
+[[script.events.then]]
+event = "set_var"
+var = "trn"
+value = 4
+
+[[script.events.then]]
+event = "call"
+script = "trainer_start"
+
+
+
+[[script]]
+name = "set_home"
+[[script.events]]
+event = "set_var"
+var = "home_room"
+expr = "scene()"
+
+[[script.events]]
+event = "set_var"
+var = "home_x"
+expr = "player_x()"
+
+[[script.events]]
+event = "set_var"
+var = "home_y"
+expr = "player_y()"
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "box_free"
+[[script.events]]
+event = "set_var"
+var = "q_b"
+value = 4
+
+[[script.events]]
+event = "set_var"
+var = "i"
+value = 0
+
+[[script.events]]
+event = "set_var"
+var = "k"
+value = 3
+
+[[script.events]]
+event = "while"
+cond = "k + 1 > 0"
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "bx_a"
+index = "k"
+
+[[script.events.then]]
+event = "if"
+cond = "r == 0"
+[[script.events.then.then]]
+event = "set_var"
+var = "q_b"
+expr = "k"
+
+[[script.events.then.else]]
+event = "set_var"
+var = "i"
+expr = "i + 1"
+
+
+[[script.events.then]]
+event = "set_var"
+var = "k"
+expr = "k - 1"
+
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "box_keep"
+[[script.events]]
+event = "array_get"
+var = "q_sp"
+array = "p_sp"
+index = "pick"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "p_lv"
+index = "pick"
+
+[[script.events]]
+event = "array_set"
+array = "bx_a"
+index = "q_b"
+value = "q_sp * 100 + r"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "p_fac"
+index = "pick"
+
+[[script.events]]
+event = "array_get"
+var = "lr"
+array = "p_gem"
+index = "pick"
+
+[[script.events]]
+event = "array_set"
+array = "bx_b"
+index = "q_b"
+value = "r * 16 + lr"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "p_xp"
+index = "pick"
+
+[[script.events]]
+event = "array_set"
+array = "bx_x"
+index = "q_b"
+value = "r"
+
+[[script.events]]
+event = "set_var"
+var = "k"
+expr = "pick"
+
+[[script.events]]
+event = "while"
+cond = "k + 1 < party_n"
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_sp"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_sp"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_lv"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_lv"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_hp"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_hp"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_xp"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_xp"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_st"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_st"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_fac"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_fac"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_gem"
+index = "k + 1"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_gem"
+index = "k"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_mv"
+index = "k * 4 + 4"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_mv"
+index = "k * 4 + 0"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_mv"
+index = "k * 4 + 5"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_mv"
+index = "k * 4 + 1"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_mv"
+index = "k * 4 + 6"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_mv"
+index = "k * 4 + 2"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_mv"
+index = "k * 4 + 7"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_mv"
+index = "k * 4 + 3"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_pu"
+index = "k * 4 + 4"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_pu"
+index = "k * 4 + 0"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_pu"
+index = "k * 4 + 5"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_pu"
+index = "k * 4 + 1"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_pu"
+index = "k * 4 + 6"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_pu"
+index = "k * 4 + 2"
+value = "r"
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "p_pu"
+index = "k * 4 + 7"
+
+[[script.events.then]]
+event = "array_set"
+array = "p_pu"
+index = "k * 4 + 3"
+value = "r"
+
+[[script.events.then]]
+event = "set_var"
+var = "k"
+expr = "k + 1"
+
+
+[[script.events]]
+event = "array_set"
+array = "p_sp"
+index = "party_n - 1"
+value = "255"
+
+[[script.events]]
+event = "set_var"
+var = "party_n"
+expr = "party_n - 1"
+
+[[script.events]]
+event = "if"
+cond = "lead == pick"
+[[script.events.then]]
+event = "set_var"
+var = "lead"
+value = 0
+
+[[script.events.else]]
+event = "if"
+cond = "lead > pick"
+[[script.events.else.then]]
+event = "set_var"
+var = "lead"
+expr = "lead - 1"
+
+
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "box_take"
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "bx_a"
+index = "pick"
+
+[[script.events]]
+event = "set_var"
+var = "q_sp"
+expr = "r / 100"
+
+[[script.events]]
+event = "set_var"
+var = "q_lv"
+expr = "r % 100"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "bx_b"
+index = "pick"
+
+[[script.events]]
+event = "set_var"
+var = "q_fac"
+expr = "r / 16"
+
+[[script.events]]
+event = "set_var"
+var = "k"
+expr = "party_n"
+
+[[script.events]]
+event = "array_set"
+array = "p_gem"
+index = "k"
+value = "r % 16"
+
+[[script.events]]
+event = "call"
+script = "sp_stats"
+
+[[script.events]]
+event = "array_set"
+array = "p_sp"
+index = "k"
+value = "q_sp"
+
+[[script.events]]
+event = "array_set"
+array = "p_lv"
+index = "k"
+value = "q_lv"
+
+[[script.events]]
+event = "array_set"
+array = "p_hp"
+index = "k"
+value = "q_mhp"
+
+[[script.events]]
+event = "array_get"
+var = "r"
+array = "bx_x"
+index = "pick"
+
+[[script.events]]
+event = "array_set"
+array = "p_xp"
+index = "k"
+value = "r"
+
+[[script.events]]
+event = "array_set"
+array = "p_st"
+index = "k"
+value = "0"
+
+[[script.events]]
+event = "array_set"
+array = "p_fac"
+index = "k"
+value = "q_fac"
+
+[[script.events]]
+event = "call"
+script = "learn_moves"
+
+[[script.events]]
+event = "array_set"
+array = "bx_a"
+index = "pick"
+value = "0"
+
+[[script.events]]
+event = "array_set"
+array = "bx_b"
+index = "pick"
+value = "0"
+
+[[script.events]]
+event = "array_set"
+array = "bx_x"
+index = "pick"
+value = "0"
+
+[[script.events]]
+event = "set_var"
+var = "party_n"
+expr = "party_n + 1"
+
+[[script.events]]
+event = "ret"
+
+
+[[script]]
+name = "ledger"
+[[script.events]]
+event = "if"
+cond = "party_n == 0"
+[[script.events.then]]
+event = "stop"
+
+
+[[script.events]]
+event = "lock"
+
+[[script.events]]
+event = "call"
+script = "box_free"
+
+[[script.events]]
+event = "say"
+ref = "ledger_intro"
+
+[[script.events]]
+event = "label"
+name = "top"
+
+[[script.events]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "KEEP", "TAKE", "LEAVE",]
+
+[[script.events]]
+event = "if"
+cond = "pick == 0"
+[[script.events.then]]
+event = "if"
+cond = "party_n < 2"
+[[script.events.then.then]]
+event = "say"
+ref = "ledger_last"
+
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "call"
+script = "box_free"
+
+[[script.events.then]]
+event = "if"
+cond = "q_b == 4"
+[[script.events.then.then]]
+event = "say"
+ref = "ledger_full"
+
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "array_get"
+var = "d0"
+array = "p_sp"
+index = "0"
+
+[[script.events.then]]
+event = "array_get"
+var = "d1"
+array = "p_sp"
+index = "1"
+
+[[script.events.then]]
+event = "array_get"
+var = "d2"
+array = "p_sp"
+index = "2"
+
+[[script.events.then]]
+event = "if"
+cond = "party_n == 2"
+[[script.events.then.then]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "$species[d0]$", "$species[d1]$",]
+
+[[script.events.then.else]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "$species[d0]$", "$species[d1]$", "$species[d2]$",]
+
+
+[[script.events.then]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "call"
+script = "box_keep"
+
+[[script.events.then]]
+event = "sound_tone"
+freq = 900
+frames = 8
+
+[[script.events.then]]
+event = "say"
+ref = "ledger_kept"
+
+[[script.events.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events]]
+event = "if"
+cond = "pick == 1"
+[[script.events.then]]
+event = "call"
+script = "box_free"
+
+[[script.events.then]]
+event = "if"
+cond = "i == 0"
+[[script.events.then.then]]
+event = "say"
+ref = "ledger_empty"
+
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "if"
+cond = "party_n == 3"
+[[script.events.then.then]]
+event = "say"
+ref = "ledger_party_full"
+
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "array_get"
+var = "d0"
+array = "bx_a"
+index = "0"
+
+[[script.events.then]]
+event = "set_var"
+var = "d0"
+expr = "d0 / 100 + (23 - d0 / 100) * (d0 == 0)"
+
+[[script.events.then]]
+event = "array_get"
+var = "d1"
+array = "bx_a"
+index = "1"
+
+[[script.events.then]]
+event = "set_var"
+var = "d1"
+expr = "d1 / 100 + (23 - d1 / 100) * (d1 == 0)"
+
+[[script.events.then]]
+event = "array_get"
+var = "d2"
+array = "bx_a"
+index = "2"
+
+[[script.events.then]]
+event = "set_var"
+var = "d2"
+expr = "d2 / 100 + (23 - d2 / 100) * (d2 == 0)"
+
+[[script.events.then]]
+event = "array_get"
+var = "d3"
+array = "bx_a"
+index = "3"
+
+[[script.events.then]]
+event = "set_var"
+var = "d3"
+expr = "d3 / 100 + (23 - d3 / 100) * (d3 == 0)"
+
+[[script.events.then]]
+event = "menu"
+var = "pick"
+cancel_b = 1
+options = [ "$species[d0]$", "$species[d1]$", "$species[d2]$", "$species[d3]$",]
+
+[[script.events.then]]
+event = "if"
+cond = "pick < 0"
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "array_get"
+var = "r"
+array = "bx_a"
+index = "pick"
+
+[[script.events.then]]
+event = "if"
+cond = "r == 0"
+[[script.events.then.then]]
+event = "goto"
+name = "top"
+
+
+[[script.events.then]]
+event = "call"
+script = "box_take"
+
+[[script.events.then]]
+event = "sound_tone"
+freq = 1200
+frames = 10
+
+[[script.events.then]]
+event = "say"
+ref = "ledger_took"
+
+[[script.events.then]]
+event = "goto"
+name = "top"
+
 
 [[script.events]]
 event = "unlock"

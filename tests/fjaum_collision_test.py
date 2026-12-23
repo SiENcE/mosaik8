@@ -15,19 +15,19 @@ off the picture:
    Doors and every trigger but the grass fields are never stepped into
    (they change the room). Actors are pair 3, so the player's actor block
    is off for this walk (`vm.player`'s per-room `no_ablock`).
-   The Ridgeway is the one SIDE-SCROLLING room: the body crosses it east and
+   The Hryggstig is the one SIDE-SCROLLING room: the body crosses it east and
    back, jumping in bursts, with the thorn bush already cut; it must reach
    both ends, never overlap a solid cell, and stand only on solid ground.
 2. The NPCs against the environment: every live actor's box, read off the
-   ROM after the room loads, lies on clear cells (the Ridgeway's figures
-   stand on the cell row under their feet), and the kid's walk in Tessel,
+   ROM after the room loads, lies on clear cells (the Hryggstig's figures
+   stand on the cell row under their feet), and the kid's walk in Flisby,
    sampled every frame over two loops, never enters a solid cell.
 3. The NPCs against the player (`[scenes] solid_actors`, and `collide_with`
    walls + actors on every NPC walk): in every top-down room the player
    starts 8 px from each NPC on each side it can stand on and holds towards
    it; the boxes never overlap and a standing NPC stops the body flush. The
    kid, walking into a player who stands on its path, never overlaps it.
-   (On the Ridgeway a figure does not block: the engine's platform rule.)
+   (On the Hryggstig a figure does not block: the engine's platform rule.)
 
 Two checks keep the ROM's answer honest about the PICTURE, without reading
 pixels: each room's collision rows are pinned by digest (an edit to the
@@ -77,9 +77,9 @@ COLLISION = {
     "ridge_top": "b108f36b39a1265f",
 }
 #: Plain ground left solid on purpose, so its tile is both under a solid cell
-#: and under the body: Mossway's grass row in front of its two ledges (walls
-#: until top-down ledges exist) and beside the lone tree's trunk; Mosswood's
-#: grass behind the shrine roof's corners (in the tree belt); the Ridgeway
+#: and under the body: Mosagata's grass row in front of its two ledges (walls
+#: until top-down ledges exist) and beside the lone tree's trunk; Mosaskog's
+#: grass behind the shrine roof's corners (in the tree belt); the Hryggstig
 #: top's grass under the mountain's edge and under the tree.
 STANDOFF = {"mossway": {5}, "mosswood": {17}, "ridge_top": {25, 34}}
 
@@ -112,7 +112,7 @@ class Room:
     def __init__(self, world, idx):
         sc = world["scene"][idx]
         self.idx, self.name, self.sc = idx, sc["name"], sc
-        # the engine's default (Mossway carries no scene_type: a filter on the
+        # the engine's default (Mosagata carries no scene_type: a filter on the
         # key alone skipped the whole room, found by a mutant)
         self.type = str(sc.get("scene_type", "topdown"))
         self.coll = sc.get("collision") or []
@@ -186,7 +186,7 @@ def digest(rows):
 def data_checks(rooms):
     print("\n[the collision pinned, and drawn the way it blocks]")
     walked = sorted(r.name for r in rooms if r.type == "topdown")
-    check("every room with a walking player is checked: %s and the Ridgeway" % ", ".join(walked),
+    check("every room with a walking player is checked: %s and the Hryggstig" % ", ".join(walked),
           set(walked) | {RIDGE} == set(COLLISION)
           and [r.type for r in rooms if r.name == RIDGE] == ["platform"],
           sorted(set(COLLISION) ^ (set(walked) | {RIDGE})))
@@ -319,7 +319,7 @@ def child(rom, noi, plan_path, out):
         g.m.run(1)
         r, x, y = g.where()
         res["kid_meets"].append([x, y, actors()])
-    # the Ridgeway: east and back, the bush hewn
+    # the Hryggstig: east and back, the bush hewn
     rg = plan["ridge"]
     plan["room_now"] = rg["idx"]
     g.goto(rg["idx"], *rg["start"])
@@ -445,17 +445,17 @@ def rom_checks(rooms, project):
               reached == seen, "rom only %s, predicted only %s"
               % (sorted(reached - seen)[:6], sorted(seen - reached)[:6]))
 
-    print("\n[1. the Ridgeway: east and back, jumping]")
+    print("\n[1. the Hryggstig: east and back, jumping]")
     rg = by[RIDGE]
     track = [t[:3] for t in res["ridge"] if t[0] == rg.idx]
     xs = [t[1] for t in track]
     talks = sorted({t[3] for t in res["ridge"] if t[3] is not None})
     print("  (boxes opened on the way: %s)" % (talks or "none"))
-    check("the Ridgeway: the body crosses to x %d and back to x %d" % (RIDGE_EAST, RIDGE_START[0]),
+    check("the Hryggstig: the body crosses to x %d and back to x %d" % (RIDGE_EAST, RIDGE_START[0]),
           len(track) == len(res["ridge"]) and xs and max(xs) >= RIDGE_EAST
           and xs[-1] <= RIDGE_START[0], (min(xs or [0]), max(xs or [0]), len(res["ridge"]) - len(track)))
     inside = [(x, y) for _, x, y in track if rg.solid(x, y)]
-    check("the Ridgeway: the body never overlaps a solid cell (%d frames)" % len(track),
+    check("the Hryggstig: the body never overlaps a solid cell (%d frames)" % len(track),
           not inside, inside[:6])
     floating = []
     for a, b, c in zip(track, track[1:], track[2:]):
@@ -463,7 +463,7 @@ def rom_checks(rooms, project):
             continue
         if not any(rg.solid_cell(cx, (b[2] + BOX) // 8) for cx in range(b[1] // 8, (b[1] + BOX - 1) // 8 + 1)):
             floating.append(tuple(b[1:]))
-    check("the Ridgeway: every frame it walks level, solid ground is under its feet",
+    check("the Hryggstig: every frame it walks level, solid ground is under its feet",
           not floating, floating[:6])
 
     print("\n[2. the NPCs against the environment]")
@@ -477,7 +477,7 @@ def rom_checks(rooms, project):
                   not r.solid(*box))
             if r is rg:
                 feet = (box[1] + box[3]) // 8
-                check("the Ridgeway: slot %d stands on the ground" % k,
+                check("the Hryggstig: slot %d stands on the ground" % k,
                       any(r.solid_cell(cx, feet) for cx in range(box[0] // 8, (box[0] + box[2] - 1) // 8 + 1)))
     kid_pos = {(x, y) for frame in res["kid"] for k, x, y, *_ in frame}
     moves = len(kid_pos)
