@@ -625,6 +625,27 @@ def emit(c, L):
               "        -- so this repaints exactly those and the close is one",
               "        -- slice instead of eight.",
               "        function redraw_rows(row: u8, h: u8) {"]
+        if info.get("clear_outside") and not info.get("letterbox"):
+            # A room smaller than the SCREEN repairs only its own cells, and
+            # the box sits at the bottom of the screen: its text stayed below
+            # (and right of) a 20x18 room on the SMS after the dismiss. Blank
+            # what the room load blanks there, in the box's rows, FIRST (a
+            # streamed room returns below). Letterboxed, the box is inside
+            # the room and there is nothing to blank.
+            L += ["            -- the box's cells the room does not cover",
+                  "            var cw: u16 = %s" % _dim_w("room", uniform, c.geom_far),
+                  "            if cw < SCREEN_COLS {",
+                  "                var cw8: u8 = cw",
+                  "                text.clear_area(cw8, row, SCREEN_COLS - cw8, h)",
+                  "            }",
+                  "            var ch: u16 = %s" % _dim_h("room", uniform, c.geom_far),
+                  "            if ch < row + h {",
+                  "                var ch8: u8 = row",
+                  "                if ch > row {",
+                  "                    ch8 = ch",
+                  "                }",
+                  "                text.clear_area(0, ch8, SCREEN_COLS, row + h - ch8)",
+                  "            }"]
         if wide or roam:
             cond = "%s > %d" % (_dim_w("room", uniform, c.geom_far), BKG_TILES)
             if roam:
