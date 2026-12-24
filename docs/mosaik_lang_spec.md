@@ -800,7 +800,9 @@ shake_exports = true                           # opt-in: drop module-level funct
 > - `output_dir`; `rom_size` / `ram_size` (cartridge geometry on the Game
 >   Boy family; both default to a plain 32 KB / no-RAM cart, and `rom_size`
 >   grows automatically when `bank(N)` places code in higher banks, §2.7);
->   `shake_exports` (below); `code_banks` / `bank_bytecode` (§2.7).
+>   `shake_exports` (below); `code_banks` / `bank_bytecode` (§2.7);
+>   `fast_code` (the GBDK consoles' C compiler optimises harder; repeated
+>   without it, with a warning, when that build does not work).
 > - Lynx / cc65: `lynx_stack_size` (the C stack in bytes, default 512),
 >   `bkg_max_tiles` (the Lynx bkg engine's resident tile-table budget, default
 >   256), `bkg_strip_w` (the row-strip engine's strip width in tiles),

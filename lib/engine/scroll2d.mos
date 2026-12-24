@@ -169,9 +169,15 @@ module "engine.scroll2d" {
         -- (only at maximum horizontal scroll, where the slot is entirely under
         -- the mask), so it is skipped rather than read out of bounds - the
         -- same guard the column path spells `if nc < s_wcols`.
+        --
+        -- A room NO WIDER THAN THE RING never scrolls sideways, so its left
+        -- column is never the one behind the mask, and its window is the plain
+        -- [0, 31]. Shifted, column 0 was never written: the ring slot kept
+        -- whatever tiles were there before, a strip of junk down the left edge
+        -- of a letterboxed room (whose left edge is well inside the screen).
         function put_row2d(r: u16, tile_at: function(u16, u16) -> u8) {
             var c: u16 = s_base
-            if platform == "sms" { c = s_base + 1 }
+            if platform == "sms" and s_wcols > HW { c = s_base + 1 }
             var hr: u8 = row_of(r)
             if VM_TALL_SHMUP {
                 if row_rect(r, hr, c, tile_at) {
@@ -339,9 +345,11 @@ module "engine.scroll2d" {
         while c < HW {
             -- Same window, same guard as fill2d: at maximum horizontal scroll
             -- `s_base + 32` is one past the map's last column in ANY room, and
-            -- this runs on every box close.
+            -- this runs on every box close. A room no wider than the ring
+            -- is not shifted at all (see put_row2d).
             if platform == "sms" {
                 var sc: u16 = s_base + c + 1
+                if s_wcols <= HW { sc = s_base + c }
                 if sc < s_wcols { put_col2d(sc, tile_at) }
             } else {
                 put_col2d(s_base + c, tile_at)
@@ -370,6 +378,7 @@ module "engine.scroll2d" {
         while c < e {
             if platform == "sms" {
                 var sc: u16 = s_base + c + 1
+                if s_wcols <= HW { sc = s_base + c }
                 if sc < s_wcols { put_col2d(sc, tile_at) }
             } else {
                 put_col2d(s_base + c, tile_at)
@@ -403,7 +412,7 @@ module "engine.scroll2d" {
             var r: u16 = s_brow + sr + i
             var hr: u8 = row_of(r)
             var c: u16 = s_base
-            if platform == "sms" { c = s_base + 1 }
+            if platform == "sms" and s_wcols > HW { c = s_base + 1 }
             var n: u8 = 0
             var holes: u8 = 0
             while n < HW {

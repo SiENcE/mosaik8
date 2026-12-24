@@ -6,8 +6,9 @@ panel can carry a full status strip for the window-layer consoles and a compact
 sprite one for the SMS / Game Gear, whose VDP draws 8 sprites a scanline and has
 no window. A panel `sheet` lends its cells to icons, numbers (`<prefix>0..9`) and
 bars (`<prefix>0..N`), placed in pixels; the panel's show uploads the sheet below
-the glyph band at the top of the SMS/GG sprite area, its sprites take the
-table's last slots, and the generated room load keeps the actors below both.
+the glyph band at the top of the SMS/GG sprite area. Its sprites take the
+table's last slots, and the generated room load keeps the actors below both: on a
+scanline with more than 8 sprites the HUD is what drops, never a foe.
 
 Checks: the generated module (guards, the sheet base, digits, bar, the parking
 in reshow, the refusals, the per-line count); the room generator's caps; and a
@@ -22,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -35,7 +37,7 @@ FAILS = []
 
 
 def check(cond, what, detail=""):
-    print(("  ok   " if cond else "  FAIL ") + what + ("" if cond or not detail else "  [%s]" % detail))
+    print(("  ok   " if cond else "  FAIL ") + what + ("" if cond or not detail else "  [%s]" % (detail,)))
     if not cond:
         FAILS.append(what)
     return cond
@@ -109,6 +111,118 @@ def generated():
           "no sheet and no Consoles list: nothing of either is emitted")
 
 
+def core_owes_the_hud():
+    print("\n[a room change re-raises the HUD AFTER the load on SMS / GG]")
+    src = open(os.path.join(ROOT, "lib", "vm", "core.mos"), encoding="utf-8").read()
+    i = src.index("local function reset_scene_ui() {")
+    reset = src[i:src.index("\n    }\n", i)]
+    fork = reset.index('if platform == "sms" or platform == "gamegear" {\n                -- NOT here')
+    owed, other = reset.index("hud_owed = 1", fork), reset.index("hud_band()", fork)
+    check(fork < owed < reset.index("} else {", fork) < other,
+          "the reset only notes it there, every other console raises it at once")
+    i = src.index("bank(0) function run() {")
+    run = src[i:]
+    serve = run.index("if hud_owed == 1 {")
+    check(run.index("run_scripts()") < serve < run.index("g_change(pend_a"),
+          "run() serves it after the new room's scripts and before the next change")
+    body = run[serve:serve + 200]
+    check("if pend_code == 0 {" in body and "hud_owed = 0" in body and "hud_band()" in body,
+          "...once, and not while another room change waits")
+
+
+def _build_all(dst, plats):
+    """One build per console, side by side (each writes its own build/<console>)."""
+    def one(plat):
+        return subprocess.run([sys.executable, os.path.join(ROOT, "mosaik8.py"), "build",
+                               "--platform", plat, dst], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+    with ThreadPoolExecutor(len(plats)) as ex:
+        return list(ex.map(one, plats))
+
+
+def _emulator():
+    for ext in (".dll", ".so"):
+        p = os.path.join(ROOT, "emu", "libretro", "genesis_plus_gx_libretro" + ext)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def title_after_a_stage(tmp):
+    """title -> a scrolled stage with a HUD -> title: the same picture twice.
+
+    The stage's band re-raised before the load left its scroll and its text
+    routing to the title: the load cleared shifted rows, and the title's
+    HUD_SHOW 0 put the stage's scroll back (found on a shmup's game over)."""
+    print("\n[title -> stage with a HUD -> title]")
+    core = _emulator()
+    if not (mosaik8_build.gbdk_available() and core):
+        print("  (skip: GBDK or the genesis_plus_gx core not installed)")
+        return
+    dst = os.path.join(tmp, "title", "vm-shmup")
+    shutil.copytree(os.path.join(ROOT, "projects", "vm-shmup"), dst,
+                    ignore=shutil.ignore_patterns("build", "__pycache__"))
+    p = os.path.join(dst, "src", "main.mos")
+    t = open(p, encoding="utf-8").read()
+    t = t.replace("core.set_hud(hud.update, hud.draw)\n",
+                  "core.set_hud(hud.update, hud.draw)\n        core.set_hud_show(hud.reshow)\n")
+    assert "hud.reshow" in t
+    open(p, "w", encoding="utf-8").write(t)
+    p = os.path.join(dst, "world.toml")
+    t = open(p, encoding="utf-8").read()
+    # every row of the title its own pattern, so any wrong row or scroll shows
+    rows = [[1 if (x * 3 + y * y) % 7 < 2 + y % 3 else 0 for x in range(20)] for y in range(18)]
+    title = ('[[scene]]\nname = "title"\nscene_type = "menu"\nmap_w = 20\nmap_h = 18\nmap = %s\n'
+             'collision = %s\non_init = "title_init"\n\n'
+             % (rows, [[0] * 20 for _ in range(18)]))
+    i = t.index("[world]\n")
+    open(p, "w", encoding="utf-8").write(
+        t[:i] + title + t[i:].replace("[world]\n", '[world]\nstart_scene = "title"\n', 1))
+    p = os.path.join(dst, "scripts", "main.evt.toml")
+    t = open(p, encoding="utf-8").read()
+    change = '[[script.events]]\nevent = "change_scene"\nroom = %d\nx = 76\ny = 120\n\n'
+    # (a stop inside scene_init keeps the thread's tail out: insert before it)
+    head = t.index('name = "scene_init"')
+    stop = t.index('[[script.events]]\nevent = "stop"', head)
+    t = (t[:stop] + '[[script.events]]\nevent = "hud_show"\non = 1\n\n'
+         '[[script.events]]\nevent = "wait"\nframes = 77\n\n' + change % 1 + t[stop:])
+    t += ('\n[[script]]\nname = "title_init"\n[[script.events]]\nevent = "hud_show"\non = 0\n\n'
+          '[[script.events]]\nevent = "wait"\nframes = 100\n\n' + change % 0)
+    open(p, "w", encoding="utf-8").write(t)
+    import mosaik_scenes
+    import mosaik_vm
+    world, base = mosaik_scenes.load_world(os.path.join(dst, "world.toml"))
+    with open(os.path.join(dst, "src", "scenes.mos"), "w", encoding="utf-8") as f:
+        f.write(mosaik_scenes.core.transpile(world, base))
+    with open(os.path.join(dst, "src", "scripts.mos"), "w", encoding="utf-8") as f:
+        f.write(mosaik_vm.compile_path(os.path.join(dst, "scripts")).to_scripts_mos())
+    mosaik_vm.generate_hud(dst)
+    mosaik_vm.generate_rooms(dst)
+    targets = (("sms", ".sms"), ("gamegear", ".gg"))
+    for (plat, ext), r in zip(targets, _build_all(dst, [p for p, _ in targets])):
+        rom = os.path.join(dst, "build", plat, "vm-shmup" + ext)
+        if not check(r.returncode == 0 and os.path.isfile(rom), "%s: the fixture builds" % plat,
+                     (r.stdout + r.stderr)[-600:]):
+            continue
+        # one ROM per process (retro.Core); the screen every 20 frames
+        out = os.path.join(tmp, plat + "_%03d.png")
+        code = ("import sys; sys.path.insert(0, %r); import retro\nc = retro.Core(%r, %r)\n"
+                "for i in range(50): c.run(20); c.image().convert('RGB').save(%r %% i)\nc.close()"
+                % (os.path.join(ROOT, "emu", "libretro"), core, rom, out))
+        subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=300)
+        from PIL import Image
+        shots = [Image.open(out % i).tobytes() for i in range(50) if os.path.isfile(out % i)]
+        # the title is the picture that holds still; the stage scrolls
+        still = [i for i in range(1, len(shots)) if shots[i] == shots[i - 1]
+                 and len(set(shots[i])) > 1]
+        first = [i for i in still if i - still[0] == still.index(i)]
+        later = [i for i in still if i not in first]
+        check(len(first) >= 2 and len(later) >= 2, "%s: the title shows twice, the stage between"
+              % plat, still)
+        check(bool(later) and all(shots[i] == shots[first[-1]] for i in later),
+              "%s: the title after the stage is the title of the first boot" % plat)
+
+
 def core_hides_sprites():
     print("\n[HUD_SHOW 0 reaches the HUD's sprites]")
     src = open(os.path.join(ROOT, "lib", "vm", "core.mos"), encoding="utf-8").read()
@@ -122,9 +236,7 @@ def core_hides_sprites():
           "core.hud_on() reports the state the hook reads")
 
 
-def _fixture(dst):
-    shutil.copytree(os.path.join(ROOT, "projects", "vm-shmup"), dst,
-                    ignore=shutil.ignore_patterns("build", "__pycache__"))
+def _sheet_png(assets):
     from PIL import Image
     names = ["d%d" % i for i in range(10)] + ["life"] + ["bar%d" % i for i in range(5)]
     im = Image.new("P", (8 * len(names), 8), 0)
@@ -134,10 +246,16 @@ def _fixture(dst):
             for x in range(8):
                 if (x + y + i) % 3 == 0:
                     im.putpixel((8 * i + x, y), 1 + (i % 3))
-    im.save(os.path.join(dst, "assets", "hudsheet.png"))
-    with open(os.path.join(dst, "assets", "hudsheet.sprites.toml"), "w", encoding="utf-8") as f:
+    im.save(os.path.join(assets, "hudsheet.png"))
+    with open(os.path.join(assets, "hudsheet.sprites.toml"), "w", encoding="utf-8") as f:
         for i, n in enumerate(names):
             f.write('[[sprite]]\nname = "%s"\nrect = [%d, 0, 8, 8]\n\n' % (n, 8 * i))
+
+
+def _fixture(dst):
+    shutil.copytree(os.path.join(ROOT, "projects", "vm-shmup"), dst,
+                    ignore=shutil.ignore_patterns("build", "__pycache__"))
+    _sheet_png(os.path.join(dst, "assets"))
     p = os.path.join(dst, "mosaik.toml")
     t = open(p, encoding="utf-8").read()
     t = t.replace('sprites = [ "assets/sprites.png" ]',
@@ -176,10 +294,8 @@ def rooms_and_builds(tmp):
     if not mosaik8_build.gbdk_available():
         print("  (skip: GBDK not installed)")
         return
-    for plat in ("gamegear", "sms", "gameboy"):
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "mosaik8.py"), "build",
-                            "--platform", plat, dst], capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+    plats = ("gamegear", "sms", "gameboy")
+    for plat, r in zip(plats, _build_all(dst, plats)):
         check(r.returncode == 0, "%s: the sheet panel builds" % plat, (r.stdout + r.stderr)[-400:])
         c = os.path.join(dst, "build", plat, "vm-shmup.c")
         if r.returncode == 0 and os.path.isfile(c):
@@ -197,9 +313,11 @@ def main():
     print("=" * 60)
     generated()
     core_hides_sprites()
+    core_owes_the_hud()
     tmp = tempfile.mkdtemp(prefix="hud_sheet_")
     try:
         rooms_and_builds(tmp)
+        title_after_a_stage(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n" + ("hud_sheet_test: all passed" if not FAILS else "hud_sheet_test: %d FAILED" % len(FAILS)))

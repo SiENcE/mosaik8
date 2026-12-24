@@ -33,6 +33,7 @@ generated code is unchanged - the reference-engine sample conversion's Game Boy 
 byte-identical across this change (md5 553177155c751f2d711ff0bd7f7138e4).
 """
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -149,6 +150,46 @@ def test_the_ring_never_reads_outside_the_room():
               0 <= guard < read, "guard at %d, read at %d" % (guard, read))
 
 
+def test_a_room_no_wider_than_the_ring_is_not_shifted():
+    """The SMS window is [s_base+1, s_base+32], because slot s_base sits behind
+    the masked left column of a SCROLLED view. A room of 32 columns or fewer
+    never scrolls sideways: shifted, its column 0 was never written and the
+    ring slot kept whatever was there, a strip of junk down the left edge of a
+    letterboxed room (raid-vm8, found 2026-12-23). All FOUR fills carry the
+    exception, since a slot only one of them skips comes back with the next."""
+    shell = SHELL.replace(
+        "        loop {\n",
+        "        scroll2d.refill2d(tile_at)\n"
+        "        scroll2d.refill_cols2d(0, 4, tile_at)\n"
+        "        scroll2d.refill_band2d(0, 4, tile_at)\n"
+        "        loop {\n", 1)
+
+    def flat(platform, name):
+        c = MosaikCompiler().compile_program(
+            [("main.mos", shell.strip()), _mod("engine", "scroll2d.mos")],
+            platform=platform)
+        return re.sub(r"[\s()]", "", _function(c, "engine_scroll2d_" + name))
+
+    HWC, W, B = ("engine_scroll2d_HW", "engine_scroll2d_s_wcols",
+                 "engine_scroll2d_s_base")
+    for name in ("put_row2d", "refill_band2d"):
+        body = flat("sms", name)
+        check("sms: %s shifts its window only for a room wider than the ring"
+              % name, re.search(r"if%s>%s\{c=%s\+1;\}" % (W, HWC, B), body)
+              is not None and body.count(B + "+1") == 1, body[:260])
+    for name in ("refill2d", "refill_cols2d"):
+        body = flat("sms", name)
+        check("sms: %s takes the plain column in a room no wider than the ring"
+              % name, re.search(r"if%s<=%s\{sc=%s\+c;\}" % (W, HWC, B), body)
+              is not None, body[:260])
+    for plat in ("gameboy", "gamegear"):
+        for name in ("put_row2d", "refill_band2d", "refill2d", "refill_cols2d"):
+            body = flat(plat, name)
+            check("%s: %s never shifts, so it has no such test" % (plat, name),
+                  bool(body) and W + ">" not in body and W + "<=" not in body,
+                  body[:200])
+
+
 def test_the_player_scrolls_to_the_same_period():
     """vm.player writes the scroll register too (the ROAM arm), and the two
     must agree - a period only scroll2d knew would slip the picture anyway."""
@@ -257,6 +298,7 @@ def main():
     print("=" * 52)
     test_the_module_wraps_to_the_consoles_background()
     test_the_ring_never_reads_outside_the_room()
+    test_a_room_no_wider_than_the_ring_is_not_shifted()
     test_the_player_scrolls_to_the_same_period()
     with tempfile.TemporaryDirectory() as tmp:
         test_a_29_to_32_row_room_streams_on_smsgg(tmp)

@@ -238,7 +238,7 @@ class BuildConfig:
                   'shake_exports', 'vm_quant', 'code_banks', 'park_updates',
                   'move_lcd', 'frame_lock', 'frame_sync', 'proj_under_lock',
                   'actor_scan', 'proj_scan', 'actor_deactivate', 'oam_on_wake',
-                  'cgb_double_speed', 'box_chain',
+                  'cgb_double_speed', 'box_chain', 'fast_code',
                   'actor_pool', 'trigger_pool', 'vm_heap',
                   'lynx_stack_size', 'lynx_bkg16', 'lynx_code_resident',
                   'lynx_sprites', 'lynx_orientation',
@@ -961,6 +961,23 @@ class BuildConfig:
         if not isinstance(value, bool):
             raise ValueError(
                 "invalid cgb_double_speed '%s' (expected true or false)" % value)
+        return value
+
+    def get_fast_code(self) -> bool:
+        """`[build] fast_code` -- the C compiler (SDCC, the GBDK consoles)
+        spends more effort on the generated code: FAST_CODE_FLAGS is added to
+        the compile. The program is the same; it runs a few percent faster,
+        and the build takes longer (about 40 percent more compile time on a
+        VM8 game). When the optimised build does not compile or no longer fits
+        its ROM banks, the build repeats WITHOUT the flags and says so (see
+        `_link_gbdk`). A no-op on the Lynx and the PC Engine (cc65). Off by
+        default: every ROM is then byte-identical to before the key."""
+        value = self.config.get('build', {}).get('fast_code')
+        if value is None:
+            return False
+        if not isinstance(value, bool):
+            raise ValueError(
+                "invalid fast_code '%s' (expected true or false)" % value)
         return value
 
     def get_box_chain(self) -> bool:
@@ -2924,12 +2941,25 @@ class MosaikBuilder:
         check_window = (bool(self.compiler.code_generator.bank_units)
                         and canonical_platform(platform)
                         in GBDK_BANK_WINDOW_PLATFORMS)
-        if check_window:
-            extra_flags = extra_flags + ['-Wl-m']
-        success = self.gbdk.compile_assembly(c_files + huge_objs, rom_file,
-                                             platform, debug, extra_flags)
-        if success and check_window:
-            success = self._check_gbdk_bank_window(rom_file)
+        if self.config.get_fast_code():
+            # Every program with something in a ROM bank is checked here, not
+            # only one with banked CODE: optimised code can be larger, and it
+            # must not cross the bank window unnoticed.
+            banked = (check_window or bool(huge_banks)
+                      or bool(getattr(self.compiler.code_generator,
+                                      'data_bank_syms', None))
+                      or bool(getattr(self.compiler.code_generator,
+                                      '_func_banks', None))
+                      ) and canonical_platform(platform) in GBDK_BANK_WINDOW_PLATFORMS
+            success = self._link_gbdk_fast(c_files + huge_objs, rom_file,
+                                           platform, debug, extra_flags, banked)
+            if not success:
+                success = self._link_gbdk(c_files + huge_objs, rom_file,
+                                          platform, debug, extra_flags,
+                                          check_window)
+        else:
+            success = self._link_gbdk(c_files + huge_objs, rom_file, platform,
+                                      debug, extra_flags, check_window)
 
         if success:
             file_size = os.path.getsize(rom_file)
@@ -2937,6 +2967,45 @@ class MosaikBuilder:
             print(f"    📊 Compiled with {self.gbdk.version_info.get('type', 'GBDK-2020')}")
 
         return success
+
+    def _link_gbdk(self, files, rom_file, platform, debug, extra_flags,
+                   check_window) -> bool:
+        """One `lcc` run plus, for a banked program, the bank-window check."""
+        if check_window:
+            extra_flags = extra_flags + ['-Wl-m']
+        if not self.gbdk.compile_assembly(files, rom_file, platform, debug,
+                                          extra_flags):
+            return False
+        return not check_window or self._check_gbdk_bank_window(rom_file)
+
+    def _link_gbdk_fast(self, files, rom_file, platform, debug, extra_flags,
+                        check_window) -> bool:
+        """The `[build] fast_code` attempt: the same link with FAST_CODE_FLAGS.
+
+        False means "build it the ordinary way", never "the build failed": an
+        optimiser that trips over one program (SDCC emitted an instruction the
+        SM83 does not have at a higher level, see FAST_CODE_FLAGS) or grows it
+        past a bank must not take the project's build with it. The attempt's
+        output is held back and only its first error is quoted, so a build that
+        ends well does not read as a failed one."""
+        import contextlib
+        import io
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            ok = self._link_gbdk(files, rom_file, platform, debug,
+                                 extra_flags + FAST_CODE_FLAGS, check_window)
+        if ok:
+            print(log.getvalue(), end='')
+            return True
+        # The compile command itself is one long line that names every file;
+        # it is not the reason.
+        lines = [ln.strip() for ln in log.getvalue().splitlines()
+                 if not ln.startswith('Compiling with')]
+        why = next((ln for ln in lines if 'error' in ln.lower()), '')
+        print("    ⚠️  [build] fast_code is NOT in this ROM: the optimised build "
+              "did not work on %s, so it is built without it.%s"
+              % (platform, (" (%s)" % why[:200]) if why else ""))
+        return False
 
     def _generate_huge_songs(self, c_files: List[str]):
         """Render the project's `scripts/songs.toml` into hUGEDriver song data

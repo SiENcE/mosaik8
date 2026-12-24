@@ -119,6 +119,15 @@ GBDK_BANK_WINDOW_BASE = 0x4000
 GBDK_BANK_WINDOW_PLATFORMS = ('gameboy', 'gameboy_color', 'analogue_pocket',
                               'megaduck', 'sms', 'gamegear')
 
+# `[build] fast_code`: what the SDCC compile gets (`-Wf` hands a flag from lcc to
+# the compiler). THE TWO GO TOGETHER, and the level is measured (2026-12-24, a
+# vertical shooter on the Game Boy Color / SMS): 10000 has nearly all of the
+# gain (20000 adds under 1 %, 5000 is slower on the SMS) for about 40 % more
+# compile time. SDCC 4.5.1 WITHOUT --opt-code-speed emits `adc hl, de` for the
+# SM83 from 20000 up, an instruction that CPU does not have (loud: the
+# assembler refuses it).
+FAST_CODE_FLAGS = ['-Wf--opt-code-speed', '-Wf--max-allocs-per-node10000']
+
 # hUGEDriver (`native.huge`) ships PREBUILT under vendor/hugedriver -- checked in,
 # not fetched, so a project builds offline with no RGBDS. Two builds: the Mega Duck
 # remaps the APU registers and needs its own. See that directory's README for the

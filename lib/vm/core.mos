@@ -694,6 +694,11 @@ module "vm.core" {
     var g_hud_show: function()
     var has_hud_show: u8
     var hud_visible: u8 = 1         -- HUD_SHOW op: 0 hides a registered HUD
+    if platform == "sms" or platform == "gamegear" {
+        if VM_HUD_RESHOW {
+            var hud_owed: u8        -- a room change owes the HUD its re-show
+        }
+    }
     var pend_a: u8                  -- exception parameters (room for codes 2/3)
     var pend_b: u16
     var pend_c: u16
@@ -4041,7 +4046,17 @@ module "vm.core" {
         }
         -- after the cut: a cutting HUD band re-arms its own
         if VM_HUD_RESHOW {
-            hud_band()              -- the HUD band survives the room change
+            if platform == "sms" or platform == "gamegear" {
+                -- NOT here: raising the band routes the text to screen space
+                -- and saves the scroll to put back when it closes, and that is
+                -- still the OLD room's. The load would clear and plot at the
+                -- old offset, and the new room's HUD_SHOW 0 would put the old
+                -- scroll back; its sprite sweep takes the HUD's sprites too.
+                -- run() raises it the frame after the load (hud_owed).
+                hud_owed = 1
+            } else {
+                hud_band()          -- the HUD band survives the room change
+            }
         }
         for i in 0..NTIMERS {
             tmr_active[i] = 0
@@ -5701,6 +5716,18 @@ module "vm.core" {
                 }
             }
             run_scripts()
+            if VM_HUD_RESHOW {
+                if platform == "sms" or platform == "gamegear" {
+                    -- the HUD a room change owes (reset_scene_ui), after the new
+                    -- room's scripts had their say (a title hides it at once)
+                    if hud_owed == 1 {
+                        if pend_code == 0 {
+                            hud_owed = 0
+                            hud_band()
+                        }
+                    }
+                }
+            }
             -- frame step 4 (spec Â§8.1/Â§10): service a pending exception before
             -- the player renders, so a new room is loaded + the player
             -- repositioned this same frame.
