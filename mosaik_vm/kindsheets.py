@@ -26,7 +26,7 @@ except ImportError:  # pragma: no cover
     toml = None
 
 from .isa import VmError
-from .projio import _project_sprite_pngs, _read_world_kinds
+from .projio import _find_world, _project_sprite_pngs, _read_world_kinds
 
 AUTO = "auto"
 
@@ -110,6 +110,31 @@ def resolve_auto(root, data):
     data["sprites"] = dict(data["sprites"], residency="room")
     data["kind_sprites"] = stems
     return data
+
+
+def unseen_kinds(root):
+    """`[(kind, [names of the rooms it stands in])]` for the placed kinds of an
+    "auto" project that no picture was found for: they run, collide and talk,
+    and draw nothing."""
+    path = os.path.join(root, "studio.toml")
+    if not os.path.isfile(path):
+        return []
+    data = toml.load(path) or {}
+    if (data.get("sprites") or {}).get("residency") != AUTO:
+        return []
+    import mosaik_scenes
+    where = _find_world(root)
+    if not where:
+        return []
+    shown = resolve_auto(root, data)["kind_sprites"]
+    out = {}
+    for i, scene in enumerate(mosaik_scenes.load_world(where)[0].get("scene") or []):
+        room = scene.get("name") or str(i)
+        for ob in scene.get("object") or []:
+            kind = ob.get("kind")
+            if kind not in shown and room not in out.setdefault(kind, []):
+                out[kind].append(room)
+    return sorted((k, rooms) for k, rooms in out.items() if rooms)
 
 
 def load_studio(root):

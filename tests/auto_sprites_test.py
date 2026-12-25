@@ -8,7 +8,9 @@ that every other project's data comes back untouched, and that the generated
 modules of an auto project are the ones the same project gets written out by
 hand with `residency = "room"`.
 """
+import contextlib
 import copy
+import io
 import os
 import shutil
 import sys
@@ -29,7 +31,7 @@ import toml                                                     # noqa: E402
 import mosaik_assets                                            # noqa: E402
 import mosaik_vm                                                # noqa: E402
 from mosaik_vm.isa import VmError                               # noqa: E402
-from mosaik_vm.kindsheets import load_studio, resolve_auto      # noqa: E402
+from mosaik_vm.kindsheets import load_studio, resolve_auto, unseen_kinds      # noqa: E402
 
 FAILS = []
 GREY = [(255, 255, 255), (170, 170, 170), (85, 85, 85), (0, 0, 0)]
@@ -118,6 +120,16 @@ def main():
         resolve_auto(root, given)
         check("the caller's data is not changed", given == studio)
 
+        check("a placed kind with no picture is named, with its room",
+              unseen_kinds(root) == [("ghost", ["a"])], repr(unseen_kinds(root)))
+        import mosaik8_build as mb
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mb.MosaikBuilder._report_unseen_kinds(root)
+        check("... and the build warns of it",
+              "⚠️ 'ghost' has no picture" in out.getvalue() and "(in a)" in out.getvalue()
+              and out.getvalue().count("\n") == 1, out.getvalue().strip())
+
         for data in ({}, {"sprites": {"residency": "room"}, "kind_sprites": {"a": "b"}},
                      {"kind_sprites": {"player": "hero_b"}}):
             check("no auto, no change: %r" % data, resolve_auto(root, data) is data)
@@ -127,6 +139,7 @@ def main():
         shutil.copytree(root, hand)
         with open(os.path.join(hand, "studio.toml"), "w", encoding="utf-8") as f:
             toml.dump(got, f)
+        check("a project that is not on auto is told nothing", unseen_kinds(hand) == [])
         texts = []
         for r in (root, hand):
             mosaik_vm.generate_clips(r)
@@ -149,7 +162,6 @@ def main():
             {"sprites": {"residency": "auto"}})
         check("a sheet in a subfolder is refused, by name",
               "assets/sub/cat.png" in refused(deep), refused(deep))
-        import mosaik8_build as mb
         check("... and stops the build with the reason",
               mb.MosaikBuilder._auto_sprites_problem(deep) == refused(deep)
               and mb.MosaikBuilder._auto_sprites_problem(root) == "")

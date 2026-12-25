@@ -2341,6 +2341,20 @@ class MosaikBuilder:
             pass
         return ""
 
+    @staticmethod
+    def _report_unseen_kinds(project_dir: str):
+        """Warn of each placed kind that has no picture to draw."""
+        from mosaik_vm.kindsheets import unseen_kinds
+        try:
+            unseen = unseen_kinds(project_dir)
+        except Exception:  # noqa: BLE001 - an unreadable file: its readers say so
+            return
+        for kind, rooms in unseen:
+            more = " and %d more" % (len(rooms) - 3) if len(rooms) > 3 else ""
+            print("  ⚠️ '%s' has no picture, so it is invisible in the game (in %s%s): "
+                  "give it a sprite, or name a sprite '%s'"
+                  % (kind, ", ".join(rooms[:3]), more, kind))
+
     def _bake_soft_flip(self, assets, project_dir: str, platform: str):
         """The SMS/GG SOFT FLIP under per-room sprite residency: on a console
         with no hardware sprite flip, append each `flip_left` kind's mirrored
@@ -2493,6 +2507,7 @@ class MosaikBuilder:
         if problem:
             print(f"Error: {problem}")
             return False
+        self._report_unseen_kinds(project_dir)
 
         # PNG assets: the project's `[assets] sprites` list (paths relative to
         # the project file), plus any extra --asset flags (relative to cwd).
