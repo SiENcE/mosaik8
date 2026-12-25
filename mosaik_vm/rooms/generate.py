@@ -40,10 +40,10 @@ def _cc65_sprite_need(root, world, kmap, kt, stems, pkinds, reserve=0):
         return None
     if not targets & {"lynx", "pce"}:
         return None
-    from mosaik_assets import sheet_sprite_defs
+    from mosaik_assets import sheet_cells
     fan = {}
     for kid, stem in stems.items():
-        defs = sheet_sprite_defs(os.path.join(root, "assets", stem + ".png"))
+        defs = sheet_cells(os.path.join(root, "assets", stem + ".png"))
         if defs:
             fan[kid] = defs[0][2] * defs[0][3]
     variants = {}
@@ -638,10 +638,17 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     if anims and os.path.isfile(clips_path):
         mw = mh = 1
         try:
-            from mosaik_assets import sheet_sprite_defs
+            from mosaik_assets import sheet_cells, sheet_sprite_defs
+            named = {n for clips in anims.values() if isinstance(clips, dict)
+                     for clip in clips.values() if isinstance(clip, dict)
+                     for seq in clip.values() if isinstance(seq, list) for n in seq
+                     if isinstance(n, str)}
             for png in _project_sprite_pngs(root):
                 if os.path.isfile(png):
-                    for _n, _off, cw, ch in sheet_sprite_defs(png):
+                    # a sheet without a manifest counts only when a clip
+                    # draws it: it may be anything (a HUD strip, a font)
+                    for _n, _off, cw, ch in (sheet_sprite_defs(png) or [
+                            c for c in sheet_cells(png) if c[0] in named]):
                         mw = max(mw, int(cw))
                         mh = max(mh, int(ch))
         except Exception:
@@ -683,7 +690,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     sdata = _load_studio(root)
     if (sdata.get("sprites", {}) or {}).get("residency") == "room" \
             and info.get("clips"):
-        from mosaik_assets import sheet_sprite_defs
+        from mosaik_assets import sheet_cells
         kmap = dict(world.get("kinds", {}) or {})
         ksheets = sdata.get("kind_sprites", {}) or {}
         nk = (max(kmap.values()) + 1) if kmap else 1
@@ -696,7 +703,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
             png = os.path.join(root, "assets", stem + ".png")
             if not os.path.isfile(png):
                 continue
-            defs = sheet_sprite_defs(png)
+            defs = sheet_cells(png)
             if not defs:
                 continue
             _n, off, w, h = defs[-1]

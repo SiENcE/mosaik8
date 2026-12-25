@@ -110,12 +110,14 @@ def generate_clips(root, out_path=None):
     Sprite-cell tile offsets are cumulative ACROSS sheets (each sheet uploaded above
     the previous), matching a shell that uploads them in `[assets] sprites` order."""
     import mosaik_anim
-    from mosaik_assets import (sheet_sprite_defs, sprite_frame_masks,
+    from mosaik_assets import (sheet_cells, sprite_frame_masks,
                                sprite_frame_descs)
+    from .kindsheets import load_studio
     studio = os.path.join(root, "studio.toml")
     if not os.path.isfile(studio):
         return None
-    anims = toml.load(studio).get("animations", {})
+    data = load_studio(root)
+    anims = data.get("animations", {})
     if not anims:
         return None
     kind_ids = _read_world_kinds(root)
@@ -124,8 +126,7 @@ def generate_clips(root, out_path=None):
     # offsets stay RELATIVE to their png (vm.canim adds the actor's base at
     # draw). The default keeps the boot-upload-everything layout: offsets
     # accumulate across sheets in [assets] order.
-    residency = (toml.load(studio).get("sprites", {}) or {}
-                 ).get("residency") == "room"
+    residency = (data.get("sprites", {}) or {}).get("residency") == "room"
     sheet_pngs = [p for p in _project_sprite_pngs(root) if os.path.isfile(p)]
     cell_tile = {}
     cell_size = {}
@@ -133,7 +134,7 @@ def generate_clips(root, out_path=None):
     cell_desc = {}
     base = 0
     for png in sheet_pngs:
-        defs = sheet_sprite_defs(png)
+        defs = sheet_cells(png)
         # SPARSE frames (a manifest entry with a `mask`): the rect holds only
         # the DRAWN columns, so the tile accounting above is unchanged, but the
         # frame is `cols` wide on screen and its blank columns are skipped at
@@ -187,7 +188,7 @@ def generate_clips(root, out_path=None):
         # every left-facing actor of a reference-engine conversion drew unmirrored on
         # SMS/GG. (A [[frame]] DESCRIPTOR composition is not a sheet cell, so
         # the planner leaves it on the FLIP_X frames.)
-        ksheets = (toml.load(studio).get("kind_sprites", {}) or {})
+        ksheets = (data.get("kind_sprites", {}) or {})
         kind_pngs = {k: os.path.join(root, "assets", str(s) + ".png")
                      for k, s in ksheets.items()}
         bake = mosaik_anim.residency_flip_bake(

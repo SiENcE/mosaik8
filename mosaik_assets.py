@@ -858,6 +858,29 @@ def sheet_sprite_defs(png_path):
     return defs
 
 
+def sheet_cells(png_path):
+    """`sheet_sprite_defs`, with a manifest-less sheet as ONE sprite named like
+    its file. That is what an editor offers it as, so a clip that names it must
+    find it; the upload order counts its tiles either way. [] when its size is
+    no whole number of tiles."""
+    defs = sheet_sprite_defs(png_path)
+    if defs:
+        return defs
+    w, h = _png_size(png_path)
+    if not w or not h or w % 8 or h % 8:
+        return []
+    return [(os.path.splitext(os.path.basename(png_path))[0], 0, w // 8, h // 8)]
+
+
+def _png_size(path):
+    """(width, height) off the IHDR, (0, 0) for a file that is no PNG."""
+    with open(path, "rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or len(head) < 24:
+        return 0, 0
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
 def reorder_tiles_8x16(tiles, w, h):
     """Permute ONE sprite's tile block from row-major to COLUMN-major -- the
     8x16 OBJ mode's data order (G4).

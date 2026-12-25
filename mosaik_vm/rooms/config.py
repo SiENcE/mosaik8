@@ -335,7 +335,7 @@ def _load_studio(root):
     if not os.path.isfile(sp):
         return {}
     try:
-        return toml.load(sp) or {}
+        data = toml.load(sp) or {}
     except Exception as exc:
         from ..isa import VmError
         raise VmError(
@@ -344,6 +344,8 @@ def _load_studio(root):
             "player tuning, colour, fades and sprite residency. Note a UTF-8 "
             "BOM is a parse error here - write the file without one."
             % (sp, exc))
+    from ..kindsheets import resolve_auto
+    return resolve_auto(root, data)
 
 
 def load_player_config(root):

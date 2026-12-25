@@ -50,7 +50,9 @@ def _module_code_banked(base_dir, module):
                 build = _load_toml(mp).get("build", {}) or {}
             except Exception:  # noqa: BLE001
                 return False
-            return module in (build.get("code_banks") or [])
+            # "auto" may build with or without banks: the plain form does both
+            banks = build.get("code_banks") or []
+            return isinstance(banks, list) and module in banks
         d = os.path.dirname(d)
     return False
 

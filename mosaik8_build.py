@@ -531,7 +531,8 @@ class BuildConfig:
         Needs `[build] code_banks` -- without code banking there is no bank to
         switch to and the blob stays resident. Off = byte-identical; ignored
         (noted) on a console without banking."""
-        return bool(self.config.get('build', {}).get('bank_bytecode', False))
+        return (self._auto_bytecode
+                or bool(self.config.get('build', {}).get('bank_bytecode', False)))
 
     def get_sprite_max_tiles(self) -> Optional[int]:
         """`[build] sprite_max_tiles` -- the cc65 Lynx Suzy sprite tile-table
@@ -1006,16 +1007,33 @@ class BuildConfig:
         and refuses 'scripts' outright; 'vm.core' may be listed and banks only
         its cold half (it `bank(0)`-pins its own hot path, gen_decls.py). Empty/absent = off, and the
         build stays byte-identical. Ignored (with a note) on consoles without
-        banked-ROM support."""
+        banked-ROM support.
+
+        `"auto"` builds without banks and only when that does not fit builds
+        again with AUTO_CODE_BANKS (`MosaikBuilder.build_target` sets
+        `_auto_banks` for that pass): a small game keeps the plain cart, a
+        growing one does not stop at 32 KB."""
         value = self.config.get('build', {}).get('code_banks')
         if value is None:
             return []
+        if value == "auto":
+            return list(self._auto_banks)
         if (not isinstance(value, list)
                 or not all(isinstance(v, str) for v in value)):
             raise ValueError(
-                "invalid code_banks '%s' (expected a list of module names, "
-                'e.g. ["vm.music"])' % (value,))
+                "invalid code_banks '%s' (expected \"auto\" or a list of module "
+                'names, e.g. ["vm.music"])' % (value,))
         return value
+
+    #: What an `"auto"` build turned on for the pass that is running.
+    _auto_banks = ()
+    _auto_bytecode = False
+
+    def auto_code_banks(self, platform: str) -> bool:
+        """Whether `"auto"` can bank anything on this console
+        (AUTO_BANK_PLATFORMS)."""
+        return (self.config.get('build', {}).get('code_banks') == "auto"
+                and canonical_platform(platform) in AUTO_BANK_PLATFORMS)
 
     def config_warnings(self) -> List[str]:
         """Config-honesty warnings for the loaded mosaik.toml.
@@ -1289,7 +1307,10 @@ class GBDKInterface:
         # directly-mapped consoles) overflows it. Growing rom_size does NOT help a
         # resident blob (it SHRINKS the fixed bank), so say the actionable things instead.
         if "too large for number of banks" in low or "rom is too large" in low:
-            hints.append("• The ROM exceeds the cart. This is usually a LARGE resident "
+            hints.append("• Without [build] code_banks everything has to fit 32 KB: "
+                         "code_banks = \"auto\" lets the build put the game's code "
+                         "into ROM banks when it does not fit.")
+            hints.append("• Otherwise this is usually a LARGE resident "
                          "const -- most often a big imported SONG (scripts/songs.toml), "
                          "which is RESIDENT on the GB family / SMS / GG.")
             hints.append("• A big song fits the ATARI LYNX (it streams the song data from "
@@ -2307,6 +2328,19 @@ class MosaikBuilder:
         gate on this one test (`platforms.obj16_effective`)."""
         return obj16_effective(platform, self.config.get_obj_8x16())
 
+    @staticmethod
+    def _auto_sprites_problem(project_dir: str) -> str:
+        """Why a project's kinds cannot load their sheets, or ""."""
+        from mosaik_vm.isa import VmError
+        from mosaik_vm.kindsheets import load_studio
+        try:
+            load_studio(project_dir)
+        except VmError as exc:
+            return str(exc)
+        except Exception:  # noqa: BLE001 - an unreadable file: its readers say so
+            pass
+        return ""
+
     def _bake_soft_flip(self, assets, project_dir: str, platform: str):
         """The SMS/GG SOFT FLIP under per-room sprite residency: on a console
         with no hardware sprite flip, append each `flip_left` kind's mirrored
@@ -2326,13 +2360,10 @@ class MosaikBuilder:
         if PLATFORM_CAPS.get(canonical_platform(platform), {}).get(
                 "has_sprite_flip", True):
             return assets
-        studio = os.path.join(project_dir, "studio.toml")
-        if not os.path.isfile(studio):
-            return assets
-        import toml
         import mosaik_anim
         from mosaik_assets import mirror_cell_tiles
-        data = toml.load(studio)
+        from mosaik_vm.kindsheets import load_studio
+        data = load_studio(project_dir)
         if (data.get("sprites", {}) or {}).get("residency") != "room":
             return assets
         anims = data.get("animations", {}) or {}
@@ -2456,6 +2487,13 @@ class MosaikBuilder:
                 print(f"    + {lf}")
         source_files = source_files + lib_files
 
+        # `[sprites] residency = "auto"`: say now what the generators could not
+        # work out; they kept the modules of the last state that did.
+        problem = self._auto_sprites_problem(project_dir)
+        if problem:
+            print(f"Error: {problem}")
+            return False
+
         # PNG assets: the project's `[assets] sprites` list (paths relative to
         # the project file), plus any extra --asset flags (relative to cwd).
         asset_paths = [os.path.join(project_dir, p)
@@ -2489,6 +2527,48 @@ class MosaikBuilder:
                      asset_palettes: list = None, asset_palettes16: list = None,
                      asset_sprites: list = None) -> bool:
         """Compile the given sources and link a ROM for one platform."""
+        args = (source_files, platform, output_dir, rom_name, debug, assets,
+                asset_palettes, asset_palettes16, asset_sprites)
+        if not self.config.auto_code_banks(platform):
+            return self._build_target(*args)
+        # `[build] code_banks = "auto"`: plain first, then with the code in
+        # ROM banks, then with the bytecode there too (a fetch from a bank is
+        # slower, so that comes last). Only a program that does not FIT goes
+        # on; any other failure is the build's answer.
+        from mosaik8_targets import AUTO_CODE_BANKS
+        cfg = self.config
+        steps = [((), False, ""),
+                 (AUTO_CODE_BANKS, False, "its code goes into ROM banks")]
+        if not cfg.get_bank_bytecode():
+            steps.append((AUTO_CODE_BANKS, True,
+                          "its scripts go into ROM banks too"))
+        try:
+            for i, (banks, bytecode, what) in enumerate(steps):
+                cfg._auto_banks, cfg._auto_bytecode = banks, bytecode
+                if what:
+                    print(f"    Note: the game does not fit that way, so {what} "
+                          f"([build] code_banks = \"auto\"). Building again.")
+                self._misfit = False
+                self._hold_link = i + 1 < len(steps)
+                if self._build_target(*args):
+                    return True
+                if not self._misfit:
+                    return False
+            return False
+        finally:
+            cfg._auto_banks, cfg._auto_bytecode = (), False
+            self._hold_link = False
+
+    #: `"auto"` banking, per attempt: the program did not fit / a later
+    #: attempt follows, so what the linker says about THIS one is held back.
+    _misfit = False
+    _hold_link = False
+
+    def _build_target(self, source_files: List[str], platform: str, output_dir: str,
+                      rom_name: str, debug: bool, assets: list = None,
+                      asset_palettes: list = None, asset_palettes16: list = None,
+                      asset_sprites: list = None) -> bool:
+        """One attempt at `build_target`."""
         platform_dir = os.path.join(output_dir, platform)
         os.makedirs(platform_dir, exist_ok=True)
 
@@ -2514,7 +2594,28 @@ class MosaikBuilder:
 
         # Link into ROM (extension selects the console's output format)
         rom_file = os.path.join(platform_dir, f"{rom_name}.{platform_rom_ext(platform)}")
-        return self.link_rom(c_files, rom_file, platform, debug)
+        if not self._hold_link:
+            return self.link_rom(c_files, rom_file, platform, debug)
+        import contextlib
+        import io
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            ok = self.link_rom(c_files, rom_file, platform, debug)
+        text = log.getvalue()
+        self._misfit = not ok and any(sign in text for sign in MISFIT_SIGNS)
+        if not self._misfit:
+            print(text, end='')
+        return ok
+
+    def _code_banks_for(self, sources):
+        """The module list the compile gets. `"auto"` names every module that may
+        bank, so there the ones this program lacks are left out (an authored
+        list is passed on whole, and the codegen notes what it cannot find)."""
+        banks = self.config.get_code_banks()
+        if not self.config._auto_banks:
+            return banks
+        return [name for name in banks
+                if any('module "%s"' % name in text for _fn, text in sources)]
 
     def _convert_font(self):
         """`[assets] font` -> `(glyphs, widths)` for the glyph-buffer prelude,
@@ -2741,6 +2842,9 @@ class MosaikBuilder:
                     defines = dict(defines)
                     defines['VM_CODE_MULTI'] = True
                 elif code_must_bank(platform):
+                    if self._hold_link:
+                        self._misfit = True         # "auto" banks it next
+                        return None
                     raise RuntimeError(
                         "the script blob is larger than one 16 KB ROM bank: on %s "
                         "it needs [build] bank_bytecode = true and the VM modules "
@@ -2798,7 +2902,7 @@ class MosaikBuilder:
                                                    sheet_rects=getattr(self, '_sheet_rects', None),
                                                    bank_bytecode=self.config.get_bank_bytecode(),
                                                    shake_exports=self.config.get_shake_exports(),
-                                                   code_banks=self.config.get_code_banks(),
+                                                   code_banks=self._code_banks_for(sources),
                                                    glyph_font=font_rows,
                                                    glyph_widths=font_widths,
                                                    obj_8x16=self._obj16_for(platform),
@@ -2941,6 +3045,11 @@ class MosaikBuilder:
         check_window = (bool(self.compiler.code_generator.bank_units)
                         and canonical_platform(platform)
                         in GBDK_BANK_WINDOW_PLATFORMS)
+        if self.config.auto_code_banks(platform):
+            # its plain attempt too: with only DATA in banks nothing else
+            # notices code that runs into the bank window
+            check_window = (check_window or bool(huge_banks) or bool(getattr(
+                self.compiler.code_generator, 'data_bank_syms', None)))
         if self.config.get_fast_code():
             # Every program with something in a ROM bank is checked here, not
             # only one with banked CODE: optimised code can be larger, and it

@@ -757,7 +757,7 @@ with `[project]`, `[source]`, `[assets]` and `[lib]`, is §5.1 of
 | Key | Default | Effect |
 |---|---|---|
 | `[build] shake_exports` | off | declaration-level tree-shaking |
-| `[build] code_banks` | none | listed modules' code leaves the resident image, one bank each. `scripts` is refused; `vm.core` banks its cold half only (it `bank(0)`-pins its own hot path) |
+| `[build] code_banks` | none | listed modules' code leaves the resident image, one bank each. `scripts` is refused; `vm.core` banks its cold half only (it `bank(0)`-pins its own hot path). `"auto"`: built without banks first, again with them only when it does not fit (GB family but the Mega Duck, SMS / GG, PC Engine) |
 | `[build] bank_bytecode` | off | banks the bytecode blob: **+2,728 B** of bank 0. REQUIRED (with `code_banks`) for a blob past 16,384 B on the GBDK consoles (E4) |
 | `[build] rom_size` / `ram_size` | auto | cart geometry |
 | `[build] obj_8x16` | off | 8x16 OBJ mode, GB family |

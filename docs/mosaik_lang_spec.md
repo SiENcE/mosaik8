@@ -491,6 +491,13 @@ The rules, each pinned by `tests/code_banking_test.py`:
   `assets.code_byte` blob (the bytecode fetch) stays resident, later blobs
   bank.
 
+**`code_banks = "auto"`** decides by itself: the program is built without banks
+first, and only one that does not FIT is built again with the VM and generated
+modules banked (`AUTO_CODE_BANKS`), then with `bank_bytecode` on top. The build
+prints a note each time. Consoles: the Game Boy, Game Boy Color, Analogue
+Pocket, Master System, Game Gear and PC Engine (`AUTO_BANK_PLATFORMS`); anywhere
+else it means no banks. Test `tests/auto_code_banks_test.py`.
+
 **`[build] bank_bytecode`** puts the VM8 bytecode blob (`_scripts_CODE`, the
 biggest resident symbol of a VM8 game) into a ROM bank instead of bank 0, at
 the cost of a `SWITCH_ROM` per fetched byte (~0.5 % of an LCD frame for an

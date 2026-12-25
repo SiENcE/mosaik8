@@ -48,8 +48,9 @@ def lynx_overlays(project_dir) -> bool:
                 return False
             targets = {str(p).strip().lower() for p in
                        ((cfg.get("project") or {}).get("target_platforms") or [])}
-            return ("lynx" in targets
-                    and bool((cfg.get("build") or {}).get("code_banks")))
+            banks = (cfg.get("build") or {}).get("code_banks")
+            # "auto" banks no Lynx code (mosaik8_build), so it marks none
+            return "lynx" in targets and isinstance(banks, list) and bool(banks)
         d = os.path.dirname(d)
     return False
 

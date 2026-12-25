@@ -116,8 +116,33 @@ GBDK_MAPPER = {
 # differently -- its resident code lives in the FIXED top bank at 0x8000+ under
 # its own linker script -- so the check covers only the 0x4000-window consoles.)
 GBDK_BANK_WINDOW_BASE = 0x4000
+
+# How a link says "this program is too big for its cart / its home bank":
+# makebin's own words, `MosaikBuilder._check_gbdk_bank_window`'s, and ld65's.
+MISFIT_SIGNS = ("ROM is too large", "the resident image ends at 0x",
+                "memory area overflow")
 GBDK_BANK_WINDOW_PLATFORMS = ('gameboy', 'gameboy_color', 'analogue_pocket',
                               'megaduck', 'sms', 'gamegear')
+
+# `[build] code_banks = "auto"`: the modules a build moves into ROM banks once it
+# does not fit without them. Every engine module and generated module that may
+# bank; one a program does not use is left out of its list. `scripts` stays
+# home (the codegen refuses it; its blob goes through bank_bytecode), and the
+# hot halves of the rest are kept resident by the codegen itself.
+#
+# Where: the 0x4000-window consoles with a mapper, and the PC Engine. Not the
+# Lynx (its "banks" are cart overlays, a trade the author has to weigh with
+# `hot`), nor the Mega Duck (no known mapper), nor the NES.
+AUTO_BANK_PLATFORMS = ('gameboy', 'gameboy_color', 'analogue_pocket',
+                       'sms', 'gamegear', 'pce')
+AUTO_CODE_BANKS = (
+    "vm.core", "vm.actor", "vm.entity", "vm.trigger", "vm.door", "vm.fx",
+    "vm.player", "vm.projectile", "vm.combat", "vm.canim", "vm.emote",
+    "vm.sram", "vm.music", "vm.snd",
+    "engine.menu", "engine.camera", "engine.anim",
+    "engine.scroll", "engine.scroll2d", "engine.scrollpx",
+    "scenes", "rooms", "glue", "songs", "instruments", "clips", "hud",
+    "emotes", "uiframe", "main")
 
 # `[build] fast_code`: what the SDCC compile gets (`-Wf` hands a flag from lcc to
 # the compiler). THE TWO GO TOGETHER, and the level is measured (2026-12-24, a

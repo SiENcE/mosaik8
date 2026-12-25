@@ -238,7 +238,8 @@ def build_flip_bake(cells, sheet_pngs):
     loc = {}
     base = 0
     for png in sheet_pngs:
-        manifest = ma.load_sprite_manifest(png) or []
+        manifest = ma.load_sprite_manifest(png) or [
+            (n, 0, 0, w * 8, h * 8) for n, _off, w, h in ma.sheet_cells(png)]
         for name, x, y, w, h in manifest:
             loc[name] = (png, x, y, w, h)
         base += sum((w // 8) * (h // 8) for _n, _x, _y, w, h in manifest)
@@ -295,7 +296,7 @@ def residency_flip_bake(anims, kind_pngs):
         if stem not in per_stem:
             sparse = ma.sprite_frame_masks(png)
             defs = {n: (off, w, h) + tuple(sparse.get(n, (w, 0)))
-                    for n, off, w, h in ma.sheet_sprite_defs(png)}
+                    for n, off, w, h in ma.sheet_cells(png)}
             per_stem[stem] = (defs, [])
         defs, cells = per_stem[stem]
         for cell in _mirror_cells(c for c in clips.values() if isinstance(c, dict)):

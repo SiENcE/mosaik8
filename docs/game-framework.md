@@ -764,7 +764,8 @@ absent = byte-identical; each `get_*` reader's docstring is the full contract.
   which must cover every `bank(N)`) and the battery-RAM size in 8 KB banks.
 - `shake_exports` - opt-in declaration-level tree-shaking.
 - `code_banks` - a list of module names whose function bodies leave the GB
-  family's resident image for a switchable bank (`vm.core` / `scripts` refused).
+  family's resident image for a switchable bank (`scripts` is refused), or
+  `"auto"`: banks only when the program does not fit without them.
 - `bank_bytecode` - put the VM8 bytecode blob in a ROM bank on the GB family
   instead of the resident image (needs `code_banks`).
 - `vm_quant` - VM8 instructions per thread per frame (default 16); a
