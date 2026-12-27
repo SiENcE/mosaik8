@@ -203,6 +203,11 @@ SCRIPTS = {"script": [
         {"event": "set_var", "var": "pihurt", "value": 0},
         {"event": "set_var", "var": "score", "value": 0},
         {"event": "set_var", "var": "spawnx", "value": 40},
+        # The foes' HP (each takes 3 hits), set here and not in an On Init of their
+        # own: every object's On Init and On Update is a script at room start, and
+        # only 8 can run. 4 x 2 and the boot script made 9, so the last foe's On
+        # Update never started. The actor numbers leave out the player.
+        *[{"event": "actor_set_hp", "actor": i, "hp": 3} for i in range(4)],
         {"event": "shmup_scroll", "pace": 2, "dir": 3},   # dir 3 = endless vertical loop
         {"event": "input_attach", "button": "b", "script": "shoot"},
         {"event": "start_thread", "script": "player_tick"},
@@ -238,13 +243,6 @@ SCRIPTS = {"script": [
                  {"event": "set_var", "var": "pihurt", "value": 30}]},
         ]},
         {"event": "wait", "frames": 2},
-    ]},
-
-    # enemy On Init: seed the foe's per-actor HP (multi-HP -- it takes 3 hits). The
-    # staggered start Ys (world.toml) desync the stream so respawns trickle in.
-    {"name": "enemy_init", "events": [
-        {"event": "actor_set_hp", "actor": "self", "hp": 3},
-        {"event": "stop"},
     ]},
 
     # enemy On Hit (a bullet struck it, F3): a little EXPLOSION at the impact (a
@@ -352,7 +350,7 @@ def main():
     oid = 1
     for (ex, ey) in enemies:
         world.append('[[scene.object]]\nkind = "enemy"\nid = %d\nx = %d\ny = %d\n'
-                     'on_init = "enemy_init"\non_update = "enemy_fly"\n'
+                     'on_update = "enemy_fly"\n'
                      'on_hit = "enemy_hit"' % (oid, ex, ey))
         oid += 1
     world += [

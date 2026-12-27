@@ -58,6 +58,15 @@ def main():
     check(oam(8)[2] == 0 and vis(oam(8)[0]), "the ship renders at the left")
     check(n_enemies() >= 2, "enemies stream in from the right")
 
+    # Every foe flies: the last of the four starts furthest out and only comes on
+    # screen if its On Update runs (it had no free script context until 2026-12-27).
+    came = set()
+    for _ in range(200):
+        pb.tick()
+        came |= {s for s in range(4) if oam(s)[2] == 1 and vis(oam(s)[0])
+                 and 0 < oam(s)[1] < 168}
+    check(came == {0, 1, 2, 3}, "all four enemies fly in (seen: %s)" % sorted(came))
+
     # Sustained play: sweep the ship's Y (to line up with enemies at varied heights)
     # while spamming B (a single scripted tap edge is flaky in PyBoy). Capture both
     # the bullet positions (must be VISIBLE crossing the gap) and the enemy count

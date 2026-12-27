@@ -80,7 +80,7 @@ module "rooms" {
             if scenes.obj_scene_at(i) == rm {
                 if scenes.obj_kind_at(i) != scenes.KIND_PLAYER {
                     actor.activate(slot, 1, scenes.obj_x_at(i), scenes.obj_y_at(i))
-                    entity.add(slot, scenes.obj_init(i), scenes.obj_update(i), scenes.NO_SCRIPT)
+                    entity.add(slot, scenes.NO_SCRIPT, scenes.obj_update(i), scenes.NO_SCRIPT)
                     entity.bind_hit(slot, scenes.obj_hit(i))
                     actor.set_box(slot, 8, 8, 0, 0)
                     slot += 1

@@ -140,10 +140,17 @@ def main():
           "the HP HUD is on the fixed WINDOW layer (WY=%d)" % pb.memory[0xFF4A])
 
     scys = set()
+    foe_ys = [set() for _ in range(4)]
     for _ in range(120):
         pb.tick()
         scys.add(scy())
+        for s in range(4):
+            foe_ys[s].add(oam(s)[0])
     check(len(scys) >= 8, "the starfield SCROLLS endlessly (SCY takes %d values)" % len(scys))
+
+    # The fourth had no free script context for its On Update until 2026-12-27.
+    check(all(len(ys) >= 5 for ys in foe_ys), "all four enemies descend (rows seen: %s)"
+          % [len(ys) for ys in foe_ys])
 
     # Sustained play: sweep X to line up with descending foes while spamming B (a lone
     # scripted tap edge is flaky in PyBoy). Capture explosion tiles (a kill/hit spawns

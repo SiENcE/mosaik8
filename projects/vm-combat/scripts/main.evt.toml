@@ -32,6 +32,26 @@ var = "pihurt"
 value = 0
 
 [[script.events]]
+event = "actor_set_hp"
+actor = 0
+hp = 3
+
+[[script.events]]
+event = "actor_set_hp"
+actor = 1
+hp = 3
+
+[[script.events]]
+event = "actor_set_hp"
+actor = 2
+hp = 3
+
+[[script.events]]
+event = "actor_set_hp"
+actor = 3
+hp = 3
+
+[[script.events]]
 event = "input_attach"
 button = "b"
 script = "shoot"
@@ -108,17 +128,6 @@ value = 30
 [[script.events]]
 event = "wait"
 frames = 2
-
-
-[[script]]
-name = "enemy_init"
-[[script.events]]
-event = "actor_set_hp"
-actor = "self"
-hp = 3
-
-[[script.events]]
-event = "stop"
 
 
 [[script]]

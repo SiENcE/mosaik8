@@ -15,7 +15,6 @@ kind = "enemy"
 id = 1
 x = 140
 y = 16
-on_init = "enemy_init"
 on_update = "enemy_fly"
 on_hit = "enemy_hit"
 [[scene.object]]
@@ -23,7 +22,6 @@ kind = "enemy"
 id = 2
 x = 176
 y = 40
-on_init = "enemy_init"
 on_update = "enemy_fly"
 on_hit = "enemy_hit"
 [[scene.object]]
@@ -31,7 +29,6 @@ kind = "enemy"
 id = 3
 x = 208
 y = 24
-on_init = "enemy_init"
 on_update = "enemy_fly"
 on_hit = "enemy_hit"
 [[scene.object]]
@@ -39,7 +36,6 @@ kind = "enemy"
 id = 4
 x = 224
 y = 48
-on_init = "enemy_init"
 on_update = "enemy_fly"
 on_hit = "enemy_hit"
 

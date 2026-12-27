@@ -162,22 +162,6 @@ module "scenes" {
     -- VM8 entity script slots: a selector maps an entity to its
     -- event script entry (scripts.ENTRY_*), NO_SCRIPT = unbound.
     const NO_SCRIPT: u16 = 0xFFFF
-    function obj_init(i: u16) -> u16 {
-        if i == 1 {
-            return scripts.ENTRY_enemy_init
-        }
-        if i == 2 {
-            return scripts.ENTRY_enemy_init
-        }
-        if i == 3 {
-            return scripts.ENTRY_enemy_init
-        }
-        if i == 4 {
-            return scripts.ENTRY_enemy_init
-        }
-        return NO_SCRIPT
-    }
-
     function obj_update(i: u16) -> u16 {
         if i == 1 {
             return scripts.ENTRY_enemy_fly
@@ -222,5 +206,5 @@ module "scenes" {
     function anim_tick() {
     }
 
-    export TILE_COUNT, MAP_W, MAP_H, SCENE_COUNT, SCTYPE_TOPDOWN, SCTYPE_PLATFORM, SCTYPE_ADVENTURE, SCTYPE_SHMUP, SCTYPE_LOGO, SCTYPE_MENU, SCTYPE_POINTNCLICK, SCENE_TYPE, scene_type_at, TILESET, map_tile, paint, KIND_PLAYER, KIND_ENEMY, SKY_MAP, COLLIDE_NONE, COLLIDE_SOLID, COLLIDE_PLATFORM, collision_at, OBJ_COUNT, OBJ_SCENE, OBJ_KIND, OBJ_X, OBJ_Y, DOOR_COUNT, DOOR_FROM, DOOR_TX, DOOR_TY, DOOR_TO, DOOR_EX, DOOR_EY, obj_scene_at, obj_kind_at, obj_x_at, obj_y_at, door_from_at, door_tx_at, door_ty_at, door_to_at, door_ex_at, door_ey_at, NO_SCRIPT, obj_init, obj_update, obj_hit, scene_init, anim_tick
+    export TILE_COUNT, MAP_W, MAP_H, SCENE_COUNT, SCTYPE_TOPDOWN, SCTYPE_PLATFORM, SCTYPE_ADVENTURE, SCTYPE_SHMUP, SCTYPE_LOGO, SCTYPE_MENU, SCTYPE_POINTNCLICK, SCENE_TYPE, scene_type_at, TILESET, map_tile, paint, KIND_PLAYER, KIND_ENEMY, SKY_MAP, COLLIDE_NONE, COLLIDE_SOLID, COLLIDE_PLATFORM, collision_at, OBJ_COUNT, OBJ_SCENE, OBJ_KIND, OBJ_X, OBJ_Y, DOOR_COUNT, DOOR_FROM, DOOR_TX, DOOR_TY, DOOR_TO, DOOR_EX, DOOR_EY, obj_scene_at, obj_kind_at, obj_x_at, obj_y_at, door_from_at, door_tx_at, door_ty_at, door_to_at, door_ex_at, door_ey_at, NO_SCRIPT, obj_update, obj_hit, scene_init, anim_tick
 }
