@@ -405,12 +405,21 @@ class EmitModulesMixin:
         if self.framework == 'cc65' and self._lynx_baked:
             # The baked Lynx images replace the 40-tile table (no cap to warn).
             self._emit_lynx_baked_images()
-        elif (self.framework == 'cc65' and self.caps['has_sprites']
-                and total_tiles > self.CC65_MAX_TILES):
-            print("    Warning: assets define %d tiles but the %s sprite "
-                  "engine holds %d (GBS_MAX_TILES); tiles beyond that are "
-                  "dropped by sprite.set_data"
-                  % (total_tiles, self.platform, self.CC65_MAX_TILES))
+        elif self.framework == 'cc65' and self.caps['has_sprites']:
+            # Per-room residency states its busiest room's need, and the PCE
+            # sizes its table to it (cc65_sprite): the sum over all sheets is
+            # never in VRAM at once, so it is not what has to fit.
+            need, holds = total_tiles, self.CC65_MAX_TILES
+            what = "assets define %d tiles"
+            if self.cc65_spr_need:
+                need, what = self.cc65_spr_need[0], "the busiest room needs %d sprite tiles"
+                if self.platform == 'pce':
+                    holds = max(holds, min(self.PCE_MAX_PATTERNS, need))
+            if need > holds:
+                print(("    Warning: " + what + " but the %s sprite "
+                       "engine holds %d (GBS_MAX_TILES); tiles beyond that are "
+                       "dropped by sprite.set_data")
+                      % (need, self.platform, holds))
 
     def _emit_prototype(self, func):
         """One function prototype. cc65 banking wraps a banked function's in

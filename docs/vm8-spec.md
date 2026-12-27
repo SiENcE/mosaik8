@@ -101,7 +101,7 @@ A conforming VM holds exactly this state (names descriptive; sizes §14).
 | `lockcount`, `lockowner` | u8, u8 | re-entrant cutscene lock + holder |
 | `exempt_ctx` | u8 | context allowed to run under the lock; 255 = none |
 | `pend_code`, `pend_p` | u8, (u8,u16,u16) | pending exception + parameters |
-| `cur_scene` | u8 | current room id (state id 5) |
+| `cur_scene` | u8 | current room id (state id 5); `boot` clears it, and a host whose first room is not room 0 sets it before it loads that room |
 | `ui_owner` | u8 | context owning the open box/menu; 255 = free |
 | `box_open`, `box_id`, `box_pg` | u8, u8, u8 | text-box state; `box_pg` = the open box's string page (E3, STR_PAGE) |
 | menu state | — | `menu_open, menu_row, menu_count, menu_ids (blob offset), menu_last, cursor, nav latches` |

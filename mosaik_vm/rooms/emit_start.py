@@ -381,6 +381,11 @@ def emit(c, L):
               "                }",
               "            }",
               "        }"]
+    if info.get("start"):
+        # boot() cleared the current room and only a room CHANGE sets it, so a
+        # game that starts anywhere but in room 0 read scene() as 0, and saved
+        # room 0, until its first door.
+        L.append("        core.cur_scene = start_room")
     L += ["        load_room(start_room, pxs, pys)",
           "    }",
           "",

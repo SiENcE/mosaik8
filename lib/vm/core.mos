@@ -6091,6 +6091,10 @@ module "vm.core" {
         }
     }
 
+    -- cur_scene is exported for ONE writer: a generated rooms.start whose start
+    -- room is not room 0 (boot() has just cleared it, and only a room CHANGE
+    -- sets it otherwise, so scene() and a save made there said room 0).
+    export cur_scene
     -- box_id (the open dialogue box's string id) is exported so a shell's frame
     -- drawer can vary the box STYLE per sentence (unframed / framed / 9-slice); it
     -- is stable across the Lynx redraw frames (set only when a NEW box opens), so a

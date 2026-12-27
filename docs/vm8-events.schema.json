@@ -2989,7 +2989,8 @@
           "const": "call"
         },
         "script": {
-          "type": "string"
+          "type": "string",
+          "description": "It must end in the event Return: without one the thread stops there and the rest of this script never runs"
         }
       },
       "additionalProperties": false,

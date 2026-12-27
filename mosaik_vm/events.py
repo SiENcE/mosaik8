@@ -11,7 +11,11 @@ def _i(ev, key, default=None):
         if default is not None:
             return default
         raise VmError("event %r missing required field %r" % (ev.get("event"), key))
-    return int(ev[key])
+    try:
+        return int(ev[key])
+    except (TypeError, ValueError):
+        raise VmError("event %r: %s takes a number, not an expression (got %r)"
+                      % (ev.get("event"), key, ev[key])) from None
 
 
 # --- OPERAND WIDTH ---------------------------------------------------------

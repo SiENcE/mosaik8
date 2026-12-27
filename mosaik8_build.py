@@ -2355,6 +2355,17 @@ class MosaikBuilder:
                   "give it a sprite, or name a sprite '%s'"
                   % (kind, ", ".join(rooms[:3]), more, kind))
 
+    @staticmethod
+    def _report_vm_lints(project_dir: str, platforms, park_updates: bool):
+        """Warn of scripts that are wired up and still never run."""
+        from mosaik_vm.lints import project_warnings
+        try:
+            found = project_warnings(project_dir, platforms, park_updates)
+        except Exception:  # noqa: BLE001 - an unreadable file: its readers say so
+            return
+        for text in found:
+            print("  ⚠️ " + text)
+
     def _bake_soft_flip(self, assets, project_dir: str, platform: str):
         """The SMS/GG SOFT FLIP under per-room sprite residency: on a console
         with no hardware sprite flip, append each `flip_left` kind's mirrored
@@ -2517,6 +2528,7 @@ class MosaikBuilder:
         print()
 
         target_platforms = [platform] if platform else self.config.get_target_platforms()
+        self._report_vm_lints(project_dir, target_platforms, self.config.get_park_updates())
 
         # Per-target asset conversion (sprite depth varies by console).
         success = True

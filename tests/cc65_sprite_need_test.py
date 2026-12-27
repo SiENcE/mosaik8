@@ -150,6 +150,27 @@ def test_codegen():
           "capped at the free VRAM (188 patterns) and the SATB (64)")
 
 
+def test_warning():
+    """The table is what has to hold a room, not the sum of all sheets."""
+    print("\n[the tile warning]")
+    import contextlib
+    import io
+    need = ("    const SPR_TILE_NEED: u16 = %d\n"
+            "    const SPR_SLOT_NEED: u8 = 20\n")
+    sheets = [("sheet%d" % i, bytes([1]) * 1024) for i in range(2)]     # 64 tiles each
+
+    def said(consts, platform="pce"):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            _compile(PROG % consts, platform=platform, assets=sheets)
+        return [ln.strip() for ln in out.getvalue().splitlines() if "GBS_MAX_TILES" in ln]
+    check(["assets define 128 tiles" in w for w in said("")] == [True],
+          "no need stated: all sheets have to fit: %r" % said(""))
+    check(said(need % 76) == [], "the busiest room fits the grown table: nothing said")
+    check(["busiest room needs 200" in w and "holds 188" in w for w in said(need % 200)]
+          == [True], "a room past the free VRAM: %r" % said(need % 200))
+
+
 def test_hotmark():
     print("\n[hotmark]")
     from mosaik.hotmark import lynx_overlays, mark_hot
@@ -186,6 +207,7 @@ if __name__ == "__main__":
     test_need()
     test_emit()
     test_codegen()
+    test_warning()
     test_hotmark()
     print("\n" + "=" * 60)
     if _FAILED:
