@@ -112,15 +112,23 @@ actor = "self"
 x = "actor_x(self)"
 y = "actor_y(self) + 1"
 
-[[script.events.else]]
+
+[[script.events]]
+event = "wait"
+frames = 1
+
+[[script.events]]
 event = "if"
-cond = "pihurt == 0 and abs(player_x() - actor_x(self)) < 10 and abs(player_y() - actor_y(self)) < 10"
-[[script.events.else.then]]
+cond = "abs(player_y() - actor_y(self)) < 10"
+[[script.events.then]]
+event = "if"
+cond = "pihurt == 0 and abs(player_x() - actor_x(self)) < 10"
+[[script.events.then.then]]
 event = "set_var"
 var = "php"
 expr = "php - 1"
 
-[[script.events.else.then]]
+[[script.events.then.then]]
 event = "set_var"
 var = "pihurt"
 value = 30
@@ -129,7 +137,7 @@ value = 30
 
 [[script.events]]
 event = "wait"
-frames = 2
+frames = 1
 
 
 [[script]]
@@ -189,24 +197,24 @@ event = "set_var"
 var = "pihurt"
 expr = "pihurt - 1"
 
-
-[[script.events]]
+[[script.events.then]]
 event = "if"
 cond = "php <= 0"
-[[script.events.then]]
+[[script.events.then.then]]
 event = "set_var"
 var = "php"
 expr = "phpmax"
 
-[[script.events.then]]
+[[script.events.then.then]]
 event = "set_var"
 var = "pihurt"
 value = 60
 
-[[script.events.then]]
+[[script.events.then.then]]
 event = "set_var"
 var = "score"
 value = 0
+
 
 
 [[script.events]]

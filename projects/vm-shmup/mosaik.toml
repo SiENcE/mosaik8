@@ -15,3 +15,7 @@ sprites = [ "assets/sprites.png" ]
 output_dir = "build"
 # tree-shaking keeps the endless-shmup runtime inside the tight Lynx MAIN.
 shake_exports = true
+# A shot looks for a foe in every second frame (it flies 6 px a frame, and shot and
+# foe are 8 px each, so none slips through), and the C compiler optimises harder.
+proj_scan = 2
+fast_code = true

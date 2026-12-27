@@ -235,14 +235,20 @@ SCRIPTS = {"script": [
         ], "else": [
             {"event": "actor_set_pos", "actor": "self",
              "x": "actor_x(self)", "y": "actor_y(self) + 1"},
+        ]},
+        # Move in one frame, look for the ship in the next: four foes doing both at
+        # once made every second frame three times as long. And the row is asked
+        # first, by itself: `and` always works out both sides, and a foe is on the
+        # ship's row only for a moment.
+        {"event": "wait", "frames": 1},
+        {"event": "if", "cond": "abs(player_y() - actor_y(self)) < 10", "then": [
             {"event": "if",
-             "cond": "pihurt == 0 and abs(player_x() - actor_x(self)) < 10 "
-                     "and abs(player_y() - actor_y(self)) < 10",
+             "cond": "pihurt == 0 and abs(player_x() - actor_x(self)) < 10",
              "then": [
                  {"event": "set_var", "var": "php", "expr": "php - 1"},
                  {"event": "set_var", "var": "pihurt", "value": 30}]},
         ]},
-        {"event": "wait", "frames": 2},
+        {"event": "wait", "frames": 1},
     ]},
 
     # enemy On Hit (a bullet struck it, F3): a little EXPLOSION at the impact (a
@@ -266,12 +272,15 @@ SCRIPTS = {"script": [
     # (refill HP + brief invuln + zero the score) -- NO change_scene, so the persistent
     # window HUD is never torn down. The endless starfield keeps scrolling across it.
     {"name": "player_tick", "loop": True, "events": [
-        {"event": "if", "cond": "pihurt > 0",
-         "then": [{"event": "set_var", "var": "pihurt", "expr": "pihurt - 1"}]},
-        {"event": "if", "cond": "php <= 0", "then": [
-            {"event": "set_var", "var": "php", "expr": "phpmax"},
-            {"event": "set_var", "var": "pihurt", "value": 60},
-            {"event": "set_var", "var": "score", "value": 0},
+        # HP only falls in a hit, and a hit starts the i-frames: no need to ask for
+        # 0 HP in every other frame.
+        {"event": "if", "cond": "pihurt > 0", "then": [
+            {"event": "set_var", "var": "pihurt", "expr": "pihurt - 1"},
+            {"event": "if", "cond": "php <= 0", "then": [
+                {"event": "set_var", "var": "php", "expr": "phpmax"},
+                {"event": "set_var", "var": "pihurt", "value": 60},
+                {"event": "set_var", "var": "score", "value": 0},
+            ]},
         ]},
         {"event": "idle"},
     ]},
