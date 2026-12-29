@@ -2080,180 +2080,70 @@ module "scenes" {
     -- vm_replace_tile_xy, and its own ROM animates a shared tile
     -- across every cell too). Frames are baked from their own
     -- image, so this costs no background VRAM.
-    const SAN0_TILE: u8 = 101
-    const SAN0_COUNT: u8 = 1
-    const SAN0_PERIOD: u8 = 16
-    const SAN0_FRAMES: u8 = 4
-    const SAN0_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 195, 0, 255
+    -- Clip i animates SAN_COUNT tiles from SAN_TILE on; scene s has
+    -- the clips SAN_BEG[s] .. SAN_BEG[s + 1] - 1. Its frame p is row
+    -- SAN_FIRST[i] + p of SAN_SRC, a byte offset into the pixels.
+    const SAN_MAX_TC: u16 = 114
+    const SAN_TILE: array[u8, 9] = [
+        101, 102, 113, 73, 83, 90, 91, 42, 51
     ]
-    const SAN0_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 199, 0, 255
+    const SAN_COUNT: array[u8, 9] = [
+        1, 1, 1, 1, 1, 1, 1, 1, 1
     ]
-    const SAN0_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 231, 0, 255
+    const SAN_PERIOD: array[u8, 9] = [
+        16, 16, 16, 16, 16, 16, 16, 16, 16
     ]
-    const SAN0_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 227, 0, 255
+    const SAN_FRAMES: array[u8, 9] = [
+        4, 4, 4, 4, 4, 4, 4, 4, 4
     ]
-    var san0_phase: u8
-    var san0_timer: u8
-
-    const SAN1_TILE: u8 = 102
-    const SAN1_COUNT: u8 = 1
-    const SAN1_PERIOD: u8 = 16
-    const SAN1_FRAMES: u8 = 4
-    const SAN1_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255
+    const SAN_BEG: array[u8, 12] = [
+        0, 0, 3, 7, 7, 7, 7, 7, 7, 9, 9, 9
     ]
-    const SAN1_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255
+    const SAN_FIRST: array[u8, 9] = [
+        0, 4, 8, 12, 16, 20, 24, 28, 32
     ]
-    const SAN1_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255
+    const SAN_SRC: array[u16, 36] = [
+        0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+        64, 80, 96, 112, 256, 272, 288, 304, 320, 336, 352, 368, 64, 80, 96, 112,
+        384, 400, 416, 432
     ]
-    const SAN1_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255
-    ]
-    var san1_phase: u8
-    var san1_timer: u8
-
-    const SAN2_TILE: u8 = 113
-    const SAN2_COUNT: u8 = 1
-    const SAN2_PERIOD: u8 = 16
-    const SAN2_FRAMES: u8 = 4
-    const SAN2_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 195, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN2_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 199, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN2_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 231, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN2_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 227, 0, 255, 0, 255, 0, 255
-    ]
-    var san2_phase: u8
-    var san2_timer: u8
-
-    const SAN3_TILE: u8 = 73
-    const SAN3_COUNT: u8 = 1
-    const SAN3_PERIOD: u8 = 16
-    const SAN3_FRAMES: u8 = 4
-    const SAN3_F0: array[u8, 16] = [
-        0, 0, 192, 192, 63, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN3_F1: array[u8, 16] = [
-        0, 0, 192, 192, 63, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN3_F2: array[u8, 16] = [
-        0, 0, 192, 192, 63, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN3_F3: array[u8, 16] = [
-        0, 0, 192, 192, 63, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255
-    ]
-    var san3_phase: u8
-    var san3_timer: u8
-
-    const SAN4_TILE: u8 = 83
-    const SAN4_COUNT: u8 = 1
-    const SAN4_PERIOD: u8 = 16
-    const SAN4_FRAMES: u8 = 4
-    const SAN4_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN4_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN4_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN4_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255
-    ]
-    var san4_phase: u8
-    var san4_timer: u8
-
-    const SAN5_TILE: u8 = 90
-    const SAN5_COUNT: u8 = 1
-    const SAN5_PERIOD: u8 = 16
-    const SAN5_FRAMES: u8 = 4
-    const SAN5_F0: array[u8, 16] = [
-        0, 240, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN5_F1: array[u8, 16] = [
-        0, 241, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN5_F2: array[u8, 16] = [
-        0, 249, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN5_F3: array[u8, 16] = [
-        0, 248, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    var san5_phase: u8
-    var san5_timer: u8
-
-    const SAN6_TILE: u8 = 91
-    const SAN6_COUNT: u8 = 1
-    const SAN6_PERIOD: u8 = 16
-    const SAN6_FRAMES: u8 = 4
-    const SAN6_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255
-    ]
-    const SAN6_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255
-    ]
-    const SAN6_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255
-    ]
-    const SAN6_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255
-    ]
-    var san6_phase: u8
-    var san6_timer: u8
-
-    const SAN7_TILE: u8 = 42
-    const SAN7_COUNT: u8 = 1
-    const SAN7_PERIOD: u8 = 16
-    const SAN7_FRAMES: u8 = 4
-    const SAN7_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN7_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN7_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN7_F3: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255
-    ]
-    var san7_phase: u8
-    var san7_timer: u8
-
-    const SAN8_TILE: u8 = 51
-    const SAN8_COUNT: u8 = 1
-    const SAN8_PERIOD: u8 = 16
-    const SAN8_FRAMES: u8 = 4
-    const SAN8_F0: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 195, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN8_F1: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 199, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN8_F2: array[u8, 16] = [
-        0, 255, 0, 255, 0, 255, 0, 231, 0, 255, 0, 255, 0, 255, 0, 255
-    ]
-    const SAN8_F3: array[u8, 16] = [
+    const SAN_DATA: array[u8, 448] = [
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 195, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 199, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 231, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 227, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 195, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 199, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 231, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 227, 0, 255, 0, 255, 0, 255,
+        0, 0, 192, 192, 63, 255, 0, 255, 0, 240, 0, 255, 0, 255, 0, 255,
+        0, 0, 192, 192, 63, 255, 0, 255, 0, 241, 0, 255, 0, 255, 0, 255,
+        0, 0, 192, 192, 63, 255, 0, 255, 0, 249, 0, 255, 0, 255, 0, 255,
+        0, 0, 192, 192, 63, 255, 0, 255, 0, 248, 0, 255, 0, 255, 0, 255,
+        0, 240, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 241, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 249, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 248, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 240, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 241, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 249, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 248, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 195, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 199, 0, 255, 0, 255, 0, 255, 0, 255,
+        0, 255, 0, 255, 0, 255, 0, 231, 0, 255, 0, 255, 0, 255, 0, 255,
         0, 255, 0, 255, 0, 255, 0, 227, 0, 255, 0, 255, 0, 255, 0, 255
     ]
-    var san8_phase: u8
-    var san8_timer: u8
-
+    var san_phase: array[u8, 4]
+    var san_timer: array[u8, 4]
     var san_room: u8
     var san_seeded: u8
     var san_last: u8
+    var san_wait: u8
+    var san_gone: u8
 
     if platform == "sms" or platform == "gamegear" {
     const SAN_PAL2BPP: array[u16, 4] = [ 0x3210, 0x7654, 0xBA98, 0xFEDC ]
@@ -2268,6 +2158,18 @@ module "scenes" {
     }
     local function san_pal_off() {
     }
+    }
+
+    -- Frame p of clip i into the tile table.
+    local function san_up(i: u8, p: u8) {
+        var t: u8 = SAN_TILE[i]
+        var n: u8 = SAN_COUNT[i]
+        var k: u8 = SAN_FIRST[i]
+        k = k + p
+        var off: u16 = SAN_SRC[k]
+        san_pal(t)
+        bkg.set_data(t, n, SAN_DATA + off)
+        san_pal_off()
     }
 
     -- Called once per frame with the room the shell loaded.
@@ -2293,192 +2195,62 @@ module "scenes" {
             san_room = scene
             san_seeded = 0
         }
-        if scene == 1 {
-            if san_seeded == 0 {
-                san0_phase = 0
-                san0_timer = 0
-                san_pal(SAN0_TILE)
-                bkg.set_data(SAN0_TILE, SAN0_COUNT, SAN0_F0)
-                san_pal_off()
-                san1_phase = 0
-                san1_timer = 0
-                san_pal(SAN1_TILE)
-                bkg.set_data(SAN1_TILE, SAN1_COUNT, SAN1_F0)
-                san_pal_off()
-                san2_phase = 0
-                san2_timer = 0
-                san_pal(SAN2_TILE)
-                bkg.set_data(SAN2_TILE, SAN2_COUNT, SAN2_F0)
-                san_pal_off()
-                san_seeded = 1
-            }
-            san0_timer += fd
-            while san0_timer >= SAN0_PERIOD {
-                san0_timer -= SAN0_PERIOD
-                san0_phase += 1
-                if san0_phase >= SAN0_FRAMES {
-                    san0_phase = 0
-                }
-                switch san0_phase {
-                    case 0 { san_pal(SAN0_TILE) bkg.set_data(SAN0_TILE, SAN0_COUNT, SAN0_F0) san_pal_off() }
-                    case 1 { san_pal(SAN0_TILE) bkg.set_data(SAN0_TILE, SAN0_COUNT, SAN0_F1) san_pal_off() }
-                    case 2 { san_pal(SAN0_TILE) bkg.set_data(SAN0_TILE, SAN0_COUNT, SAN0_F2) san_pal_off() }
-                    default { san_pal(SAN0_TILE) bkg.set_data(SAN0_TILE, SAN0_COUNT, SAN0_F3) san_pal_off() }
-                }
-            }
-            san1_timer += fd
-            while san1_timer >= SAN1_PERIOD {
-                san1_timer -= SAN1_PERIOD
-                san1_phase += 1
-                if san1_phase >= SAN1_FRAMES {
-                    san1_phase = 0
-                }
-                switch san1_phase {
-                    case 0 { san_pal(SAN1_TILE) bkg.set_data(SAN1_TILE, SAN1_COUNT, SAN1_F0) san_pal_off() }
-                    case 1 { san_pal(SAN1_TILE) bkg.set_data(SAN1_TILE, SAN1_COUNT, SAN1_F1) san_pal_off() }
-                    case 2 { san_pal(SAN1_TILE) bkg.set_data(SAN1_TILE, SAN1_COUNT, SAN1_F2) san_pal_off() }
-                    default { san_pal(SAN1_TILE) bkg.set_data(SAN1_TILE, SAN1_COUNT, SAN1_F3) san_pal_off() }
-                }
-            }
-            san2_timer += fd
-            while san2_timer >= SAN2_PERIOD {
-                san2_timer -= SAN2_PERIOD
-                san2_phase += 1
-                if san2_phase >= SAN2_FRAMES {
-                    san2_phase = 0
-                }
-                switch san2_phase {
-                    case 0 { san_pal(SAN2_TILE) bkg.set_data(SAN2_TILE, SAN2_COUNT, SAN2_F0) san_pal_off() }
-                    case 1 { san_pal(SAN2_TILE) bkg.set_data(SAN2_TILE, SAN2_COUNT, SAN2_F1) san_pal_off() }
-                    case 2 { san_pal(SAN2_TILE) bkg.set_data(SAN2_TILE, SAN2_COUNT, SAN2_F2) san_pal_off() }
-                    default { san_pal(SAN2_TILE) bkg.set_data(SAN2_TILE, SAN2_COUNT, SAN2_F3) san_pal_off() }
-                }
+        -- Nothing is due for san_wait frames: most calls end here.
+        if san_seeded == 0 {
+            san_gone = 0
+        } else {
+            if fd < san_wait {
+                san_wait -= fd
+                san_gone += fd
+                return
             }
         }
-        if scene == 2 {
+        var b: u8 = SAN_BEG[scene]
+        var e: u8 = SAN_BEG[scene + 1]
+        var i: u8 = b
+        var s: u8 = 0
+        var t: u8 = 0
+        var p: u8 = 0
+        var per: u8 = 0
+        var w: u8 = 255
+        while i < e {
+            s = i - b
+            per = SAN_PERIOD[i]
             if san_seeded == 0 {
-                san3_phase = 0
-                san3_timer = 0
-                san_pal(SAN3_TILE)
-                bkg.set_data(SAN3_TILE, SAN3_COUNT, SAN3_F0)
-                san_pal_off()
-                san4_phase = 0
-                san4_timer = 0
-                san_pal(SAN4_TILE)
-                bkg.set_data(SAN4_TILE, SAN4_COUNT, SAN4_F0)
-                san_pal_off()
-                san5_phase = 0
-                san5_timer = 0
-                san_pal(SAN5_TILE)
-                bkg.set_data(SAN5_TILE, SAN5_COUNT, SAN5_F0)
-                san_pal_off()
-                san6_phase = 0
-                san6_timer = 0
-                san_pal(SAN6_TILE)
-                bkg.set_data(SAN6_TILE, SAN6_COUNT, SAN6_F0)
-                san_pal_off()
-                san_seeded = 1
+                san_phase[s] = 0
+                san_timer[s] = per
+                san_up(i, 0)
             }
-            san3_timer += fd
-            while san3_timer >= SAN3_PERIOD {
-                san3_timer -= SAN3_PERIOD
-                san3_phase += 1
-                if san3_phase >= SAN3_FRAMES {
-                    san3_phase = 0
+            -- The timer counts DOWN, so no sum here can pass a byte.
+            t = san_timer[s] - san_gone
+            if t <= fd {
+                t = fd - t
+                p = san_phase[s] + 1
+                if p >= SAN_FRAMES[i] {
+                    p = 0
                 }
-                switch san3_phase {
-                    case 0 { san_pal(SAN3_TILE) bkg.set_data(SAN3_TILE, SAN3_COUNT, SAN3_F0) san_pal_off() }
-                    case 1 { san_pal(SAN3_TILE) bkg.set_data(SAN3_TILE, SAN3_COUNT, SAN3_F1) san_pal_off() }
-                    case 2 { san_pal(SAN3_TILE) bkg.set_data(SAN3_TILE, SAN3_COUNT, SAN3_F2) san_pal_off() }
-                    default { san_pal(SAN3_TILE) bkg.set_data(SAN3_TILE, SAN3_COUNT, SAN3_F3) san_pal_off() }
+                while t >= per {
+                    t -= per
+                    p += 1
+                    if p >= SAN_FRAMES[i] {
+                        p = 0
+                    }
                 }
+                san_phase[s] = p
+                san_up(i, p)
+                t = per - t
+            } else {
+                t -= fd
             }
-            san4_timer += fd
-            while san4_timer >= SAN4_PERIOD {
-                san4_timer -= SAN4_PERIOD
-                san4_phase += 1
-                if san4_phase >= SAN4_FRAMES {
-                    san4_phase = 0
-                }
-                switch san4_phase {
-                    case 0 { san_pal(SAN4_TILE) bkg.set_data(SAN4_TILE, SAN4_COUNT, SAN4_F0) san_pal_off() }
-                    case 1 { san_pal(SAN4_TILE) bkg.set_data(SAN4_TILE, SAN4_COUNT, SAN4_F1) san_pal_off() }
-                    case 2 { san_pal(SAN4_TILE) bkg.set_data(SAN4_TILE, SAN4_COUNT, SAN4_F2) san_pal_off() }
-                    default { san_pal(SAN4_TILE) bkg.set_data(SAN4_TILE, SAN4_COUNT, SAN4_F3) san_pal_off() }
-                }
+            san_timer[s] = t
+            if t < w {
+                w = t
             }
-            san5_timer += fd
-            while san5_timer >= SAN5_PERIOD {
-                san5_timer -= SAN5_PERIOD
-                san5_phase += 1
-                if san5_phase >= SAN5_FRAMES {
-                    san5_phase = 0
-                }
-                switch san5_phase {
-                    case 0 { san_pal(SAN5_TILE) bkg.set_data(SAN5_TILE, SAN5_COUNT, SAN5_F0) san_pal_off() }
-                    case 1 { san_pal(SAN5_TILE) bkg.set_data(SAN5_TILE, SAN5_COUNT, SAN5_F1) san_pal_off() }
-                    case 2 { san_pal(SAN5_TILE) bkg.set_data(SAN5_TILE, SAN5_COUNT, SAN5_F2) san_pal_off() }
-                    default { san_pal(SAN5_TILE) bkg.set_data(SAN5_TILE, SAN5_COUNT, SAN5_F3) san_pal_off() }
-                }
-            }
-            san6_timer += fd
-            while san6_timer >= SAN6_PERIOD {
-                san6_timer -= SAN6_PERIOD
-                san6_phase += 1
-                if san6_phase >= SAN6_FRAMES {
-                    san6_phase = 0
-                }
-                switch san6_phase {
-                    case 0 { san_pal(SAN6_TILE) bkg.set_data(SAN6_TILE, SAN6_COUNT, SAN6_F0) san_pal_off() }
-                    case 1 { san_pal(SAN6_TILE) bkg.set_data(SAN6_TILE, SAN6_COUNT, SAN6_F1) san_pal_off() }
-                    case 2 { san_pal(SAN6_TILE) bkg.set_data(SAN6_TILE, SAN6_COUNT, SAN6_F2) san_pal_off() }
-                    default { san_pal(SAN6_TILE) bkg.set_data(SAN6_TILE, SAN6_COUNT, SAN6_F3) san_pal_off() }
-                }
-            }
+            i += 1
         }
-        if scene == 8 {
-            if san_seeded == 0 {
-                san7_phase = 0
-                san7_timer = 0
-                san_pal(SAN7_TILE)
-                bkg.set_data(SAN7_TILE, SAN7_COUNT, SAN7_F0)
-                san_pal_off()
-                san8_phase = 0
-                san8_timer = 0
-                san_pal(SAN8_TILE)
-                bkg.set_data(SAN8_TILE, SAN8_COUNT, SAN8_F0)
-                san_pal_off()
-                san_seeded = 1
-            }
-            san7_timer += fd
-            while san7_timer >= SAN7_PERIOD {
-                san7_timer -= SAN7_PERIOD
-                san7_phase += 1
-                if san7_phase >= SAN7_FRAMES {
-                    san7_phase = 0
-                }
-                switch san7_phase {
-                    case 0 { san_pal(SAN7_TILE) bkg.set_data(SAN7_TILE, SAN7_COUNT, SAN7_F0) san_pal_off() }
-                    case 1 { san_pal(SAN7_TILE) bkg.set_data(SAN7_TILE, SAN7_COUNT, SAN7_F1) san_pal_off() }
-                    case 2 { san_pal(SAN7_TILE) bkg.set_data(SAN7_TILE, SAN7_COUNT, SAN7_F2) san_pal_off() }
-                    default { san_pal(SAN7_TILE) bkg.set_data(SAN7_TILE, SAN7_COUNT, SAN7_F3) san_pal_off() }
-                }
-            }
-            san8_timer += fd
-            while san8_timer >= SAN8_PERIOD {
-                san8_timer -= SAN8_PERIOD
-                san8_phase += 1
-                if san8_phase >= SAN8_FRAMES {
-                    san8_phase = 0
-                }
-                switch san8_phase {
-                    case 0 { san_pal(SAN8_TILE) bkg.set_data(SAN8_TILE, SAN8_COUNT, SAN8_F0) san_pal_off() }
-                    case 1 { san_pal(SAN8_TILE) bkg.set_data(SAN8_TILE, SAN8_COUNT, SAN8_F1) san_pal_off() }
-                    case 2 { san_pal(SAN8_TILE) bkg.set_data(SAN8_TILE, SAN8_COUNT, SAN8_F2) san_pal_off() }
-                    default { san_pal(SAN8_TILE) bkg.set_data(SAN8_TILE, SAN8_COUNT, SAN8_F3) san_pal_off() }
-                }
-            }
-        }
+        san_wait = w
+        san_gone = 0
+        san_seeded = 1
     }
 
     -- REPLACEMENT TILE BANK (the reference engine's VM_REPLACE_TILE): the

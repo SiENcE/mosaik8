@@ -437,14 +437,14 @@ class ExprStmtMixin:
                         self.streamed[sym])
             # Animated-tile frames in a DATA bank (_bkg_far_syms).
             if (key == ('bkg', 'set_data') and self.bkg_far_syms
-                    and len(call.arguments) == 3
-                    and isinstance(call.arguments[2], Identifier)):
-                sym = self.gen_expression(call.arguments[2])
+                    and len(call.arguments) == 3):
+                src = self._upload_source(call.arguments[2])
+                sym = src and self.gen_expression(src)
                 if sym in self.bkg_far_syms and sym in self.streamed:
                     return "gbs_bkg_data_far(%s, %s, %d, %s)" % (
                         self.gen_expression(call.arguments[0]),
                         self.gen_expression(call.arguments[1]),
-                        self.streamed[sym], sym)
+                        self.streamed[sym], self.gen_expression(call.arguments[2]))
             # A SPRITE SHEET IN A DATA BANK is uploaded through the far read:
             # map the sheet's bank, upload, restore the caller's (the caller
             # is usually the generated rooms.mos loader, itself banked, so the

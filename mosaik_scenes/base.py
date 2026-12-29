@@ -76,6 +76,9 @@ def _emit_reader(lines, fn, name, ret_type, idx_type="u8"):
 #: reasoning (and the same number) as vm.core's music catch-up.
 _ANIM_CATCHUP_MAX = 8
 
+#: Animated-tile pixels in one const array: a ROM bank (as shared._TS_CHUNK).
+_ANIM_CHUNK = 16384
+
 
 def _emit_scene_animated(lines, scene_anims, scenes, tiles=None,
                          has_tile_pal=False):
@@ -138,32 +141,73 @@ def _emit_scene_animated(lines, scene_anims, scenes, tiles=None,
     if not specs:
         return False
 
+    # EVERY CLIP AND EVERY FRAME IS A TABLE ROW. The first form had a branch per
+    # frame, about 45 bytes of code each on the SMS / GG: a world with 18 clips
+    # and 99 frames paid over 4 KB of the scenes module's one code bank for it.
+    # A block of pixels used twice is stored once. No const array may pass a ROM
+    # bank, so the pixels are packed into chunks and SAN_BLK names a frame's.
+    clips = [row for _si, got in specs for row in got]
+    if len(clips) > 255:
+        raise SceneError("%d [[scene.animated_tile]] clips; a world holds 255" % len(clips))
+    chunks, seen, place = [[]], {}, []
+    for _n, _tile, count, _period, frames, src in clips:
+        for f in frames:
+            block = bytes(bytearray(src[f * 16:(f + count) * 16]))
+            if block not in seen:
+                if chunks[-1] and len(chunks[-1]) + len(block) > _ANIM_CHUNK:
+                    chunks.append([])
+                seen[block] = (len(chunks) - 1, len(chunks[-1]))
+                chunks[-1].extend(block)
+            place.append(seen[block])
+    data = ["SAN_DATA" if k == 0 else "SAN_DATA%d" % (k + 1) for k in range(len(chunks))]
+    first, beg = [], [0] * (len(scenes) + 1)
+    for _n, _tile, _count, _period, frames, _src in clips:
+        first.append((first[-1] + prev) if first else 0)
+        prev = len(frames)
+    by_scene = {si: len(got) for si, got in specs}
+    for si in range(len(scenes)):
+        beg[si + 1] = beg[si] + by_scene.get(si, 0)
+    wide = "u16" if len(place) > 255 else "u8"
+
     lines.append("    -- PER-SCENE background tile animations: the map keeps the")
     lines.append("    -- tile INDEX and its DATA is rewritten on a timer, so every")
     lines.append("    -- cell using that index animates at once (the reference engine's")
     lines.append("    -- vm_replace_tile_xy, and its own ROM animates a shared tile")
     lines.append("    -- across every cell too). Frames are baked from their own")
     lines.append("    -- image, so this costs no background VRAM.")
-    for _si, got in specs:
-        for i, tile, count, period, frames, src in got:
-            lines.append("    const SAN%d_TILE: u8 = %d" % (i, tile))
-            lines.append("    const SAN%d_COUNT: u8 = %d" % (i, count))
-            lines.append("    const SAN%d_PERIOD: u8 = %d" % (i, period))
-            lines.append("    const SAN%d_FRAMES: u8 = %d" % (i, len(frames)))
-            for k, f in enumerate(frames):
-                block = list(src[f * 16:(f + count) * 16])
-                _emit_array(lines, "u8", "SAN%d_F%d" % (i, k), len(block), block)
-            # initialiser-free: a module-level `= 0` rides the boot INITIALIZER,
-            # which is resident even when this module banks.
-            lines.append("    var san%d_phase: u8" % i)
-            lines.append("    var san%d_timer: u8" % i)
-            lines.append("")
+    lines.append("    -- Clip i animates SAN_COUNT tiles from SAN_TILE on; scene s has")
+    lines.append("    -- the clips SAN_BEG[s] .. SAN_BEG[s + 1] - 1. Its frame p is row")
+    lines.append("    -- SAN_FIRST[i] + p of SAN_SRC, a byte offset into the pixels.")
+    # The highest tile a clip writes, for the budget passes: they cannot read
+    # it off an upload whose tile and count come from a table.
+    lines.append("    const SAN_MAX_TC: u16 = %d" % max(c[1] + c[2] for c in clips))
+    for name, values in (("SAN_TILE", [c[1] for c in clips]),
+                         ("SAN_COUNT", [c[2] for c in clips]),
+                         ("SAN_PERIOD", [c[3] for c in clips]),
+                         ("SAN_FRAMES", [len(c[4]) for c in clips]),
+                         ("SAN_BEG", beg)):
+        _emit_array(lines, "u8", name, len(values), values)
+    _emit_array(lines, wide, "SAN_FIRST", len(first), first)
+    _emit_array(lines, "u16", "SAN_SRC", len(place), [off for _k, off in place])
+    if len(chunks) > 1:
+        _emit_array(lines, "u8", "SAN_BLK", len(place), [k for k, _off in place])
+    for name, chunk in zip(data, chunks):
+        _emit_array(lines, "u8", name, len(chunk), chunk)
+    # initialiser-free: a module-level `= 0` rides the boot INITIALIZER,
+    # which is resident even when this module banks.
+    most = max(by_scene.values())
+    lines.append("    var san_phase: array[u8, %d]" % most)
+    lines.append("    var san_timer: array[u8, %d]" % most)
     # The room a tick belongs to, plus the RE-SEED latch: a room load re-uploads
     # the scene's tileset, which puts the STATIC pixels back under the animated
     # index, so the phase has to restart and frame 0 has to be re-written.
     lines.append("    var san_room: u8")
     lines.append("    var san_seeded: u8")
     lines.append("    var san_last: u8")
+    # Frames until the soonest change in this room, and frames gone since the
+    # clips were last walked.
+    lines.append("    var san_wait: u8")
+    lines.append("    var san_gone: u8")
     lines.append("")
     # THE FRAME'S PALETTE, on the two consoles that need one told.
     #
@@ -203,6 +247,26 @@ def _emit_scene_animated(lines, scene_anims, scenes, tiles=None,
         lines.append("    local function san_pal_off() {")
         lines.append("    }")
     lines.append("")
+    lines.append("    -- Frame p of clip i into the tile table.")
+    lines.append("    local function san_up(i: u8, p: u8) {")
+    lines.append("        var t: u8 = SAN_TILE[i]")
+    lines.append("        var n: u8 = SAN_COUNT[i]")
+    lines.append("        var k: %s = SAN_FIRST[i]" % wide)
+    lines.append("        k = k + p")
+    lines.append("        var off: u16 = SAN_SRC[k]")
+    lines.append("        san_pal(t)")
+    for k, name in enumerate(data):
+        up = "bkg.set_data(t, n, %s + off)" % name
+        if len(data) == 1:
+            lines.append("        %s" % up)
+        elif k == 0:
+            lines.append("        var b: u8 = SAN_BLK[k]")
+            lines.append("        if b == 0 { %s }" % up)
+        else:
+            lines.append("        if b == %d { %s }" % (k, up))
+    lines.append("        san_pal_off()")
+    lines.append("    }")
+    lines.append("")
     lines.append("    -- Called once per frame with the room the shell loaded.")
     lines.append("    --")
     lines.append("    -- IT STEPS BY ELAPSED DISPLAY FRAMES, not once per call, and")
@@ -226,35 +290,62 @@ def _emit_scene_animated(lines, scene_anims, scenes, tiles=None,
     lines.append("            san_room = scene")
     lines.append("            san_seeded = 0")
     lines.append("        }")
-    for si, got in specs:
-        lines.append("        if scene == %d {" % si)
-        lines.append("            if san_seeded == 0 {")
-        for i, _t, _c, _p, _f, _s in got:
-            lines.append("                san%d_phase = 0" % i)
-            lines.append("                san%d_timer = 0" % i)
-            lines.append("                san_pal(SAN%d_TILE)" % i)
-            lines.append("                bkg.set_data(SAN%d_TILE, SAN%d_COUNT, SAN%d_F0)"
-                         % (i, i, i))
-            lines.append("                san_pal_off()")
-        lines.append("                san_seeded = 1")
-        lines.append("            }")
-        for i, _t, _c, period, frames, _s in got:
-            lines.append("            san%d_timer += fd" % i)
-            lines.append("            while san%d_timer >= SAN%d_PERIOD {" % (i, i))
-            lines.append("                san%d_timer -= SAN%d_PERIOD" % (i, i))
-            lines.append("                san%d_phase += 1" % i)
-            lines.append("                if san%d_phase >= SAN%d_FRAMES {" % (i, i))
-            lines.append("                    san%d_phase = 0" % i)
-            lines.append("                }")
-            lines.append("                switch san%d_phase {" % i)
-            for k in range(len(frames)):
-                label = "default" if k == len(frames) - 1 else "case %d" % k
-                lines.append("                    %s { san_pal(SAN%d_TILE) "
-                             "bkg.set_data(SAN%d_TILE, SAN%d_COUNT, SAN%d_F%d) "
-                             "san_pal_off() }" % (label, i, i, i, i, k))
-            lines.append("                }")
-            lines.append("            }")
-        lines.append("        }")
+    lines.append("        -- Nothing is due for san_wait frames: most calls end here.")
+    lines.append("        if san_seeded == 0 {")
+    lines.append("            san_gone = 0")
+    lines.append("        } else {")
+    lines.append("            if fd < san_wait {")
+    lines.append("                san_wait -= fd")
+    lines.append("                san_gone += fd")
+    lines.append("                return")
+    lines.append("            }")
+    lines.append("        }")
+    lines.append("        var b: u8 = SAN_BEG[scene]")
+    lines.append("        var e: u8 = SAN_BEG[scene + 1]")
+    lines.append("        var i: u8 = b")
+    lines.append("        var s: u8 = 0")
+    lines.append("        var t: u8 = 0")
+    lines.append("        var p: u8 = 0")
+    lines.append("        var per: u8 = 0")
+    lines.append("        var w: u8 = 255")
+    lines.append("        while i < e {")
+    lines.append("            s = i - b")
+    lines.append("            per = SAN_PERIOD[i]")
+    lines.append("            if san_seeded == 0 {")
+    lines.append("                san_phase[s] = 0")
+    lines.append("                san_timer[s] = per")
+    lines.append("                san_up(i, 0)")
+    lines.append("            }")
+    lines.append("            -- The timer counts DOWN, so no sum here can pass a byte.")
+    lines.append("            t = san_timer[s] - san_gone")
+    lines.append("            if t <= fd {")
+    lines.append("                t = fd - t")
+    lines.append("                p = san_phase[s] + 1")
+    lines.append("                if p >= SAN_FRAMES[i] {")
+    lines.append("                    p = 0")
+    lines.append("                }")
+    lines.append("                while t >= per {")
+    lines.append("                    t -= per")
+    lines.append("                    p += 1")
+    lines.append("                    if p >= SAN_FRAMES[i] {")
+    lines.append("                        p = 0")
+    lines.append("                    }")
+    lines.append("                }")
+    lines.append("                san_phase[s] = p")
+    lines.append("                san_up(i, p)")
+    lines.append("                t = per - t")
+    lines.append("            } else {")
+    lines.append("                t -= fd")
+    lines.append("            }")
+    lines.append("            san_timer[s] = t")
+    lines.append("            if t < w {")
+    lines.append("                w = t")
+    lines.append("            }")
+    lines.append("            i += 1")
+    lines.append("        }")
+    lines.append("        san_wait = w")
+    lines.append("        san_gone = 0")
+    lines.append("        san_seeded = 1")
     lines.append("    }")
     lines.append("")
     return True

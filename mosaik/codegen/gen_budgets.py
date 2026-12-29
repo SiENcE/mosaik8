@@ -60,8 +60,8 @@ class BudgetsMixin:
         for module in program.modules:
             calls = []
             self._alias_calls(module, 'bkg', 'set_data', calls)
-            for call in calls:
-                top = self._bkg_upload_top(module, call, imported)
+            tops = [self._bkg_upload_top(module, call, imported) for call in calls]
+            for top in tops + [imported[module.name].get('SAN_MAX_TC')]:
                 if top is None or top <= self.SMSGG_BKG_TILES:
                     continue
                 raise RuntimeError(
@@ -268,7 +268,8 @@ class BudgetsMixin:
         (`bkg.set_data(0, tsc, assets.ptr_range(TILESETS, ...))`), whose count is
         a runtime variable no scan can resolve -- so it also emits a
         `TS_MAX_TC` const naming the largest per-scene tileset, and that is read
-        here. Without it the table would be sized to TILE_COUNT alone and a
+        here (`SAN_MAX_TC` likewise: the highest tile an animated-tile clip
+        writes). Without it the table would be sized to TILE_COUNT alone and a
         bigger per-scene tileset would overrun it."""
         top = 0
         calls = []
@@ -279,7 +280,7 @@ class BudgetsMixin:
                 top = max(top, n)
         for decl in scenes.declarations:
             if (isinstance(decl, VarDecl) and decl.is_const
-                    and decl.name == 'TS_MAX_TC'
+                    and decl.name in ('TS_MAX_TC', 'SAN_MAX_TC')
                     and isinstance(decl.initializer, Literal)
                     and isinstance(decl.initializer.value, int)):
                 top = max(top, decl.initializer.value)

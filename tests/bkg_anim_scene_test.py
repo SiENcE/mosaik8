@@ -93,7 +93,7 @@ def _transpiler():
     ok &= check("...exported, or the generated shell cannot call it",
                 _exported(on, "anim_tick_at"))
     ok &= check("the frames are BAKED (no VRAM cost, nothing uploaded)",
-                "SAN0_F0" in on and "SAN0_F1" in on)
+                "const SAN_DATA: array[u8, 32]" in on)
     # ...and a frame outside the source image is a clear error, not a silent
     # read past the end of it
     bad = False
@@ -104,20 +104,31 @@ def _transpiler():
         bad = "outside its" in str(exc)
     ok &= check("a frame past the source image is refused by name", bad)
     ok &= check("the tile INDEX is the map's, kept as authored",
-                "const SAN0_TILE: u8 = 62" in on)
+                "const SAN_TILE: array[u8, 1] = [\n        62\n" in on
+                and "const SAN_MAX_TC: u16 = 63" in on)
     ok &= check("the period passes through RAW (it counts display frames)",
-                "const SAN0_PERIOD: u8 = 30" in on)
+                "const SAN_PERIOD: array[u8, 1] = [\n        30\n" in on)
     ok &= check("it steps by ELAPSED display frames, capped",
-                "system.frames()" in on and "san0_timer += fd" in on
+                "system.frames()" in on and "t -= fd" in on
                 and "if fd > 8 {" in on)
     ok &= check("...and wraps by SUBTRACTING the period (a delta > 1 must not "
-                "lose the remainder)", "san0_timer -= SAN0_PERIOD" in on)
+                "lose the remainder)", "t -= per" in on)
+    ok &= check("a call with no change due ends before the clips are walked",
+                on.index("if fd < san_wait {") < on.index("while i < e {"))
     ok &= check("a room change re-seeds it (the tileset upload put the static "
                 "pixels back)", "san_seeded = 0" in on and "san_room" in on)
-    ok &= check("the scene guard is the room the shell passes",
-                "if scene == 0 {" in on)
+    ok &= check("the clips are the ones of the room the shell passes",
+                "SAN_BEG[scene]" in on and "SAN_BEG[scene + 1]" in on)
+    twice = mosaik_scenes.transpile(
+        _world([{"tile": 62, "frames": [0, 1, 0, 1, 1], "period": 30},
+                {"tile": 63, "frames": [1, 0], "period": 9}], tmp), tmp)
+    ok &= check("a picture shown twice is stored once",
+                "const SAN_DATA: array[u8, 32]" in twice
+                and "const SAN_SRC: array[u16, 7]" in twice)
+    ok &= check("the code does not grow with the frames",
+                twice.count("bkg.set_data(") == on.count("bkg.set_data("))
     ok &= check("the state is initialiser-free, so it is BSS not bank 0",
-                "var san0_phase: u8\n" in on and "var san0_phase: u8 = " not in on)
+                "var san_phase: array[u8, 1]\n" in on)
 
     # ...and it combines with the modes the world-global form is refused in
     w = _world([{"tile": 5, "frames": [0, 1], "period": 12}], tmp)

@@ -55,6 +55,15 @@ def emit(c, L):
         L.append('    import "scripts"')
     if _mark:
         L.append(_SCENE_FORK_MARK)           # start of the per-console forkable body
+    # NO SCENE DRAWS THE SHARED TILESET once every one brings its own, but the
+    # VM8 shell uploads it at boot, before the first room load replaces it, and
+    # that one line kept the whole array in the ROM (1.6 KB for 100 tiles, in
+    # the resident bank of the SMS / GG). One blank tile stands in for it.
+    if (is_vm and scene_tiles and all(st is not None for st in scene_tiles)
+            and bkg4_tiles is None and not c.world.get("animated_tile")):
+        tiles, tile_count = [0] * 16, 1
+        L.append("    -- Every scene has its own tiles: the shared tileset is one")
+        L.append("    -- blank tile (the shell uploads it at boot).")
     L.append("    const TILE_COUNT: u8 = %d" % tile_count)
     L.append("    const MAP_W: %s = %d" % (_dim_type(map_w), map_w))
     L.append("    const MAP_H: %s = %d" % (_dim_type(map_h), map_h))

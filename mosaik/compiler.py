@@ -549,7 +549,7 @@ class MosaikCompiler:
         # The rooms generator's SPR_TILE_NEED / SPR_SLOT_NEED size the cc65
         # sprite table + slot pool the same way (gen_budgets).
         for m in program.modules:
-            for name in ('TS_MAX_TC', 'SPR_TILE_NEED', 'SPR_SLOT_NEED'):
+            for name in ('TS_MAX_TC', 'SAN_MAX_TC', 'SPR_TILE_NEED', 'SPR_SLOT_NEED'):
                 d = decls[m.name].get(name)
                 if isinstance(d, VarDecl) and d.is_const:
                     queue.append((m.name, name))

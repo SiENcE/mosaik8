@@ -439,7 +439,8 @@ present. In `world.toml`: the residency opt-ins `[world] stream` /
 `paint_table` / `metatiles`; `[world] pal_write` (a script may write a library
 palette at run time - `PAL_SET`, a seam under `core.set_pal_write`); the COLOUR
 keys (see "Colour" below); a per-scene `[[scene]] animated_tile` row set beside
-the world-level `[[animated_tile]]` (same shape, `anim_tick_at`); and
+the world-level `[[animated_tile]]` (same shape, `anim_tick_at`; the clips are
+rows of a table, up to 255 a world, and an equal frame is stored once); and
 `[[scene]] parallax` (up to three scanline bands of `rows` at `speed` = a
 shift 0..15, i.e. 1/2^n, or `"fixed"`; driven by `engine.scrollpx`, which the
 generated `rooms.mos` imports); and `[kind_variants]`, a placed PLACEHOLDER

@@ -468,6 +468,7 @@ drop extras silently, so that refusal is the only guard.
 | Cap | Value | Why |
 |---|---|---|
 | Scenes per world | **255** | u8 scene id |
+| Per-scene animated tile clips per world | **255** | u8 clip id (`mosaik_scenes/base.py`) |
 | Placed objects per world | **65,535** (VM8; **255** hand-written) | `OBJ_COUNT` u8, u16 past 255 (E6) |
 | Doors per world | **65,535** (VM8; **255** hand-written) | `DOOR_COUNT` u8, u16 past 255 (E6) |
 | Triggers per world | **65,535** (VM8) | `TRIG_COUNT` u8, u16 past 255 (E6) |

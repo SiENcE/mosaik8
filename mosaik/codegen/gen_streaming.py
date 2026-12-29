@@ -373,10 +373,18 @@ class StreamingMixin:
     #: resident helper, not worth it for one waterfall.
     BKG_FAR_MIN = 4096
 
+    @staticmethod
+    def _upload_source(arg):
+        """The array an upload's data argument names, `ARRAY` or `ARRAY + off`,
+        as its Identifier; None for anything else."""
+        if isinstance(arg, BinaryOp) and arg.operator == '+':
+            arg = arg.left
+        return arg if isinstance(arg, Identifier) else None
+
     def _bkg_far_syms(self, program, const_decls, taken):
         """The const arrays whose EVERY use is the third argument of a
-        `bkg.set_data(first, count, ARRAY)`, in declaration order - or none
-        when they are small together (BKG_FAR_MIN).
+        `bkg.set_data(first, count, ARRAY)` (or `ARRAY + off`), in declaration
+        order - or none when they are small together (BKG_FAR_MIN).
 
         A code bank is one 16 KB window, and the frames of animated background
         tiles competed in it with their module's own code: 32 KB of them did
@@ -392,11 +400,13 @@ class StreamingMixin:
                         and isinstance(fn.object, Identifier)
                         and (fn.object.name, fn.field) == ('bkg', 'set_data')
                         and len(node.arguments) == 3):
-                    a = node.arguments[2]
-                    if isinstance(a, Identifier) and a.name not in local_names:
+                    a = self._upload_source(node.arguments[2])
+                    if a is not None and a.name not in local_names:
                         uploads.add(self.gen_expression(a))
                         for x in node.arguments[:2]:
                             scan(x, local_names)
+                        if node.arguments[2] is not a:
+                            scan(node.arguments[2].right, local_names)
                         return
             if isinstance(node, Identifier):
                 if (node.name in self.current_symbols

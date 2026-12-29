@@ -54,7 +54,7 @@ def main():
     print("Animated background tile palettes (SMS/GG)")
     print("=" * 50)
     on, src = _emit(True)
-    check("the animation is emitted", on and "SAN0_TILE" in src)
+    check("the animation is emitted", on and "SAN_TILE" in src)
     check("...behind an SMS/GG fork (every other console folds it away)",
           'if platform == "sms" or platform == "gamegear" {' in src, src[:400])
     check("...selecting the tile's own slot through the port's 2bpp map",
@@ -62,9 +62,9 @@ def main():
           src[:600])
     check("...over the four nibble maps the tileset upload uses",
           "[ 0x3210, 0x7654, 0xBA98, 0xFEDC ]" in src)
-    # EVERY upload site: the seed and each switch arm.
-    n_up = src.count("bkg.set_data(SAN0_TILE")
-    n_sel = src.count("san_pal(SAN0_TILE)")
+    # EVERY upload site.
+    n_up = src.count("bkg.set_data(t, n, SAN_DATA")
+    n_sel = src.count("        san_pal(t)")
     check("EVERY upload selects the palette first (%d uploads, %d selects)"
           % (n_up, n_sel), n_up > 0 and n_sel == n_up, src)
     # count CALL sites only - the fork emits a DEFINITION in each arm too
