@@ -766,4 +766,5 @@ class Cc65Backend(Cc65TextMixin, Cc65SoundMixin, Cc65PaletteMixin, Cc65BkgMixin,
         self._emit_cc65_bank_late()
         if self.copy_far_used:
             self._emit_copy_far_helpers()
+        self._emit_bkg_far_helper()
         self.emit("")

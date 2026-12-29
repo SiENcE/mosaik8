@@ -1591,6 +1591,11 @@ def _vm_dispatch_defines(sources):
     defines["VM_CAM_PROPS"] = any(
         defines.get("VM_ST_CAMERA_%s" % n)
         for n in ("DEADZONE_X", "DEADZONE_Y", "OFFSET_X", "OFFSET_Y"))
+    # The platform player's ABILITIES (states 42..44): three consecutive ids,
+    # one arm, kept when a script writes any of them.
+    defines["VM_PLAYER_ABILITY"] = any(
+        defines.get("VM_ST_PLAYER_%s" % n)
+        for n in ("RUN_SPEED", "AIR_JUMPS", "WALL_SLIDE"))
     #    ...and a GENERATED ROOMS.MOS that writes a property counts too, which
     #    the blob scan above cannot see: a `pointnclick` scene's dispatch arm
     #    emits `player.set_cam_prop` for the reference's
@@ -1813,6 +1818,16 @@ def _wants_tall_shmup(sources) -> bool:
             if wire.search(line.split('--', 1)[0]):
                 return True
     return False
+
+
+def _wants_tall_platform(sources) -> bool:
+    """Whether THIS program has a PLATFORM room taller than the background: the
+    generated rooms.mos calls `player.set_tall_platform(`. Stated as
+    `VM_TALL_PLATFORM`; absent, its arms fold away (byte-identical)."""
+    import re
+    wire = re.compile(r'player\.set_tall_platform\(')
+    return any(wire.search(line.split('--', 1)[0])
+               for _fn, text in sources for line in text.splitlines())
 
 
 def _wants_oam_paint(sources) -> bool:
@@ -2720,6 +2735,9 @@ class MosaikBuilder:
                 # the generated rooms set one up (byte-identical off).
                 defines = dict(defines)
                 defines['VM_TALL_SHMUP'] = True
+            if _wants_tall_platform(sources):
+                defines = dict(defines)
+                defines['VM_TALL_PLATFORM'] = True
             if _wants_shmup_inset(sources):
                 # A HUD band the shmup ship must stay out of (hud.mos):
                 # stated only when the generated HUD sets it.

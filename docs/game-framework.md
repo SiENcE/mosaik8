@@ -468,7 +468,9 @@ wires the world into the fixed runtime through REGISTRATION seams, each an
 opt-in that costs nothing unwired; all are in the export list at the bottom of
 `lib/vm/core.mos`: `set_player` (the per-frame player draw), `set_save` /
 `set_save_slots` (battery SRAM + GB Studio's three slots), `set_start_update`,
-`set_redraw` / `set_redraw_rows` (the SMS/GG box-close repaint), `set_ui_freeze`,
+`set_redraw_rows` (the box-close repaint on the SMS, Game Gear and PC Engine;
+`set_redraw` is the whole-room form for a hand-written shell), `set_collision`
+(`vm.solid`), `set_proj_wall`, `set_ui_freeze`,
 `set_box_min`, `set_bkg_tile`, `set_pal_write` (exported on its own line, but
 exported), `set_music_driver` / `set_music_ctl`, and `rooms.set_on_load(cb)`,
 which `generate_rooms` emits only when the shell asks for an on-load hook and

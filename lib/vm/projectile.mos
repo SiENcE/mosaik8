@@ -340,6 +340,35 @@ module "vm.projectile" {
         }
     }
 
+    -- A shot that ends at a WALL (PROJ_WALL, the same one-shot latch shape).
+    -- Its box's MIDDLE is asked, once a frame, of the same probe the player
+    -- collides with: brushing a corner is no hit, and a shot faster than a
+    -- wall is thick can step over it. Outside the room is wall.
+    if VM_OP_PROJ_WALL {
+        var p_wall: array[u8, 8]
+        var l_wall: u8
+        function set_wall() {
+            l_wall = 1
+        }
+        local function in_wall(i: u8) -> bool {
+            var x: i16 = p_x[i]
+            var y: i16 = p_y[i]
+            if b_w != 0 {
+                x = x + b_x + (b_w >> 1)
+                y = y + b_y + (b_h >> 1)
+            } else {
+                x = x + 4
+                y = y + 4
+            }
+            var ux: u16 = x
+            var uy: u16 = y
+            return player.terrain_solid(ux, uy)
+        }
+    } else {
+        function set_wall() {
+        }
+    }
+
     function set_anim(frames: u8, period: u8, stride: u8) {
         l_frames = frames
         if period == 0 {
@@ -474,6 +503,9 @@ module "vm.projectile" {
         if VM_OP_PROJ_PAL {
             l_pal = 0           -- (the same for its PROJ_PAL)
         }
+        if VM_OP_PROJ_WALL {
+            l_wall = 0
+        }
     }
 
     -- Fire a projectile from (x,y) with per-frame velocity (vx,vy), drawing
@@ -539,6 +571,9 @@ module "vm.projectile" {
                     p_udraw[slot] = 0   -- draw it (and its palette) afresh
                 }
             }
+            if VM_OP_PROJ_WALL {
+                p_wall[slot] = l_wall
+            }
             -- consume the animation latch (0 = static, as every launch was)
             p_frames[slot] = l_frames
             p_period[slot] = l_period
@@ -551,6 +586,9 @@ module "vm.projectile" {
         l_group = 0
         if VM_OP_PROJ_PAL {
             l_pal = 0
+        }
+        if VM_OP_PROJ_WALL {
+            l_wall = 0
         }
     }
 
@@ -797,7 +835,7 @@ module "vm.projectile" {
                         -- 25 B for a feature they do not use.
                         if VM_PROJ_SCAN_ALL {
                         if hit == 0 {
-                            var a: u8 = actor.hit_scan(q_l, q_t, q_r - q_l, q_b - q_t, p_mask[i])
+                            var a: u8 = actor.hit_scan(q_l, q_t, q_r, q_b, p_mask[i])
                             if a != 255 {
                                 hit = 1
                                 p_active[i] = 0        -- the shot is spent
@@ -808,7 +846,7 @@ module "vm.projectile" {
                             var ph: u8 = p_scan_tick + i    -- u8: see vm.actor.render's note
                             if (ph & PSCAN_MASK) == 0 {
                             if hit == 0 {
-                                var a: u8 = actor.hit_scan(q_l, q_t, q_r - q_l, q_b - q_t, p_mask[i])
+                                var a: u8 = actor.hit_scan(q_l, q_t, q_r, q_b, p_mask[i])
                                 if a != 255 {
                                     hit = 1
                                     p_active[i] = 0        -- the shot is spent
@@ -816,6 +854,14 @@ module "vm.projectile" {
                                 }
                             }
                             }
+                        }
+                    }
+                }
+                if VM_OP_PROJ_WALL {
+                    -- after the targets: a foe in front of a wall is hit
+                    if p_active[i] == 1 and p_wall[i] == 1 {
+                        if in_wall(i) {
+                            p_active[i] = 0
                         }
                     }
                 }
@@ -1154,5 +1200,5 @@ module "vm.projectile" {
         return n
     }
 
-    export NPROJ, reset, set_base, set_dyn, set_top, set_tile_base, set_cell, set_desc, set_box, launch, launch16, launch_angle, update, render, count, set_hit, set_player_hit, set_anim, set_group, set_pal
+    export NPROJ, reset, set_base, set_dyn, set_top, set_tile_base, set_cell, set_desc, set_box, launch, launch16, launch_angle, update, render, count, set_hit, set_player_hit, set_anim, set_group, set_pal, set_wall
 }

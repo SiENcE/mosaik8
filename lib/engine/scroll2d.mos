@@ -76,8 +76,9 @@ module "engine.scroll2d" {
     -- exactly the per-tile walk's (c0 .. c0+31, those inside the room), so the
     -- picture is the same; a row whose cells WRAP the ring (a scrolled wide
     -- room) is two rectangles and stays on the walk (returns false). Defined
-    -- and called only under VM_TALL_SHMUP: every other program's C is unchanged.
-    if VM_TALL_SHMUP {
+    -- and called only under VM_ROW_RECT (a tall shmup or a tall platform room):
+    -- every other program's C is unchanged.
+    if VM_ROW_RECT {
         function row_rect(r: u16, hr: u8, c0: u16, tile_at: function(u16, u16) -> u8) -> bool {
             if r >= s_wrows or c0 >= s_wcols {
                 return true             -- outside the room: the walk writes nothing either
@@ -89,6 +90,27 @@ module "engine.scroll2d" {
             var hc: u8 = c0 & (HW - 1)
             var n: u8 = e - c0
             if hc + n > HW {
+                if VM_TALL_PLATFORM {
+                    -- A platform room is usually WIDE too, and a fall crosses
+                    -- rows fast: a whole ring row is still one rectangle, its
+                    -- cells gathered in the ring's own order.
+                    if n == HW {
+                        var k: u8 = 0
+                        var wc: u16 = c0
+                        while k < HW {
+                            rowbuf[hc] = tile_at(wc, r)
+                            rowpen[hc] = apen[0]
+                            hc = (hc + 1) & (HW - 1)
+                            wc = wc + 1
+                            k = k + 1
+                        }
+                        bkg.set_tiles(0, hr, HW, 1, rowbuf)
+                        if attrs == 1 {
+                            bkg.set_attrs(0, hr, HW, 1, rowpen)
+                        }
+                        return true
+                    }
+                }
                 return false
             }
             var i: u8 = 0
@@ -179,7 +201,7 @@ module "engine.scroll2d" {
             var c: u16 = s_base
             if platform == "sms" and s_wcols > HW { c = s_base + 1 }
             var hr: u8 = row_of(r)
-            if VM_TALL_SHMUP {
+            if VM_ROW_RECT {
                 if row_rect(r, hr, c, tile_at) {
                     return
                 }
@@ -224,7 +246,7 @@ module "engine.scroll2d" {
         -- Fill the whole hw row at logical row `r` (32 cols from the left col s_base).
         function put_row2d(r: u16, tile_at: function(u16, u16) -> u8) {
             var c: u16 = s_base
-            if VM_TALL_SHMUP {
+            if VM_ROW_RECT {
                 var hr: u8 = r & (HW - 1)
                 if row_rect(r, hr, c, tile_at) {
                     return
@@ -317,6 +339,12 @@ module "engine.scroll2d" {
         while s_brow < ty {
             s_brow = s_brow + 1
             var nr: u16 = s_brow + HV - 1
+            if VM_TALL_PLATFORM {
+                -- One row earlier: the ring's last slot is the row at the TOP
+                -- of the frame still on screen (the column rule above), which
+                -- a falling player would see flicker.
+                nr = nr - 1
+            }
             if nr < s_wrows { put_row2d(nr, tile_at) }
         }
         while s_brow > ty {
@@ -410,6 +438,9 @@ module "engine.scroll2d" {
         var i: u8 = 0
         while i < h {
             var r: u16 = s_brow + sr + i
+            if r >= s_wrows {
+                return          -- below the room: nothing of it to put back
+            }
             var hr: u8 = row_of(r)
             var c: u16 = s_base
             if platform == "sms" and s_wcols > HW { c = s_base + 1 }

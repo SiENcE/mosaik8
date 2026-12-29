@@ -168,6 +168,8 @@ def emit(c, L):
         # the generator wires the seam from the same scan that decides
         # the op is used).
         L.append("        core.set_text_step(scripts.render_text_step)")
+    if info.get("uses_cells"):
+        L.append("        core.set_collision(solid.set)")
     if info.get("uses_tables"):
         # E5 DATA TABLES: TBL_GET reads the TABLES blob through the generated
         # one-byte reader; unwired, every read is 0. Wired from the same scan
@@ -198,18 +200,14 @@ def emit(c, L):
         # with no behaviour walk-through.
         L.append("        player.set_actor_block(actor.blocked)")
     if ui_redraw:
-        # Paired with redraw() above: without the registration `has_redraw`
-        # stays 0 and vm.core's close path clears the box and repaints nothing.
+        # Paired with redraw_rows() above: without the registration vm.core's
+        # close path clears the box and repaints nothing.
         # NOTE this sits OUTSIDE the `if clips:` block on purpose - it has
         # nothing to do with animation, and putting it inside re-nested every
         # following line under it (which silently dropped the interact gate for
         # a world with no text, and crashed on `clips.get` for a world with no
         # animations - the documented "guard every clips read" trap).
         L += ["        " + UI_REDRAW_GUARD,
-              "            core.set_redraw(redraw)",
-              "            core.set_redraw_cols(redraw_cols)",
-              # The ROW BAND is what the close prefers; the column walk stays
-              # as the fallback for a shell generated before it existed.
               "            core.set_redraw_rows(redraw_rows)",
               "        }"]
     if emote:
@@ -306,6 +304,8 @@ def emit(c, L):
             # On Hit reads it as thread argument 0, which is how one script
             # serves "hit by group 1" and "hit by group 2" separately.
             L.append("        core.set_proj_group(projectile.set_group)")
+        if info.get("uses_proj_wall"):
+            L.append("        core.set_proj_wall(projectile.set_wall)")
         if info.get("uses_proj_pal"):
             # A launch that names its sprite PALETTE (a pilot's bolt and an
             # enemy's round in their own colours): PROJ_PAL reaches the pool.

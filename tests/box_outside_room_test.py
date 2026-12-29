@@ -133,7 +133,7 @@ def main():
         for name, dst in rooms.items():
             body = redraw_rows(dst)
             check(body.count("text.clear_area(") == 2, "%s: the close blanks outside the room" % name)
-            paint = body.find("scenes.paint(")
+            paint = body.find("scenes.map_tile(")
             check(0 < body.rfind("text.clear_area(") < paint, "%s: ...before it draws the room" % name)
         check("clear_area" not in redraw_rows(fixture(tmp, "big", (32, 28))),
               "a room no console's screen is larger than: nothing added")

@@ -2283,6 +2283,26 @@ module "vm.player" {
         }
     }
 
+    -- The room's collision CHANGED (vm.solid): every verdict above rests on it
+    -- being static, so drop them all. A player standing on a cell that went
+    -- away falls, one pressed against a gate that opened walks.
+    if VM_OP_COL_SET {
+        function forget_walls() {
+            if platform == "lynx" or platform == "pce" {
+            } else {
+                for i in 0..16 {
+                    cs_tx[i] = 0xFFFF
+                }
+                hb_ok = 0
+                gd_ok = 0
+                bs_kx0 = 0xFFFF
+            }
+        }
+    } else {
+        function forget_walls() {
+        }
+    }
+
     local function row_solid(x: u16, y: u16) -> bool {
         if has_solid == 0 {
             return false
@@ -2793,6 +2813,49 @@ module "vm.player" {
         return 0
     }
 
+    -- WHAT A SCRIPT LETS THE PLATFORM PLAYER DO (states 42..44): 0 the run
+    -- speed, 1 the extra jumps in the air, 2 the wall slide. Every room load
+    -- re-applies the project's tuning through the setters below, so each asks
+    -- here which number counts: the script's, or - none given - its own.
+    if VM_PLAYER_ABILITY {
+        var ab_own: array[u8, 3]        -- the project's number
+        var ab_set: array[u8, 3]        -- the script's + 1, 0 = none given
+
+        local function ability_of(k: u8, own: u8) -> u8 {
+            ab_own[k] = own
+            if ab_set[k] != 0 {
+                return ab_set[k] - 1
+            }
+            return own
+        }
+
+        -- Below 0 gives the project's own number back.
+        function set_ability(k: u8, v: i16) {
+            var n: u8 = 0
+            if v >= 0 {
+                if v > 254 {
+                    v = 254
+                }
+                n = v
+                n += 1
+            }
+            ab_set[k] = n
+            n = ability_of(k, ab_own[k])
+            if k == 0 {
+                prun = n
+            } else if k == 1 {
+                pj_air = n
+                pj_left = 0
+                pj_prev = 1             -- a button already held is no new press
+            } else {
+                wsl = n
+            }
+        }
+    } else {
+        function set_ability(k: u8, v: i16) {
+        }
+    }
+
     -- Set up the PLATFORM handler: horizontal run `run` px/frame, `jump` initial
     -- up-velocity, `grav` per-frame gravity, `maxfall` terminal fall speed.
     function setup_platform(tile: u8, x: u16, y: u16, w: u8, h: u8, run: u8, jump: u8, grav: u8, maxfall: u8, cb: function(u16, u16) -> bool) {
@@ -2802,7 +2865,11 @@ module "vm.player" {
         py = y
         pw = w
         ph = h
-        prun = run
+        if VM_PLAYER_ABILITY {
+            prun = ability_of(0, run)
+        } else {
+            prun = run
+        }
         pjump = jump
         pgrav = grav
         pmaxfall = maxfall
@@ -2861,7 +2928,11 @@ module "vm.player" {
     }
 
     function set_air_jumps(n: u8) {
-        pj_air = n
+        if VM_PLAYER_ABILITY {
+            pj_air = ability_of(1, n)
+        } else {
+            pj_air = n
+        }
         pj_left = 0
         pj_prev = 0
     }
@@ -2896,7 +2967,11 @@ module "vm.player" {
     -- px/frame, and a jump while sliding launches (`jx` away, `jy` up). slide 0 = off.
     -- The horizontal kick uses the momentum system, so pair it with set_run_accel.
     function set_wall_jump(slide: u8, jx: u8, jy: u8) {
-        wsl = slide
+        if VM_PLAYER_ABILITY {
+            wsl = ability_of(2, slide)
+        } else {
+            wsl = slide
+        }
         wjx = jx
         wjy = jy
     }
@@ -3220,6 +3295,24 @@ module "vm.player" {
         -- ring is exactly as wide as the display, so the column being
         -- written is on screen. A no-op off the SMS.
         if platform == "sms" { bkg.edge_mask(true) }
+    }
+
+    -- A PLATFORM room taller than the hardware background: call AFTER
+    -- setup_platform. Movement stays the platform handler; the camera and the
+    -- background are the roam ones (setup_roam below), both axes streaming.
+    -- Compiled only under VM_TALL_PLATFORM (stated by the build off this call
+    -- in the generated rooms.mos); in BOTH arms because an export list cannot
+    -- be conditional.
+    if VM_TALL_PLATFORM {
+        function set_tall_platform(maxx16: u16, maxy16: u16) {
+            wide = 2
+            cam_maxx16 = maxx16
+            cam_maxy_wide = maxy16
+            if platform == "sms" { bkg.edge_mask(true) }
+        }
+    } else {
+        function set_tall_platform(maxx16: u16, maxy16: u16) {
+        }
     }
 
     -- Set up a ROAM room: a wide AND/OR tall TOPDOWN level streaming both axes.
@@ -4029,8 +4122,8 @@ module "vm.player" {
     export set_walk_target, step_walk, screen_x, screen_y
     export set_ladder_cells, climbing
     export set_blank, set_blank_grav, blank, platform, anim_flags
-    export set_shake_opts, shake_waits, set_cam_bound, cam_bounds_set, set_pan_lcd, set_speed, set_anim_speed, anim_speed, draw_x, draw_y, set_pos_x, set_pos_y, pos_x, pos_y, box_w, box_h, box_x, box_y, set_box_offset, set_cam_focus, face, set_face, bounce, set_camera, setup_platform, update_platform, setup_wide, setup_roam, set_scroll, set_scroll2d, set_wide_vcam, set_voff, set_size, set_base, base, set_faces, set_anim_external, airborne, rising, wall_sliding, set_air_jumps, set_jump_feel, set_run_accel, set_wall_jump, set_platform_cells, set_step_up, set_actor_block, setup_shmup, setup_wide_shmup, setup_tall_shmup, update_shmup, shmup_cam, set_shmup_inset, set_shmup_pace, set_shmup_dir, set_shmup_loop, hide, reset_view, repos
-    export step_to, draw_dirty
+    export set_shake_opts, shake_waits, set_cam_bound, cam_bounds_set, set_pan_lcd, set_speed, set_anim_speed, anim_speed, draw_x, draw_y, set_pos_x, set_pos_y, pos_x, pos_y, box_w, box_h, box_x, box_y, set_box_offset, set_cam_focus, face, set_face, bounce, set_camera, setup_platform, update_platform, setup_wide, setup_roam, set_tall_platform, set_scroll, set_scroll2d, set_wide_vcam, set_voff, set_size, set_base, base, set_faces, set_anim_external, airborne, rising, wall_sliding, set_air_jumps, set_jump_feel, set_run_accel, set_wall_jump, set_platform_cells, set_step_up, forget_walls, set_actor_block, setup_shmup, setup_wide_shmup, setup_tall_shmup, update_shmup, shmup_cam, set_shmup_inset, set_shmup_pace, set_shmup_dir, set_shmup_loop, hide, reset_view, repos
+    export step_to, draw_dirty, set_ability
     export cam_set_x, cam_set_y, cam_hold, cam_release, cam_locked, cam_x, cam_y, terrain_solid
     export cam_settings, set_cam_settings, set_cam_prop
     export cam_seed

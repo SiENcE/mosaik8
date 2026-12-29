@@ -240,6 +240,29 @@ def emit(c, L):
             else:
                 body = _cam_lines() + [
                     "player.setup_platform(PTILE, px, py, PW, PH, RUN, JUMP, GRAV, MAXFALL, solid_at)"]
+            if c.tall_platform:
+                # A room TALLER than the background streams both axes: the
+                # platform handler under the roam camera. The arms above stay
+                # for the rooms that fit.
+                at = len(_cam_lines())
+                tall = ["if mh > %s {" % _pylim(info)]
+                if info.get("tile_pal"):
+                    tall += ["    scroll2d.attrs = 1"]
+                tall += [
+                    "    player.setup_platform(PTILE, px, py, PW, PH, RUN, JUMP, "
+                    "GRAV, MAXFALL, solid_at)",
+                    "    player.set_tall_platform(maxx16, maxy16)",
+                    "    player.cam_seed()",
+                    "    scroll2d.seed2d(player.cam_x(), player.cam_y(), %s, %s)"
+                    % (_dim_w("rm", uniform, c.geom_far), _dim_h("rm", uniform, c.geom_far)),
+                    "    scroll2d.refill2d(tile_at)"]
+                tall += _pump("    ")
+                tall += ["    player.set_scroll2d(stream2)"]
+                if wide:
+                    tall += ["} else " + body[at]] + body[at + 1:]
+                else:
+                    tall += ["} else {"] + ["    " + s for s in body[at:]] + ["}"]
+                body = body[:at] + tall
             # THE SCRIPTED MOVE SPEED, and a PLATFORM room is the one arm that
             # never set it. `pspeed` is what `player.step_to` walks a scripted
             # PLAYER_MOVE_TO at, and it is the reference engine's `PLAYER.move_speed` -
@@ -525,105 +548,39 @@ def emit(c, L):
 
     def _col_streamed():
         """Is the CURRENT room one engine.scroll streams (columns) rather than
-        engine.scroll2d (rows too)? A wide PLATFORM room always; a SHMUP room
+        engine.scroll2d (rows too)? A wide PLATFORM room no taller than the
+        background; a SHMUP room
         when it is wide but no taller than the background (a TALL shmup room
         streams rows). Keyed on the platform type alone it sent a wide shmup
         room to scroll2d, which never seeded it. Emitted with the shmup half
         only when the world has a shmup room, so every other world's text is
         unchanged."""
         cond = "scenes.scene_type_at(room) == scenes.SCTYPE_PLATFORM"
+        if c.tall_platform:
+            cond = "(%s and %s <= %s)" % (
+                cond, _dim_h("room", uniform, c.geom_far), _rowlim(info))
         if "shmup" in types:
             cond += (" or (scenes.scene_type_at(room) == scenes.SCTYPE_SHMUP"
                      " and %s <= %s)" % (_dim_h("room", uniform, c.geom_far), _rowlim(info)))
         return cond
 
-    # redraw(): put the scene back where a closing dialogue box/menu blanked it.
-    # SMS/GG only -- see UI_REDRAW_GUARD. A world with no UI never needs it.
+    # redraw_rows(): put the scene back where a closing dialogue box/menu was.
+    # Only on the consoles without a window layer (UI_REDRAW_GUARD). A world
+    # with no UI never needs it.
+    #
+    # THE BAND, never the whole room and never its tileset: the box wrote `h`
+    # rows of tile numbers and nothing else. A painted room used to run a whole
+    # `scenes.paint` here, tileset upload included, which stopped the picture
+    # for up to a second on the SMS / Game Gear and put every tile a script had
+    # written back to its room art.
     if ui_redraw:
-        # A room small enough to PAINT repaints on a close. With script-written
-        # tiles (a replacement bank) under glyph-buffer text it takes
-        # scenes.repaint(): the map and attributes WITHOUT the tileset upload,
-        # which put every written tile back to its room art at the first close
-        # (vm-fjaum's battle HUD on SMS/GG). The transpiler emits repaint()
-        # on the same two facts (mosaik_scenes context.repaint_keep).
-        paint = ("scenes.repaint(room)"
-                 if info.get("has_repl_tile") and info.get("glyph_text")
-                 else "scenes.paint(room)")
         L += ["    " + UI_REDRAW_GUARD,
               "        -- A dialogue box or menu here is plotted INTO the scene",
               "        -- tilemap (these consoles have no window overlay to put it",
               "        -- on), so closing it leaves the box's cells blank -- vm.core",
               "        -- clears what it drew and cannot know what the scene had",
-              "        -- there. core.set_redraw calls this on every close.",
-              "        function redraw() {"]
-        if wide or roam:
-            cond = "%s > %d" % (_dim_w("room", uniform, c.geom_far), BKG_TILES)
-            if roam:
-                cond += " or %s > %s" % (_dim_h("room", uniform, c.geom_far), _rowlim(info))
-            L += ["            if %s {" % cond,
-                  "                -- streamed: re-seed the ring from the CURRENT",
-                  "                -- camera (fill/fill2d would reset it to the map",
-                  "                -- origin and teleport the level)."]
-            if wide and roam:
-                L += ["                if %s {" % _col_streamed(),
-                      "                    scroll.refill(gather)",
-                      "                } else {",
-                      "                    scroll2d.refill2d(tile_at)",
-                      "                }"]
-            elif wide:
-                L += ["                scroll.refill(gather)"]
-            else:
-                L += ["                scroll2d.refill2d(tile_at)"]
-            L += ["                return",
-                  "            }"]
-        L += ["            " + paint]
-        if info.get("tile_pal"):
-            L += ["            scenes.paint_attrs(room)"]
-        L += ["        }"]
-        # ...and the SLICED form of the same thing. A whole-ring refill is ~24
-        # display frames inside ONE game frame (measured on the SMS/GG sample conversion),
-        # which is the box-close freeze; vm.core walks this a few columns at a
-        # time instead. Columns are the streamer's own unit, so a slice needs
-        # nothing about rows, scroll or box geometry. A room that PAINTS (small
-        # enough not to stream) has no column cursor, so it does the one paint
-        # on the first slice and nothing after.
-        L += ["        -- The column-SLICED redraw: vm.core repaints the scene a",
-              "        -- few ring columns per frame on a box close, so no single",
-              "        -- game frame carries the whole ~24-display-frame refill.",
-              "        function redraw_cols(from: u8, n: u8) {"]
-        if wide or roam:
-            cond = "%s > %d" % (_dim_w("room", uniform, c.geom_far), BKG_TILES)
-            if roam:
-                cond += " or %s > %s" % (_dim_h("room", uniform, c.geom_far), _rowlim(info))
-            L += ["            if %s {" % cond]
-            if wide and roam:
-                L += ["                if %s {" % _col_streamed(),
-                      "                    scroll.refill_cols(from, n, gather)",
-                      "                } else {",
-                      "                    scroll2d.refill_cols2d(from, n, tile_at)",
-                      "                }"]
-            elif wide:
-                L += ["                scroll.refill_cols(from, n, gather)"]
-            else:
-                L += ["                scroll2d.refill_cols2d(from, n, tile_at)"]
-            L += ["                return",
-                  "            }"]
-        L += ["            if from == 0 {",
-              "                " + paint]
-        if info.get("tile_pal"):
-            L += ["                scenes.paint_attrs(room)"]
-        L += ["            }",
-              "        }"]
-        # ...and the ROW-BAND form, which is what a box close actually needs.
-        # The box wrote `h` rows of the ring and nothing else, so the column
-        # walk above repaints 32x28 cells to undo 32x3. MEASURED on
-        # vm-uiscroll's Game Gear teardown: 43 display frames, of which the
-        # per-cell tile writes alone are 24 and the gather 8. A row does not
-        # wrap the ring (the name table is exactly 32 wide), so the 2D arm
-        # writes ONE rectangle per row where its column path cannot.
-        L += ["        -- The ROW-BAND redraw: the box damaged `h` screen rows,",
-              "        -- so this repaints exactly those and the close is one",
-              "        -- slice instead of eight.",
+              "        -- there. core.set_redraw_rows calls this on every close,",
+              "        -- with the band's SCREEN row and height.",
               "        function redraw_rows(row: u8, h: u8) {"]
         if info.get("clear_outside") and not info.get("letterbox"):
             # A room smaller than the SCREEN repairs only its own cells, and
@@ -646,29 +603,51 @@ def emit(c, L):
                   "                }",
                   "                text.clear_area(0, ch8, SCREEN_COLS, row + h - ch8)",
                   "            }"]
-        if wide or roam:
+        if roam:
+            # scroll2d counts screen rows itself (its ring has a row cursor).
             cond = "%s > %d" % (_dim_w("room", uniform, c.geom_far), BKG_TILES)
-            if roam:
-                cond += " or %s > %s" % (_dim_h("room", uniform, c.geom_far), _rowlim(info))
-            L += ["            if %s {" % cond]
-            if wide and roam:
-                L += ["                if %s {" % _col_streamed(),
-                      "                    scroll.refill_rows(row, h, gather)",
-                      "                } else {",
-                      "                    scroll2d.refill_band2d(row, h, tile_at)",
-                      "                }"]
-            elif wide:
-                L += ["                scroll.refill_rows(row, h, gather)"]
-            else:
-                L += ["                scroll2d.refill_band2d(row, h, tile_at)"]
-            L += ["                return",
+            cond += " or %s > %s" % (_dim_h("room", uniform, c.geom_far), _rowlim(info))
+            if wide:
+                cond = "(%s) and not (%s)" % (cond, _col_streamed())
+            L += ["            if %s {" % cond,
+                  "                scroll2d.refill_band2d(row, h, tile_at)",
+                  "                return",
                   "            }"]
-        # A room small enough to PAINT has no ring to slice: one paint repairs
-        # the band along with everything else, exactly as redraw() does.
-        L += ["            " + paint]
+        L += ["            -- The band's row in the MAP: the camera may stand down in",
+              "            -- the room (its scroll is on a whole tile while a box is up).",
+              "            var top: u16 = %s"
+              % ("player.cam_y() / 8" if c.use_player or c.playerless else "0"),
+              "            top += row"]
+        if wide:
+            L += ["            if %s > %d {" % (_dim_w("room", uniform, c.geom_far), BKG_TILES),
+                  "                var top8: u8 = top",
+                  "                scroll.refill_rows(top8, h, gather)",
+                  "                return",
+                  "            }"]
+        L += ["            var w: u16 = %s" % _dim_w("room", uniform, c.geom_far),
+              "            var w8: u8 = w",
+              "            var rows: u16 = %s" % _dim_h("room", uniform, c.geom_far),
+              "            var idx: u16 = top * w",
+              "            for i in 0..h {",
+              "                if top < rows {",
+              "                    for x in 0..w8 {",
+              "                        var t: u8 = scenes.map_tile(room, idx)",
+              "                        band[x] = t"]
         if info.get("tile_pal"):
-            L += ["            scenes.paint_attrs(room)"]
-        L += ["        }",
-              "    }",
+            L += ["                        bandpen[x] = scenes.tile_pal(room, t)"]
+        L += ["                        idx += 1",
+              "                    }",
+              "                    var top8: u8 = top",
+              "                    bkg.set_tiles(0, top8, w8, 1, band)"]
+        if info.get("tile_pal"):
+            L += ["                    bkg.set_attrs(0, top8, w8, 1, bandpen)"]
+        L += ["                }",
+              "                top += 1",
+              "            }",
+              "        }",
+              "        var band: array[u8, %d]" % BKG_TILES]
+        if info.get("tile_pal"):
+            L += ["        var bandpen: array[u8, %d]" % BKG_TILES]
+        L += ["    }",
               ""]
 

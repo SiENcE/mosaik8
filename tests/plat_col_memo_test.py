@@ -100,15 +100,18 @@ def main():
           "hb_ok = 0" in "\n".join(code_lines(body("set_step_up"))))
     check("set_platform_cells drops the gd memo (its floor may be a platform)",
           "gd_ok = 0" in "\n".join(code_lines(body("set_platform_cells"))))
+    fw = "\n".join(code_lines(body("forget_walls")))
+    check("forget_walls (set_collision changed the room) drops both",
+          "hb_ok = 0" in fw and "gd_ok = 0" in fw)
 
     # 5. Writer census: nothing else may arm or drop the memos - a new site
     # must be added HERE with its reasoning, not slipped in.
-    check("hb_ok writers: exactly 2 arms + 2 drops",
+    check("hb_ok writers: exactly 2 arms + 3 drops",
           len(re.findall(r"hb_ok = 1", SRC)) == 2
-          and len(re.findall(r"hb_ok = 0", SRC)) == 2)
-    check("gd_ok writers: exactly 1 arm + 2 drops",
+          and len(re.findall(r"hb_ok = 0", SRC)) == 3)
+    check("gd_ok writers: exactly 1 arm + 3 drops",
           len(re.findall(r"gd_ok = 1", SRC)) == 1
-          and len(re.findall(r"gd_ok = 0", SRC)) == 2)
+          and len(re.findall(r"gd_ok = 0", SRC)) == 3)
 
     # 6. The fold: every memo token lives in the ELSE arm of a Lynx/PCE
     # platform fork, never in the THEN arm (which must stay the original

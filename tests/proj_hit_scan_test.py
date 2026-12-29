@@ -112,8 +112,8 @@ def main():
     # The shot's edges are published to BSS once per call (the walk is past
     # sdcc's register cliff with four i16 parameters live), and the x axis
     # is settled before the y reads are made.
-    check("the shot's edges are computed once, into BSS",
-          "hs_r = sx + sw" in scan and "hs_b = sy + sh" in scan)
+    check("the shot's edges arrive as edges and are kept in BSS",
+          "hs_r = sr" in scan and "hs_b = sb" in scan)
     check("the overlap is half-open, i16, all sums",
           "if hs_r > ax and ax + aw > hs_l {" in scan
           and "if hs_b > ay and ay + ah > hs_t {" in scan)
@@ -133,8 +133,9 @@ def main():
           and "actor.box_w_of(" not in banked and "actor.x_of(" not in banked)
     check("the shot's rectangle is resolved ONCE per shot, before BOTH tests",
           upd.index("q_r = q_l + b_w") < upd.index("if has_player_hit == 1 {")
-          and "actor.hit_scan(q_l, q_t, q_r - q_l, q_b - q_t, p_mask[i])" in banked,
-          "not once per candidate, and not once per test")
+          and "actor.hit_scan(q_l, q_t, q_r, q_b, p_mask[i])" in banked,
+          "not once per candidate, and not once per test; and as EDGES: sdcc-z80 "
+          "miscompiled `q_r - q_l, q_b - q_t` as arguments (the wrong high byte)")
     check("a hit still spends the shot and runs the On Hit",
           "p_active[i] = 0" in banked and "g_hit(a, p_group[i])" in banked)
 

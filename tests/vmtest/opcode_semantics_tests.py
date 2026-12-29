@@ -380,6 +380,41 @@ def test_op_proj_pal():
     check(list(zero.code).count(0x66) == 1, "palette 0 is a palette, not 'absent'")
 
 
+def test_op_proj_wall():
+    print("[PROJ_WALL: a shot that ends at a wall]")
+    shot = {"event": "projectile", "x": 0, "y": 20, "vx": 4, "vy": 0, "tile": 2, "life": 90}
+    prog, vm = _vm(_main([
+        {"event": "set_collision", "x": 5, "y": 0, "w": 1, "h": 9, "cell": "solid"},
+        dict(shot, walls=True), dict(shot, y=40),
+        {"event": "set_var", "var": "after", "value": 1}]), frames=2)
+    ops = [n for _o, n, _s, _r in m.iter_instructions(prog.code)]
+    check(ops.count("PROJ_WALL") == 1 and 0x6C in list(prog.code),
+          "only the launch with `walls` emits PROJ_WALL (0x6C)")
+    check(vm.proj_wall == 0 and vm.heap[prog.variables["after"]] == 1,
+          "the latch is one-shot and the thread goes on")
+    check(len(vm.proj) == 2, "both shots fly")
+    for _ in range(12):
+        vm.frame()
+    check([p["y"] for p in vm.proj] == [40], "the wall ends that one, the other flies through")
+    plain = m.Compiler().compile(_main([dict(shot, walls=False)]))
+    check(0x6C not in list(plain.code), "`walls = false` emits nothing")
+
+
+def test_op_col_set():
+    print("[COL_SET: the room's collision, changed by a script]")
+    prog, vm = _vm(_main([
+        {"event": "set_var", "var": "k", "value": 7},
+        {"event": "set_collision", "x": "k + 3", "y": 2, "w": 2, "h": 3, "cell": "solid"},
+        {"event": "set_collision", "x": 10, "y": 4, "w": 1, "h": 1, "cell": "platform"},
+        {"event": "set_var", "var": "after", "value": 1}]), frames=2)
+    ops = [n for _o, n, _s, _r in m.iter_instructions(prog.code)]
+    check(ops.count("COL_SET") == 2 and 0x6B in list(prog.code), "emits COL_SET (0x6B)")
+    check([vm.cell_at(*c) for c in ((9, 2), (10, 2), (11, 4), (12, 2), (10, 4), (10, 5))]
+          == [0, 1, 1, 0, 2, 0], "w x h cells from (x, y), the last change wins")
+    check(vm.cell_at(0, 0, 2) == 2, "every other cell keeps the painted layer's answer")
+    check(vm.heap[prog.variables["after"]] == 1, "the thread survives COL_SET")
+
+
 def test_op_self():
     print("[SELF: bind the thread's actor]")
     prog, vm = _vm(_main([
@@ -756,7 +791,7 @@ ALL = (test_op_str_page, test_op_actor_await_move, test_op_actor_move_opts, test
        test_op_actor_set_collision_and_dir, test_op_actor_set_frame_e_and_pos_e,
        test_op_actor_visible_and_player_visible, test_op_bkg_tile, test_op_change_scene_e,
        test_op_get_set_ind, test_op_tbl_get, test_op_hud_show, test_op_overlay, test_op_player_knockback_and_move_to,
-       test_op_projectile_forms, test_op_proj_pal, test_op_self, test_op_shake_opts,
+       test_op_projectile_forms, test_op_proj_pal, test_op_proj_wall, test_op_col_set, test_op_self, test_op_shake_opts,
        test_op_text_speed_and_blip, test_rpn_ne_le_moving_atan2,
        test_op_thread_stop, test_thread_stop_orphans_the_ui, test_op_actor_set_box,
        test_states_timer_reset_and_sprites_hidden, test_op_actor_get_dir,

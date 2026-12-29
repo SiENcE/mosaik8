@@ -49,11 +49,13 @@ Game Gear name table), so a default world is shown and scrolled in full on every
 console. Per-scene sizes are allowed (`map_w`/`map_h`). **The
 per-console catch:** the scrollable background is only as tall as the name
 table, and those differ per console - a map taller than the target's table
-cannot be fully shown there. Keep maps at or under 28 rows for a game that
-targets every console.
+cannot be fully shown there unless its rows stream. Topdown, point-and-click
+and platform rooms stream as soon as they are taller than the table of the
+console they are built for; a shmup room does from 33 rows on, so one of 29 to
+32 rows is wrong on the SMS and Game Gear, and the build says so.
 
 Rooms past 32 columns column-stream automatically; wide *and* tall topdown rooms
-2D-stream. Wide/roam is derived per room from its own size, never a flag, and a
+2D-stream, and so do tall platform rooms. Wide/roam is derived per room from its own size, never a flag, and a
 wide room must not be painted.
 
 ### Sprites on screen - the count, and the per-scanline cliff

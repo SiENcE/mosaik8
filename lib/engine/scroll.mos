@@ -234,7 +234,8 @@ module "engine.scroll" {
         }
     }
 
-    -- REFILL A ROW BAND of the ring: `h` rows starting at row `r0`. The
+    -- REFILL A ROW BAND of the ring: `h` rows starting at MAP row `r0` (the
+    -- caller adds its vertical camera; the ring holds row r in slot r). The
     -- box-close counterpart of refill_cols, and for the same reason as its 2D
     -- twin - a box damages ROWS, so repainting whole columns does 28 rows of
     -- work to undo 3. Here the columns are already one rectangle each (a
@@ -249,6 +250,9 @@ module "engine.scroll" {
         var e: u8 = r0 + h
         if e > s_rows {
             e = s_rows
+        }
+        if r0 >= e {
+            return      -- a box below the room: a rectangle of 0 rows writes 256
         }
         while c < HW {
             var lc: u16 = s_base + c

@@ -6,6 +6,7 @@ try:
 except ImportError:  # pragma: no cover
     toml = None
 
+from .projio import write_module
 from .songs import _KIND_ID, _mos_u8_array
 
 
@@ -315,6 +316,5 @@ def generate_instruments(root, out_path=None):
     # naming neither the real cause nor the limit that was hit.
     text = emit_instruments_mos(defs)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_module(out_path, text)
     return out_path

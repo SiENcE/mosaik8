@@ -27,7 +27,7 @@ except ImportError:  # pragma: no cover
 from .fmt import _escape
 from .loader import compile_path
 from .isa import VmError
-from .projio import _find_world
+from .projio import _find_world, write_module
 
 
 def load_hud_panels(scripts_dir):
@@ -1093,6 +1093,5 @@ def generate_hud(root, out_path=None):
                   "a line and the HUD's slots are the last, so %d of them are not drawn"
                   % (n, line, console, SPRITES_PER_LINE, n - SPRITES_PER_LINE))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_module(out_path, text)
     return out_path

@@ -276,6 +276,14 @@ module "vm.core" {
     -- Handed straight to the text layer, which owns the LYC stop; a no-op on
     -- every console with no GB-style window. VM_ST_OVERLAY_CUT.
     const ST_OVERLAY_CUT = 41
+    -- WRITE-only, PERSISTENT: what the PLATFORM player can do, handed out by a
+    -- script (run speed, extra jumps in the air, wall slide; -1 = the
+    -- project's own number). vm.player keeps them across room loads. THREE
+    -- CONSECUTIVE ids, one range test, folding away under VM_PLAYER_ABILITY.
+    const ST_PLAYER_RUN_SPEED = 42
+    const ST_PLAYER_WALL_SLIDE = 44
+    -- READ-only: 0 while a platform player is in the air. VM_ST_PLAYER_GROUNDED.
+    const ST_PLAYER_GROUNDED = 45
                                 -- (bit = portable button id); one read where an
                                 -- await-any-input poll used to take eight
 
@@ -313,6 +321,8 @@ module "vm.core" {
     const OP_PROJ_LAUNCH_A = 0x64 -- (tile,life,mask | pops x,y,angle,speed) fire along an ANGLE
     const OP_PROJ_ANIM = 0x65   -- (frames, period) animate the NEXT launch (one-shot latch)
     const OP_PROJ_PAL = 0x66    -- (p) the NEXT launch's sprite palette (one-shot latch)
+    const OP_COL_SET = 0x6B     -- (w, h, cell | pops y, x) change the room's collision (vm.solid)
+    const OP_PROJ_WALL = 0x6C   -- () the NEXT launch's shot ends at a wall (one-shot latch)
     const OP_TIMER_SET = 0x40   -- (id, period, entry) fire a thread every period
     const OP_TIMER_STOP = 0x41  -- (id) stop a timer
 
@@ -883,6 +893,32 @@ module "vm.core" {
                 heap[dst] = v
             }
         }
+    }
+
+    -- COL_SET: the room's collision changed while the game runs. The table and
+    -- the probe are vm.solid's, wired by a rooms.mos whose scripts use the
+    -- event; the whole op is a banked helper (operands through g_fetch, see
+    -- below), inside its fold.
+    if VM_OP_COL_SET {
+        var g_col_set: function(u16, u16, u8, u8, u8)
+        var has_col_set: u8
+        local function col_set() {
+            var w: u8 = g_fetch(pcr)
+            var h: u8 = g_fetch(pcr + 1)
+            var v: u8 = g_fetch(pcr + 2)
+            pcr += 3
+            var y: i16 = vpop()
+            var x: i16 = vpop()
+            if has_col_set == 1 and x >= 0 and y >= 0 {
+                var ux: u16 = x
+                var uy: u16 = y
+                g_col_set(ux, uy, w, h, v)
+            }
+        }
+    }
+    if VM_OP_PROJ_WALL {
+        var g_proj_wall: function()
+        var has_proj_wall: u8
     }
 
     -- E2 ARRAYS (scripts/heap.toml [arrays]): GET_IND / SET_IND. The WHOLE op
@@ -1933,6 +1969,16 @@ module "vm.core" {
     -- a field; no raw addresses reach the bytecode. Player x/y route to vm.player,
     -- camera to vm.player's scripted-camera lock, scene to the room tracker.
     bank(0) local function get_state(sid: u8) -> i16 {
+        if VM_ST_PLAYER_GROUNDED {
+            if sid == ST_PLAYER_GROUNDED {
+                if player.platform() == 1 {
+                    if player.airborne() == 1 {
+                        return 0
+                    }
+                }
+                return 1
+            }
+        }
         -- The BATCHED pad read: every held button in one i16 (bit = portable
         -- button id). A converted EVENT_AWAIT_INPUT polls "any of these
         -- buttons" every lap, and spelled as per-button reads that is eight
@@ -2134,6 +2180,15 @@ module "vm.core" {
             if sid >= ST_CAM_DEADZONE_X {
                 if sid <= ST_CAM_OFFSET_Y {
                     player.set_cam_prop(sid - ST_CAM_DEADZONE_X, v)
+                }
+            }
+        }
+        -- The platform player's three ABILITIES, the same shape: kept when a
+        -- script writes any of them (the build states VM_PLAYER_ABILITY).
+        if VM_PLAYER_ABILITY {
+            if sid >= ST_PLAYER_RUN_SPEED {
+                if sid <= ST_PLAYER_WALL_SLIDE {
+                    player.set_ability(sid - ST_PLAYER_RUN_SPEED, v)
                 }
             }
         }
@@ -3934,6 +3989,20 @@ module "vm.core" {
                         return ST_CONT
                     }
                 }
+                if VM_OP_COL_SET {
+                    if op == OP_COL_SET {
+                        col_set()
+                        return ST_CONT
+                    }
+                }
+                if VM_OP_PROJ_WALL {
+                    if op == OP_PROJ_WALL {
+                        if has_proj_wall == 1 {
+                            g_proj_wall()
+                        }
+                        return ST_CONT
+                    }
+                }
                 if VM_OP_GET_IND {
                     if op == OP_GET_IND {
                         ind_get()
@@ -4485,6 +4554,19 @@ module "vm.core" {
     -- is hidden. Otherwise the box was plotted into the bkg tilemap /
     -- framebuffer: clear it and repaint the room behind it (a room bigger
     -- than the screen). Out of read_input (pinned home) so code_banks banks it.
+    -- Repaint what a box or menu covered: the band's rows where the shell
+    -- registered that seam (the generated one does), else its whole room.
+    if platform == "sms" or platform == "gamegear" or platform == "pce" {
+    local function ui_repaint(row: u8, h: u8) {
+        if has_redraw_rows == 1 {
+            g_redraw_rows(row, h)
+        } else if has_redraw == 1 {
+            g_redraw()
+        }
+        music_pump()
+    }
+    }
+
     local function box_teardown() {
         if VM_BOX_CHAIN {
             box_linger = 0
@@ -4496,7 +4578,9 @@ module "vm.core" {
         ui_owner = 255
         if text.window_active() == 0 {
             text.clear_area(0, box_row(), SCREEN_COLS, box_h)
-            if has_redraw == 1 {
+            if platform == "pce" {
+                ui_repaint(box_row(), box_h)
+            } else if has_redraw == 1 {
                 g_redraw()
                 music_pump()        -- see menu_close
             }
@@ -4522,7 +4606,9 @@ module "vm.core" {
         -- the bkg/fb + repaint the room behind it (a scrolling room).
         if text.window_active() == 0 {
             text.clear_area(0, menu_row - 1, SCREEN_COLS, menu_count + 2)
-            if has_redraw == 1 {
+            if platform == "sms" or platform == "gamegear" or platform == "pce" {
+                ui_repaint(menu_row - 1, menu_count + 2)
+            } else if has_redraw == 1 {
                 g_redraw()
                 -- The repaint re-seeds the whole streamed ring
                 -- (32 columns) inside this ONE VM frame, so the
@@ -5217,6 +5303,27 @@ module "vm.core" {
         }
     }
 
+    -- The room's collision table (vm.solid.set) and the shot's wall latch
+    -- (vm.projectile.set_wall), registered by a rooms.mos whose scripts use them.
+    if VM_OP_COL_SET {
+        function set_collision(cb: function(u16, u16, u8, u8, u8)) {
+            g_col_set = cb
+            has_col_set = 1
+        }
+    } else {
+        function set_collision(cb: function(u16, u16, u8, u8, u8)) {
+        }
+    }
+    if VM_OP_PROJ_WALL {
+        function set_proj_wall(cb: function()) {
+            g_proj_wall = cb
+            has_proj_wall = 1
+        }
+    } else {
+        function set_proj_wall(cb: function()) {
+        }
+    }
+
     function set_save(persist: function(), restore: function(), has: function() -> u8) {
         g_save_persist = persist
         g_save_restore = restore
@@ -5735,6 +5842,13 @@ module "vm.core" {
                 if VM_FRAME_SYNC {
                     sprite.vbl_hold(0)  -- a fade / room load waits real frames
                 }
+                if platform == "sms" or platform == "gamegear" {
+                    -- ...and shows them. Held, the sprite table stayed the OLD
+                    -- room's through the whole fade-in: its figures stood in the
+                    -- new room, at their old places and already wearing the new
+                    -- room's tiles, until the first game frame after the ramp.
+                    sprite.vbl_hold(0)
+                }
                 var code: u8 = pend_code
                 pend_code = 0
                 if code == EX_RESET {
@@ -5782,6 +5896,9 @@ module "vm.core" {
                     }
                 }
                 -- unknown codes: cleared and ignored (spec Â§13.11 -- forward compat)
+                if platform == "sms" or platform == "gamegear" {
+                    sprite.vbl_hold(1)
+                }
                 if VM_FRAME_SYNC {
                     sprite.vbl_hold(1)
                 }
@@ -6100,5 +6217,5 @@ module "vm.core" {
     -- is stable across the Lynx redraw frames (set only when a NEW box opens), so a
     -- `box_id % N` style pick does not shimmer. Sample: projects/vm-boxtest.
     export set_pal_write
-    export boot, run, set_code_window, set_player, set_ui_freeze, set_input_consume, set_player_vis, set_atan2, set_proj_angle, set_proj_anim, set_proj_group, set_proj_pal, clear_player, set_change, set_fade, set_choice, spawn, run_pending, set_self, set_arg, kill, gen_of, kill_gen, interact_pressed, request_change, raise_ex, set_projectiles, fire_player_hit, set_player_hit_cause, set_curtain, set_box, set_box_metrics, set_view, set_box_min, set_text_lines, set_text_step, set_box_cut, box_row, box_top, box_left, font_preload, set_redraw, set_redraw_cols, set_redraw_rows, set_anim, set_bkg_anim, set_bkg_tile, set_hud, set_hud_show, hud_on, box_id, var_get, var_set, scene, set_save, set_save_slots, set_tables, set_sound, set_music_voice, set_music_driver, set_music_ctl, music_pump, set_stop_update, set_start_update, alive_gen, set_emote, set_code_window_res, set_music_routines, text_page, set_code_multi
+    export boot, run, set_code_window, set_player, set_ui_freeze, set_input_consume, set_player_vis, set_atan2, set_proj_angle, set_proj_anim, set_proj_group, set_proj_pal, clear_player, set_change, set_fade, set_choice, spawn, run_pending, set_self, set_arg, kill, gen_of, kill_gen, interact_pressed, request_change, raise_ex, set_projectiles, fire_player_hit, set_player_hit_cause, set_curtain, set_box, set_box_metrics, set_view, set_box_min, set_text_lines, set_text_step, set_box_cut, box_row, box_top, box_left, font_preload, set_redraw, set_redraw_cols, set_redraw_rows, set_anim, set_bkg_anim, set_bkg_tile, set_hud, set_hud_show, hud_on, box_id, var_get, var_set, scene, set_save, set_save_slots, set_tables, set_collision, set_proj_wall, set_sound, set_music_voice, set_music_driver, set_music_ctl, music_pump, set_stop_update, set_start_update, alive_gen, set_emote, set_code_window_res, set_music_routines, text_page, set_code_multi
 }

@@ -21,6 +21,8 @@ Opt-in: no `[emotes] sheets` in studio.toml -> no module, byte-identical.
 """
 import os
 
+from .projio import write_module
+
 
 def emote_sheets(studio):
     """The project's emote asset stems, in id order (studio.toml `[emotes]
@@ -111,6 +113,5 @@ def generate_emotes(root, studio=None):
     path = os.path.join(root, "src", "emotes.mos")
     text = emit_emotes_mos(stems)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    write_module(path, text, newline="\n")
     return path

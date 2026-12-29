@@ -1,0 +1,81 @@
+-- vm.solid -- the room's COLLISION, changed while the game runs (COL_SET).
+--
+-- A gate that opens, a bridge that falls, a wall a shot breaks. The painted
+-- collision layer is static data, so a change is a rectangle of cells laid OVER
+-- it: the generated rooms.mos asks `at` beside its own cell read, and through
+-- its probes everything that collides follows (the player in every scene type,
+-- walking and pushed actors, shots with `walls`). Only the collision: the
+-- picture is the script's business (a tile, an actor).
+--
+-- The changes belong to the ROOM: `reset` runs in every room load.
+
+module "vm.solid" {
+    import "vm.player"
+
+    const MAX = 16              -- rectangles a room can have changed at a time
+    var n: u8                   -- live ones; the probe's whole cost while it is 0
+    var x0: array[u16, 16]      -- cells: left / top, and one past right / bottom
+    var y0: array[u16, 16]
+    var x1: array[u16, 16]
+    var y1: array[u16, 16]
+    var kind: array[u8, 16]     -- the layer's own numbers: 0 free, 1 solid, 2 one-way
+
+    function reset() {
+        n = 0
+    }
+
+    -- Cells (x, y) .. (x+w-1, y+h-1) become `v`. The LAST change of a cell
+    -- wins, and a rectangle that covers an older one replaces it, so a gate
+    -- opened and closed for ever takes one entry. A 17th is not taken.
+    function set(x: u16, y: u16, w: u8, h: u8, v: u8) {
+        var ex: u16 = x + w
+        var ey: u16 = y + h
+        var k: u8 = 0
+        var i: u8 = 0
+        while i < n {
+            var inside: u8 = 0
+            if x0[i] >= x and x1[i] <= ex {
+                if y0[i] >= y and y1[i] <= ey {
+                    inside = 1
+                }
+            }
+            if inside == 0 {
+                if k != i {
+                    x0[k] = x0[i]
+                    y0[k] = y0[i]
+                    x1[k] = x1[i]
+                    y1[k] = y1[i]
+                    kind[k] = kind[i]
+                }
+                k += 1
+            }
+            i += 1
+        }
+        if k < MAX {
+            x0[k] = x
+            y0[k] = y
+            x1[k] = ex
+            y1[k] = ey
+            kind[k] = v
+            k += 1
+        }
+        n = k
+        player.forget_walls()   -- its verdicts are kept while nothing moves
+    }
+
+    -- The cell's collision now; `own` is what the layer says.
+    function at(cx: u16, cy: u16, own: u8) -> u8 {
+        var i: u8 = n
+        while i > 0 {
+            i -= 1
+            if cx >= x0[i] and cx < x1[i] {
+                if cy >= y0[i] and cy < y1[i] {
+                    return kind[i]
+                }
+            }
+        }
+        return own
+    }
+
+    export n, reset, set, at
+}

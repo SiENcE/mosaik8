@@ -488,6 +488,7 @@ class CodeGenerator(GbdkBackend, Cc65Backend, EmitModulesMixin, StreamingMixin, 
         # _collect_streamed) are emitted only for a program that calls it.
         self.copy_far_used = self._program_uses_call(program, 'assets', 'copy_far')
         self.copy_far_banked = False
+        self.bkg_far_syms = []      # gen_streaming._bkg_far_syms
         self.copy_far_near = self.copy_far_used
         # system.music_isr / system.music_hold: vm.music's VBL-interrupt tick
         # Both call sites live behind the
@@ -537,6 +538,8 @@ class CodeGenerator(GbdkBackend, Cc65Backend, EmitModulesMixin, StreamingMixin, 
         # scene transpiler emits does not cost the other consoles the helper.
         self.bkg_data_pal_used = self._program_uses_call(program, 'bkg',
                                                          'set_data_pal')
+        # The SMS/GG 2bpp upload's own fast body (gbdk_tile2bpp.py).
+        self.tile2bpp_used = self._tile2bpp_wanted(program)
         # sprite.set_meta_palettes: a palette PER CELL of one metasprite. Needs
         # a small per-base pointer table and a second fan, so it is gated on
         # its own use -- a game that colours a whole actor at once keeps the

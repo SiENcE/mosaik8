@@ -506,7 +506,11 @@ fine. Rooms past **32 columns** column-stream automatically
 (`engine.scroll`); a wide **and** tall topdown room 2D-streams
 (`engine.scroll2d`), and so does a **shmup room taller than 32 rows** (at
 most 32 columns wide; `player.setup_tall_shmup`, the auto-scroll camera
-published so placed actors draw against it; `VM_TALL_SHMUP`, 0 B off).
+published so placed actors draw against it; `VM_TALL_SHMUP`, 0 B off), and
+so does a **platform room taller than the background** (33 rows and more, 29
+and more on the SMS / Game Gear; `player.set_tall_platform`,
+`VM_TALL_PLATFORM`, 0 B off; as wide as you like). `set_collision` changes at
+most **16 rectangles** of a room at a time (`lib/vm/solid.mos` `MAX`).
 Wide/roam/tall is derived per room from its own size, never a flag, and a
 streamed room must not be painted.
 

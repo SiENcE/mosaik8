@@ -2,6 +2,7 @@
 import os
 
 from .isa import VmError
+from .projio import write_module
 
 try:
     import toml
@@ -483,6 +484,5 @@ def generate_songs(root, out_path=None):
             print("    Warning: song %r: a pattern break past flat row 255 jumps to the "
                   "next order position's START; its row offset %d is lost" % (name, row))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_module(out_path, text)
     return out_path

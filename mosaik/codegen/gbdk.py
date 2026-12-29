@@ -10,12 +10,13 @@ from .gbdk_raster import GbdkRasterMixin
 from .gbdk_batch import GbdkBatchMixin
 from .gbdk_sound import GbdkSoundMixin
 from .gbdk_text import GbdkTextMixin
+from .gbdk_tile2bpp import GbdkTile2bppMixin
 
 
 class GbdkBackend(GbdkSaveMixin, GbdkPaletteMixin, GbdkSpriteMixin,
                   GbdkMetaspriteMixin, GbdkBkgMixin, GbdkLycMixin,
                   GbdkRasterMixin, GbdkBatchMixin,
-                  GbdkSoundMixin, GbdkTextMixin):
+                  GbdkSoundMixin, GbdkTextMixin, GbdkTile2bppMixin):
     """GBDK-specific codegen: the stdlib call map and C prelude.
 
     Mixed into CodeGenerator; all methods run against the full generator
@@ -535,6 +536,8 @@ class GbdkBackend(GbdkSaveMixin, GbdkPaletteMixin, GbdkSpriteMixin,
             # LOCKSTEP (the fourth time this trap has bitten): the generated
             # `rooms` module BANKS, and its loader is what calls this.
             self.emit("void gbs_spr_data_far(uint8_t first, uint8_t count, uint8_t bank, const uint8_t *data);")
+        if self.bkg_far_syms:
+            self.emit("void gbs_bkg_data_far(uint8_t first, uint8_t count, uint8_t bank, const uint8_t *data);")
         if self.copy_far_used:
             # LOCKSTEP with the definitions (_emit_gbdk_copy_far): the callers
             # (the scenes module's palette loaders) BANK.
@@ -1092,6 +1095,7 @@ class GbdkBackend(GbdkSaveMixin, GbdkPaletteMixin, GbdkSpriteMixin,
         self._emit_gbdk_includes()
         self._emit_gbdk_defines()
         self.emit("/* mosaik standard library helpers */")
+        self._emit_gbdk_tile2bpp()
         if cgb_class:
             # A CGB-flagged ROM (-Wm-yc) gets no boot-ROM compatibility
             # palette, so bkg/sprite palette RAM starts UNINITIALISED -- and in
@@ -1378,6 +1382,7 @@ class GbdkBackend(GbdkSaveMixin, GbdkPaletteMixin, GbdkSpriteMixin,
             self.emit("}")
         if self.copy_far_used:
             self._emit_copy_far_helpers()
+        self._emit_bkg_far_helper()
         if self.platform in ('sms', 'gamegear'):
             # The SN76489 PSG is a Z80 I/O port ($7F), not memory -- hw.write can't
             # reach it, so `hw.psg(v)` writes the port (GBDK's PSG SFR = an `out`).

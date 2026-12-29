@@ -206,9 +206,9 @@ def main():
     rows = [m.group(0) for m in re.finditer(
         r"function put_row2d\(.*?\n        \}\n", s2d, re.S)]
     check("both arms define put_row2d", len(rows) == 2)
-    check("each put_row2d tries row_rect under VM_TALL_SHMUP first",
+    check("each put_row2d tries row_rect under VM_ROW_RECT first",
           len(rows) == 2 and all(re.search(
-              r"if VM_TALL_SHMUP \{\s*\n(?:\s*var hr: u8 = r & \(HW - 1\)\s*\n)?"
+              r"if VM_ROW_RECT \{\s*\n(?:\s*var hr: u8 = r & \(HW - 1\)\s*\n)?"
               r"\s*if row_rect\(r, hr, c, tile_at\) \{\s*\n\s*return", r) for r in rows))
     lib = ("lib/engine/scroll2d.mos",)
     on = compile_src(_ROWS, "gameboy_color", {"VM_TALL_SHMUP": True}, lib)

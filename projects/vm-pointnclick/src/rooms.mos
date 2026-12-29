@@ -13,6 +13,7 @@ module "rooms" {
     import "vm.trigger"
     import "vm.canim"
     import "clips"
+    import "graphics.bkg"
     import "graphics.text"
     import "scripts"
 
@@ -147,26 +148,13 @@ module "rooms" {
         core.run_pending()
     }
 
-    if platform == "sms" or platform == "gamegear" {
+    if platform == "sms" or platform == "gamegear" or platform == "pce" {
         -- A dialogue box or menu here is plotted INTO the scene
         -- tilemap (these consoles have no window overlay to put it
         -- on), so closing it leaves the box's cells blank -- vm.core
         -- clears what it drew and cannot know what the scene had
-        -- there. core.set_redraw calls this on every close.
-        function redraw() {
-            scenes.paint(room)
-        }
-        -- The column-SLICED redraw: vm.core repaints the scene a
-        -- few ring columns per frame on a box close, so no single
-        -- game frame carries the whole ~24-display-frame refill.
-        function redraw_cols(from: u8, n: u8) {
-            if from == 0 {
-                scenes.paint(room)
-            }
-        }
-        -- The ROW-BAND redraw: the box damaged `h` screen rows,
-        -- so this repaints exactly those and the close is one
-        -- slice instead of eight.
+        -- there. core.set_redraw_rows calls this on every close,
+        -- with the band's SCREEN row and height.
         function redraw_rows(row: u8, h: u8) {
             -- the box's cells the room does not cover
             var cw: u16 = scenes.MAP_W
@@ -182,8 +170,28 @@ module "rooms" {
                 }
                 text.clear_area(0, ch8, SCREEN_COLS, row + h - ch8)
             }
-            scenes.paint(room)
+            -- The band's row in the MAP: the camera may stand down in
+            -- the room (its scroll is on a whole tile while a box is up).
+            var top: u16 = player.cam_y() / 8
+            top += row
+            var w: u16 = scenes.MAP_W
+            var w8: u8 = w
+            var rows: u16 = scenes.MAP_H
+            var idx: u16 = top * w
+            for i in 0..h {
+                if top < rows {
+                    for x in 0..w8 {
+                        var t: u8 = scenes.map_tile(room, idx)
+                        band[x] = t
+                        idx += 1
+                    }
+                    var top8: u8 = top
+                    bkg.set_tiles(0, top8, w8, 1, band)
+                }
+                top += 1
+            }
         }
+        var band: array[u8, 32]
     }
 
     -- Boot into `start_room`: wire the animation clips (when the world
@@ -197,9 +205,7 @@ module "rooms" {
         canim.set_clip_sel(clips.sel)
         canim.set_player(scenes.KIND_PLAYER)
         core.set_anim(canim.tick_all)
-        if platform == "sms" or platform == "gamegear" {
-            core.set_redraw(redraw)
-            core.set_redraw_cols(redraw_cols)
+        if platform == "sms" or platform == "gamegear" or platform == "pce" {
             core.set_redraw_rows(redraw_rows)
         }
         core.set_change(load_room)

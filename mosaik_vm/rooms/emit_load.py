@@ -50,6 +50,8 @@ def emit(c, L):
           "    -- doors/triggers/actors, and pick the handler for its scene TYPE.",
           "    function load_room(rm: u8, px: u16, py: u16) {",
           "        room = rm"]
+    if info.get("uses_cells"):
+        L += ["        solid.reset()"]        # the room starts as it is painted
     if c.geom_far:
         # E7: the cache every room-dims read below (and every frame after)
         # answers from, written with `room` so the two never disagree.
@@ -261,7 +263,10 @@ def emit(c, L):
         # move state dangling. Each room re-activates only the objects placed in
         # IT (the loop below filters on OBJ_SCENE), so this must run every load.
         L.append("        actor.reset()")
-        if dyn_oam:
+        if dyn_oam or fade:
+            # (A FADE needs it for the player too: nothing else moves that
+            # sprite before the first game frame, so it stood at its old place
+            # in the new room for the whole ramp.)
             # Bases are re-packed per room, so a slot covered by a fan in the
             # OLD room may belong to nobody in the new one -- and an unowned
             # OAM entry keeps showing its stale tile at its stale position.
@@ -280,6 +285,9 @@ def emit(c, L):
                 L += ["        for s in 0..OAM_SLOTS {",
                       "            sprite.move(s, 200, 200)",
                       "        }"]
+            if use_player and not dyn_oam:
+                # (with per-room bases the clip re-bind places the fan again)
+                L.append("        player.draw_dirty()   -- place it again, where it stood too")
     if has_doors:
         L += ["        door.clear()"]
         L += family_walk(info, "door", "DOOR_COUNT", "rm")

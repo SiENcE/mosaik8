@@ -1,6 +1,6 @@
 """mosaik_vm.lints - script wiring that builds and then does nothing.
 
-Three mistakes no compiler refuses, because each is legal bytecode over a legal
+Five mistakes no compiler refuses, because each is legal bytecode over a legal
 world, and which show in the game only as "that does not happen":
 
 * a room starts more scripts than there are thread contexts (`lost_scripts`):
@@ -11,7 +11,11 @@ world, and which show in the game only as "that does not happen":
   `ret` (or `sub = true`) comes back, any other one ends in STOP, and that ends
   the CALLER's thread with it;
 * an On Hit on an actor with no collision box (`boxless_hits`): the contact scan
-  skips it.
+  skips it;
+* a SHMUP room of 29 to 32 rows on the SMS / Game Gear (`short_backgrounds`):
+  their tile map has 28 rows, only a taller room streams them;
+* a `palette_set` in a world without `[world] pal_write` (`dead_palettes`): no
+  palette library reaches the ROM, so there is nothing to load.
 
 `project_warnings(root, platforms)` is what the build prints. It speaks only of
 what is certain: a sum that may fit, a box a script may set, a called script
@@ -31,6 +35,8 @@ from .projio import _find_world
 
 #: `lib/vm/core.mos` VM_CTXS (pinned by tests/vm_lints_test.py).
 CONTEXTS = 8
+#: The rows of the SMS / Game Gear tile map (`rooms.generate.BKG_ROWS_SMSGG`).
+SMSGG_ROWS = 28
 #: Events that end the thread on purpose.
 _ENDS = ("stop", "change_scene", "reset", "raise")
 
@@ -155,6 +161,31 @@ def boxless_hits(world, scripts, studio, platforms):
     return sorted((k, rooms) for k, rooms in out.items())
 
 
+def short_backgrounds(world, platforms):
+    """`[(room, rows)]`: painted rooms taller than the SMS / Game Gear tile map.
+
+    A shmup room streams its rows from 33 on; every other scrolling type does so
+    from 29 on where one of the two is built, and a room that never scrolls down
+    never shows the rows that are missing."""
+    if not {"sms", "gamegear"} & set(platforms):
+        return []
+    default = (world.get("world") or {}).get("map_h", 32)
+    out = []
+    for scene in world.get("scene") or []:
+        rows = int(scene.get("map_h", 0) or default)
+        if scene.get("scene_type") == "shmup" and SMSGG_ROWS < rows <= 32:
+            out.append((scene.get("name"), rows))
+    return out
+
+
+def dead_palettes(world, scripts):
+    """The scripts whose `palette_set` finds no palette library in the ROM."""
+    if (world.get("world") or {}).get("pal_write") and world.get("palette"):
+        return []
+    return [s.get("name") for s in scripts
+            if any(ev.get("event") == "palette_set" for ev in _walk(s.get("events")))]
+
+
 def project_warnings(root, platforms, park_updates=False):
     """The build's warning lines for the project at `root`, each once."""
     where = _find_world(root)
@@ -181,4 +212,14 @@ def project_warnings(root, platforms, park_updates=False):
         out.append("On Hit of '%s' never runs (in %s), because it has no collision box: turn "
                    "on [scenes] solid_actors, or use the event actor_set_box in its On Init"
                    % (kind, _some(rooms)))
+    for room, rows in short_backgrounds(world, platforms):
+        out.append("room '%s' is %d rows tall, but the SMS and Game Gear tile map ends after "
+                   "%d: there the room's top shows again where its last rows should be. Make "
+                   "it %d rows or fewer, or more than 32 (then it streams)"
+                   % (room, rows, SMSGG_ROWS, SMSGG_ROWS))
+    dead = dead_palettes(world, scripts)
+    if dead:
+        out.append("palette_set does nothing (in %s): the world has %s"
+                   % (_some(dead), "no `[world] pal_write = true`, which puts its palettes "
+                      "into the ROM" if world.get("palette") else "no [[palette]] to load"))
     return list(dict.fromkeys(out))

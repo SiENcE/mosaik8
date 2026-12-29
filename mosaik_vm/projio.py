@@ -1,12 +1,32 @@
 """mosaik_vm.projio - Project-file helpers (locate world.toml, read kinds, sprite sheets)."""
+import errno
 import os
 import re
+import time
 
 from .isa import decode_blob
 
 
 _CODE_ARRAY_RE = re.compile(
     r"const\s+CODE\s*:\s*array\s*\[\s*u8\s*,\s*(\d+)\s*\]\s*=\s*\[(.*?)\]", re.S)
+
+
+def write_module(path, text, newline=None, tries=6):
+    """Write one generated module.
+
+    Windows refuses to open a file another program holds for a moment (a virus
+    scanner, an indexer, an editor that reloads it): "Permission denied", or
+    "Invalid argument" for the file itself. It is free again a few hundredths
+    of a second later, so the write is tried again before it fails."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            with open(path, "w", encoding="utf-8", newline=newline) as f:
+                f.write(text)
+            return path
+        except OSError as e:
+            if not left or os.name != "nt" or e.errno not in (errno.EACCES, errno.EINVAL):
+                raise
+            time.sleep(0.05)
 
 
 def scan_scripts_module(text):

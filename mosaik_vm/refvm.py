@@ -130,6 +130,10 @@ class RefVM:
         # `text.win_overlay_cut` is what acts on it. OVERLAY_CUT_OFF (150) is
         # the reference VM's own default and is off-screen, i.e. no cut.
         self.overlay_cut = OVERLAY_CUT_OFF
+        # States 42..44 (run speed, air jumps, wall slide): what a script set,
+        # None = the project's own number. 45 is the host's answer.
+        self.player_ability = [None, None, None]
+        self.player_grounded = 1
         self.update_starts = []   # A_START_UPDATE requests, in order (actor slots)
         self.update_ctx = {}      # actor -> (ctx, gen) of its On Update (set_update)
         #                           (the reference engine's numbering; the host default
@@ -278,6 +282,9 @@ class RefVM:
         # counterpart of the generated room's `solid_at`. Read by A_PUSH only;
         # None = nothing is solid.
         self.solid_at = None
+        # COL_SET: the room's changed rectangles (x0, y0, x1, y1, cell) in tiles,
+        # newest last (lockstep lib/vm/solid.mos: 16 of them, a covered one goes).
+        self.cells = []
         # The A_MOVE_OPTS one-shot latch, consumed by the next actor move.
         self.pend_mopt = 0
         self.random = None        # host-injectable PRNG: callable() -> u16 (spec §12.1);
@@ -321,6 +328,7 @@ class RefVM:
         # PROJ_PAL: the next shot's sprite palette (one-shot, consumed by the
         # launch; lockstep vm.projectile.l_pal - an unlatched launch is 0)
         self.proj_pal = 0
+        self.proj_wall = 0        # PROJ_WALL: the next shot ends at a wall
         self.proj_hit = None      # on-hit hook (mirror vm.projectile.set_hit): called
         #                           with the actor slot a shot overlapped (spends it)
         self.proj_hits = []       # every (slot) a projectile struck, in order
@@ -394,6 +402,21 @@ class RefVM:
     #: player is looking. Lockstep with vm.core's OP_A_PUSH table.
     _PUSH_DELTA = ((0, 1), (0, -1), (-1, 0), (1, 0))
 
+    def cell_at(self, cx, cy, own=0):
+        """The collision of a cell now; `own` is what the painted layer says."""
+        for x0, y0, x1, y1, cell in reversed(self.cells):
+            if x0 <= cx < x1 and y0 <= cy < y1:
+                return cell
+        return own
+
+    def _walls(self):
+        """The terrain probe with the room's changes over the host's answer, or
+        None when nothing can be solid."""
+        if not self.cells:
+            return self.solid_at
+        host = self.solid_at or (lambda _x, _y: False)
+        return lambda x, y: self.cell_at(x // 8, y // 8, int(bool(host(x, y)))) == 1
+
     def _push_target(self, x, y, tiles):
         """Where a pushed actor comes to rest: up to `tiles` whole tiles along
         the player's facing, stopping BEFORE the first solid cell.
@@ -408,11 +431,12 @@ class RefVM:
             nx, ny = x + dx * 8, y + dy * 8
             if nx < 0 or ny < 0:
                 break
-            if self.solid_at is not None:
+            probe = self._walls()
+            if probe is not None:
                 cx = nx + (7 if dx > 0 else 0)
                 cy = ny + (7 if dy > 0 else 0)
                 ox, oy = (cx, cy + 7) if dx else (cx + 7, cy)
-                if self.solid_at(cx, cy) or self.solid_at(ox, oy):
+                if probe(cx, cy) or probe(ox, oy):
                     break
             x, y = nx, ny
         return x & 0xFFFF, y & 0xFFFF
@@ -451,7 +475,7 @@ class RefVM:
         """Clip a move's destination to just before the first solid tile, once,
         at move start - the reference engine's check_collision_horizontal/_vertical. A host
         models the room by setting `solid_at`; unset, nothing is solid."""
-        probe = self.solid_at
+        probe = self._walls()
         if probe is None:
             return tx, ty
         a = self.actors[i]
@@ -633,6 +657,8 @@ class RefVM:
                 if self.buttons[b]:
                     m |= 1 << b
             return m
+        if sid == 45:                               # player_grounded (the HOST answers)
+            return 1 if self.player_grounded else 0
         return 0
 
     def _set_state(self, sid, v):
@@ -681,6 +707,8 @@ class RefVM:
             self.scene_update_paused = 1 if v else 0
         elif sid == 41:                       # overlay_cut: persistent scanline
             self.overlay_cut = v & 0xFF
+        elif 42 <= sid <= 44:                 # a player ability; below 0 = the project's
+            self.player_ability[sid - 42] = None if v < 0 else min(v, 254)
         elif 25 <= sid <= 28:                 # the camera clamp rectangle
             self.cam_bounds[sid - 25] = v & 0xFFFF
         elif sid == 40:                       # save_slot: the one-shot latch
@@ -1039,10 +1067,12 @@ class RefVM:
                 d["acnt"], d["fidx"], d["toff"] = d["period"], 0, 0
             d["group"] = self.proj_group
             d["palette"] = self.proj_pal
+            d["wall"] = self.proj_wall
             self.proj.append(d)
         self.proj_latch = None
         self.proj_group = 0
         self.proj_pal = 0
+        self.proj_wall = 0
 
     PROJ_SIZE = 8         # a shot's own box (lockstep vm.projectile)
 
@@ -1087,6 +1117,9 @@ class RefVM:
                         self.proj_hit(i)
                         spent = True
                         break
+            if not spent and p.get("wall"):      # PROJ_WALL: the box's middle in a wall
+                probe = self._walls()
+                spent = probe is not None and probe(p["x"] + 4, p["y"] + 4)
             if spent:
                 continue                         # the shot is spent
             if p["life"] > 0:
@@ -1901,6 +1934,18 @@ class RefVM:
         if op == 0x36:                              # PROJ_GROUP (one-shot latch)
             self.proj_group = self._f8()
             return self.ST_CONT
+        if op == 0x6B:                              # COL_SET (w, h, cell; pops y, x)
+            w, h, cell = self._f8(), self._f8(), self._f8()
+            y, x = self._pop(), self._pop()
+            if x >= 0 and y >= 0:
+                self.cells = [r for r in self.cells if not (
+                    r[0] >= x and r[1] >= y and r[2] <= x + w and r[3] <= y + h)]
+                if len(self.cells) < 16:
+                    self.cells.append((x, y, x + w, y + h, cell))
+            return self.ST_CONT
+        if op == 0x6C:                              # PROJ_WALL (one-shot latch)
+            self.proj_wall = 1
+            return self.ST_CONT
         if op == 0x66:                              # PROJ_PAL (one-shot latch)
             self.proj_pal = self._f8()
             return self.ST_CONT
@@ -2006,6 +2051,7 @@ class RefVM:
                 if c != self.exempt_ctx:
                     self.kill(c)
             self.cur_scene = self.pend_a & 0xFF
+            self.cells = []
             self.fade_level = 0
             self._reset_scene_ui()
             self.change_log.append((self.pend_a & 0xFF, self.pend_b, self.pend_c))

@@ -12,6 +12,7 @@ module "rooms" {
     import "engine.scroll2d"
     import "vm.canim"
     import "clips"
+    import "graphics.bkg"
     import "scripts"
 
     -- player tuning (studio.toml [player])
@@ -112,44 +113,40 @@ module "rooms" {
         core.set_player(tick_topdown)
     }
 
-    if platform == "sms" or platform == "gamegear" {
+    if platform == "sms" or platform == "gamegear" or platform == "pce" {
         -- A dialogue box or menu here is plotted INTO the scene
         -- tilemap (these consoles have no window overlay to put it
         -- on), so closing it leaves the box's cells blank -- vm.core
         -- clears what it drew and cannot know what the scene had
-        -- there. core.set_redraw calls this on every close.
-        function redraw() {
-            if scenes.SCENE_W[room] > 32 or scenes.SCENE_H[room] > 32 {
-                -- streamed: re-seed the ring from the CURRENT
-                -- camera (fill/fill2d would reset it to the map
-                -- origin and teleport the level).
-                scroll2d.refill2d(tile_at)
-                return
-            }
-            scenes.paint(room)
-        }
-        -- The column-SLICED redraw: vm.core repaints the scene a
-        -- few ring columns per frame on a box close, so no single
-        -- game frame carries the whole ~24-display-frame refill.
-        function redraw_cols(from: u8, n: u8) {
-            if scenes.SCENE_W[room] > 32 or scenes.SCENE_H[room] > 32 {
-                scroll2d.refill_cols2d(from, n, tile_at)
-                return
-            }
-            if from == 0 {
-                scenes.paint(room)
-            }
-        }
-        -- The ROW-BAND redraw: the box damaged `h` screen rows,
-        -- so this repaints exactly those and the close is one
-        -- slice instead of eight.
+        -- there. core.set_redraw_rows calls this on every close,
+        -- with the band's SCREEN row and height.
         function redraw_rows(row: u8, h: u8) {
             if scenes.SCENE_W[room] > 32 or scenes.SCENE_H[room] > 32 {
                 scroll2d.refill_band2d(row, h, tile_at)
                 return
             }
-            scenes.paint(room)
+            -- The band's row in the MAP: the camera may stand down in
+            -- the room (its scroll is on a whole tile while a box is up).
+            var top: u16 = player.cam_y() / 8
+            top += row
+            var w: u16 = scenes.SCENE_W[room]
+            var w8: u8 = w
+            var rows: u16 = scenes.SCENE_H[room]
+            var idx: u16 = top * w
+            for i in 0..h {
+                if top < rows {
+                    for x in 0..w8 {
+                        var t: u8 = scenes.map_tile(room, idx)
+                        band[x] = t
+                        idx += 1
+                    }
+                    var top8: u8 = top
+                    bkg.set_tiles(0, top8, w8, 1, band)
+                }
+                top += 1
+            }
         }
+        var band: array[u8, 32]
     }
 
     -- Boot into `start_room`: wire the animation clips (when the world
@@ -162,9 +159,7 @@ module "rooms" {
         canim.set_clip_sel(clips.sel)
         canim.set_player(scenes.KIND_PLAYER)
         core.set_anim(canim.tick_all)
-        if platform == "sms" or platform == "gamegear" {
-            core.set_redraw(redraw)
-            core.set_redraw_cols(redraw_cols)
+        if platform == "sms" or platform == "gamegear" or platform == "pce" {
             core.set_redraw_rows(redraw_rows)
         }
         core.set_change(load_room)

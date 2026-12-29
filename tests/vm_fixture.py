@@ -20,7 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 Fixture = namedtuple("Fixture", "tmp root scripts scenes build rom")
 
-ROM_EXT = {"gameboy": ".gb", "gameboy_color": ".gbc", "sms": ".sms", "gamegear": ".gg"}
+ROM_EXT = {"gameboy": ".gb", "gameboy_color": ".gbc", "sms": ".sms", "gamegear": ".gg",
+           "pce": ".pce", "lynx": ".lnx"}
 
 SHELL = """module "main" {
     import "platform.video"

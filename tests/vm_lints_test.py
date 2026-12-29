@@ -132,6 +132,36 @@ def hits():
           ask([*scripts, script("gun", {"event": "projectile"})]) == [])
 
 
+def backgrounds():
+    print("\n[a room taller than the SMS / Game Gear tile map]")
+    world = {"world": {"map_h": 18}, "scene": [
+        {"name": "a", "scene_type": "shmup", "map_h": 31},
+        {"name": "fits", "scene_type": "shmup", "map_h": 28},
+        {"name": "streams", "scene_type": "shmup", "map_h": 60},
+        {"name": "still", "scene_type": "menu", "map_h": 32},
+        {"name": "tower", "scene_type": "platform", "map_h": 32},
+        {"name": "default", "scene_type": "shmup"}]}
+    check("only the painted shmup room of 29..32 rows",
+          lints.short_backgrounds(world, ["gameboy", "sms"]) == [("a", 31)],
+          lints.short_backgrounds(world, ["gameboy", "sms"]))
+    check("and only there", lints.short_backgrounds(world, ["gameboy", "pce"]) == [])
+    from mosaik_vm.rooms import config
+    check("the row count is the generator's", lints.SMSGG_ROWS == config.BKG_ROWS_SMSGG)
+
+
+def palettes():
+    print("\n[palette_set without a palette library]")
+    scripts = [{"name": "dusk", "events": [{"event": "if", "cond": "a", "then": [
+        {"event": "palette_set", "palette": 1, "slot": 0}]}]}, {"name": "other", "events": []}]
+    lib = [{"name": "day"}]
+    check("named, also inside a branch",
+          lints.dead_palettes({"palette": lib}, scripts) == ["dusk"])
+    check("a world that writes palettes is fine",
+          lints.dead_palettes({"palette": lib, "world": {"pal_write": True}}, scripts) == [])
+    check("one with no palette is not",
+          lints.dead_palettes({"world": {"pal_write": True}}, scripts) == ["dusk"])
+
+
 def printed():
     print("\n[what the build prints]")
     tmp = tempfile.mkdtemp(prefix="vm_lints_")
@@ -241,6 +271,8 @@ def main():
     lost()
     calls()
     hits()
+    backgrounds()
+    palettes()
     printed()
     start_room()
     rom()

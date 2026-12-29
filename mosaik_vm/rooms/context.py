@@ -185,7 +185,13 @@ def derive(info):
     # generator, so `has_redraw` was always 0 and the repaint branch was dead
     # code. Emitted under the same kind of platform fork as the fade, so every
     # other console's rooms.mos is byte-identical.
-    UI_REDRAW_GUARD = 'if platform == "sms" or platform == "gamegear" {'
+    # The PC Engine is one of them (its box is written into the BAT): until
+    # 2026-12-29 it registered nothing, and every box left a blank band.
+    UI_REDRAW_GUARD = ('if platform == "sms" or platform == "gamegear" '
+                       'or platform == "pce" {')
+    # The two consoles alone, for what is about their SPRITES (no hardware
+    # flip, no palette select per sprite): never the guard above.
+    SMSGG_GUARD = 'if platform == "sms" or platform == "gamegear" {'
     # SCANLINE PARALLAX: real only where `bkg.parallax*` is real, which is the
     # GB register model. Everywhere else those verbs are honest no-op stubs -
     # and that is precisely why the path must be FORKED rather than left
@@ -292,6 +298,8 @@ def derive(info):
     wide_shmup = bool(info.get("wide_shmup", False))
     # A shmup room TALLER than the background (setup_tall_shmup + scroll2d).
     tall_shmup = bool(info.get("tall_shmup", False))
+    # A platform room taller than the background (set_tall_platform + scroll2d).
+    tall_platform = bool(info.get("tall_platform", False))
     roam = bool(info.get("roam_rooms", False))
     # SCANLINE PARALLAX: some scene declares bands. Only meaningful on a WIDE
     # room here - a band's columns have to stream at its own offset, which is

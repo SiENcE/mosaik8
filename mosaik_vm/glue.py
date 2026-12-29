@@ -7,6 +7,7 @@ except ImportError:  # pragma: no cover
     toml = None
 
 from .instruments import load_instrument_defs, has_subpatterns
+from .projio import write_module
 from .songs import load_song_defs, order_jump_table
 
 
@@ -394,6 +395,5 @@ def generate_glue(root, out_path=None, music=None, audio=None, warn=None):
                          has_subpatterns=has_subpatterns(inst_defs),
                          has_jumps=order_jump_table(song_defs) is not None)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_module(out_path, text)
     return out_path

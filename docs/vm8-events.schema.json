@@ -117,6 +117,8 @@
             "player_set_dir",
             "player_set_collision",
             "player_set_speed",
+            "player_ability",
+            "set_collision",
             "player_blank",
             "player_blank_grav",
             "player_set_anim_speed",
@@ -1255,6 +1257,36 @@
           },
           "then": {
             "$ref": "#/definitions/ev_player_set_speed"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "player_ability"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/ev_player_ability"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "set_collision"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/ev_set_collision"
           }
         },
         {
@@ -3324,7 +3356,11 @@
             "camera_offset_x",
             "camera_offset_y",
             "save_slot",
-            "overlay_cut"
+            "overlay_cut",
+            "player_run_speed",
+            "player_air_jumps",
+            "player_wall_slide",
+            "player_grounded"
           ]
         },
         "value": {
@@ -4237,8 +4273,92 @@
         },
         "speed": {
           "type": "integer",
-          "description": "How fast the player walks, in pixels per VM frame. GB Studio counts pixels per LCD frame and a VM frame is about two of those, so its 1 is 2 here. 0 is clamped to 1. Lasts until a room load re-applies the project's own tuning. Default 2.",
+          "description": "How fast the player walks, in pixels per VM frame. GB Studio counts pixels per LCD frame and a VM frame is about two of those, so its 1 is 2 here. 0 is clamped to 1. Lasts until a room load re-applies the project's own tuning. Not the running speed of a platform scene: that is Set Player Ability. Default 2.",
           "default": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event"
+      ]
+    },
+    "ev_player_ability": {
+      "title": "Set Player Ability",
+      "description": "Scene event `player_ability`.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "player_ability"
+        },
+        "ability": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "description": "For platform scenes. Run speed is in pixels per VM frame. Extra air jumps: 1 is a double jump, 0 none. Wall slide is the fall speed on a wall, 0 is off; while it is on, a jump off the wall works too, as strong as the project's Player settings make it. Values: 0 = run speed; 1 = extra air jumps; 2 = wall slide. Default 1.",
+          "default": 1
+        },
+        "value": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "0 to 254, or -1 for the number in the project's Player settings. It holds through every room until it is set again; a saved game does not keep it, so set it again after Load. A number or an expression. Default 1.",
+          "default": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event"
+      ]
+    },
+    "ev_set_collision": {
+      "title": "Change Collision",
+      "description": "Scene event `set_collision`.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "set_collision"
+        },
+        "x": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "The left column, in tiles of 8 pixels (not pixels). A gate, a bridge or a wall that breaks: this changes only what stops the player and the actors, not the picture A number or an expression. Default 0.",
+          "default": 0
+        },
+        "y": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "The top row, in tiles A number or an expression. Default 0.",
+          "default": 0
+        },
+        "w": {
+          "type": "integer",
+          "description": "Width. In tiles, 1 to 255 Default 1.",
+          "default": 1
+        },
+        "h": {
+          "type": "integer",
+          "description": "Height. In tiles, 1 to 255 Default 1.",
+          "default": 1
+        },
+        "cell": {
+          "enum": [
+            "free",
+            "solid",
+            "platform",
+            0,
+            1,
+            2
+          ],
+          "description": "Becomes. Until the scene is loaded again. The last change of a tile wins, and a scene holds 16 changed rectangles. Do not make the tiles the player stands in solid: they would be stuck Values: 0 = free; 1 = solid; 2 = one-way platform. Also by name: \"free\" (0), \"solid\" (1), \"platform\" (2). Default 1.",
+          "default": 1
         }
       },
       "additionalProperties": false,
@@ -4318,7 +4438,7 @@
             1,
             2
           ],
-          "description": "An upward impulse in a PLATFORM scene, as landing on a springboard or stomping an enemy gives. Ignored in a scene whose handler has no gravity. Values: 0 = low; 1 = medium; 2 = high. Default 0.",
+          "description": "An upward impulse in a PLATFORM scene, as landing on a springboard or stomping an enemy gives. Ignored in a scene whose handler has no gravity. Under Lock Gameplay the player does not move: the bounce acts after Unlock Gameplay. Values: 0 = low; 1 = medium; 2 = high. Default 0.",
           "default": 0
         }
       },
@@ -4882,6 +5002,20 @@
         "palette": {
           "type": "integer",
           "description": "The shot's sprite palette slot (0..7 on the Game Boy Color), so a pilot's bolts and an enemy's rounds can wear their own colours. Once any shot names one, a shot left empty uses palette 0. Nothing on consoles without a per-sprite palette (SMS/GG)."
+        },
+        "walls": {
+          "type": [
+            "integer",
+            "boolean"
+          ],
+          "enum": [
+            0,
+            1,
+            false,
+            true
+          ],
+          "description": "Stops: the shot ends where its middle enters a solid tile (or leaves the scene); a target in front of the wall is hit first. A shot faster than 8 pixels a frame can jump over a wall one tile thick. Values: 0 = flies through; 1 = stops at walls. Default 0.",
+          "default": 0
         }
       },
       "additionalProperties": false,
@@ -5074,7 +5208,7 @@
         "pal": {
           "type": "integer",
           "minimum": 0,
-          "description": "Palette. A palette from the world's library Default 0.",
+          "description": "Palette. A palette from the world's library. The game carries the library only when a script uses this event; the studio turns that on by itself when it saves ([world] pal_write) Default 0.",
           "default": 0
         }
       },

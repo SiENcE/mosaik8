@@ -203,6 +203,11 @@ class StreamingMixin:
                 for sym in self._copy_far_syms(program):
                     if sym in const_decls and sym not in syms:
                         syms.append(sym)
+                # Tile data only ever UPLOADED (a scene's animated-tile
+                # frames): the same trade through gbs_bkg_data_far.
+                self.bkg_far_syms = self._bkg_far_syms(
+                    program, const_decls, set(syms))
+                syms.extend(self.bkg_far_syms)
             if syms:
                 self._collect_streamed_gb(syms, const_decls)
             self._check_code_chunks(program)
@@ -362,6 +367,84 @@ class StreamingMixin:
             self.emit("    while (n) { *dst++ = *src++; --n; }")
             self.emit("    SWITCH_ROM(save);")
             self.emit("}")
+
+    #: Upload-only background tile data below this many bytes (all arrays
+    #: together) stays in its module's own code bank: the far upload is a
+    #: resident helper, not worth it for one waterfall.
+    BKG_FAR_MIN = 4096
+
+    def _bkg_far_syms(self, program, const_decls, taken):
+        """The const arrays whose EVERY use is the third argument of a
+        `bkg.set_data(first, count, ARRAY)`, in declaration order - or none
+        when they are small together (BKG_FAR_MIN).
+
+        A code bank is one 16 KB window, and the frames of animated background
+        tiles competed in it with their module's own code: 32 KB of them did
+        not link at all. An upload needs no co-location, exactly like a sprite
+        sheet's (`gbs_spr_data_far`): the resident helper maps the data's bank,
+        uploads and restores the caller's."""
+        uploads, other = set(), set()
+
+        def scan(node, local_names):
+            if isinstance(node, FunctionCall):
+                fn = node.function
+                if (isinstance(fn, FieldAccess)
+                        and isinstance(fn.object, Identifier)
+                        and (fn.object.name, fn.field) == ('bkg', 'set_data')
+                        and len(node.arguments) == 3):
+                    a = node.arguments[2]
+                    if isinstance(a, Identifier) and a.name not in local_names:
+                        uploads.add(self.gen_expression(a))
+                        for x in node.arguments[:2]:
+                            scan(x, local_names)
+                        return
+            if isinstance(node, Identifier):
+                if (node.name in self.current_symbols
+                        and node.name not in local_names):
+                    other.add(self._mangled(self.current_module, node.name))
+            elif (isinstance(node, FieldAccess)
+                    and isinstance(node.object, Identifier)):
+                other.add(self._module_member(node.object.name, node.field))
+            if isinstance(node, ASTNode):
+                for f in dataclasses.fields(node):
+                    scan(getattr(node, f.name), local_names)
+            elif isinstance(node, (list, tuple)):
+                for x in node:
+                    scan(x, local_names)
+
+        for module in program.modules:
+            self._enter_module(module)
+            for decl in module.declarations:
+                if isinstance(decl, FunctionDecl):
+                    local_names = {p.name for p in decl.parameters}
+                    self._collect_locals(decl.body, local_names)
+                    scan(decl.body, local_names)
+                elif isinstance(decl, VarDecl) and decl.initializer is not None:
+                    scan(decl.initializer, set())
+        got = [s for s in const_decls
+               if s in uploads and s not in other and s not in taken
+               and (self._const_rom_bytes(const_decls[s])
+                    or self.GB_BANK_BYTES + 1) <= self.GB_BANK_BYTES]
+        total = sum(self._const_rom_bytes(const_decls[s]) for s in got)
+        return got if total >= self.BKG_FAR_MIN else []
+
+    def _emit_bkg_far_helper(self):
+        """RESIDENT and bank-neutral: the caller is normally banked code."""
+        if not self.bkg_far_syms:
+            return
+        self.emit("/* bkg.set_data from a DATA bank: map it, upload, restore the caller's. */")
+        self.emit("void gbs_bkg_data_far(uint8_t first, uint8_t count, uint8_t bank, const uint8_t *data) {")
+        self.emit("    uint8_t save = CURRENT_BANK;")
+        self.emit("    SWITCH_ROM(bank);")
+        self.emit("    %s(first, count, data);" % self._bkg_set_data_name())
+        self.emit("    SWITCH_ROM(save);")
+        self.emit("}")
+
+    def _bkg_set_data_name(self):
+        """The C function a plain `bkg.set_data` calls in this build."""
+        if self.framework == 'cc65' or self.load_bkg16_used:
+            return 'gbs_set_bkg_data'
+        return 'set_bkg_data'
 
     def _copy_far_syms(self, program):
         """The DISTINCT const arrays named as the SOURCE (second argument) of

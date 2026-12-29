@@ -119,9 +119,10 @@ def test_refusals_name_the_room(tmpdir):
         open(os.path.join(root, "src", "rooms.mos"), "w").close()
         return root
 
-    # too TALL -> needs scroll2d, which is not generated
+    # too TALL for a room that never scrolls (tests/tall_platform_test.py has
+    # the platform rooms, which stream their rows)
     try:
-        mosaik_vm.generate_rooms(build("tall", 40, 40, "platform"))
+        mosaik_vm.generate_rooms(build("tall", 40, 40, "menu"))
         check("a too-tall room is refused", False, "no error raised")
     except VmError as exc:
         check("a too-tall room is refused, naming it",

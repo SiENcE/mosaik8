@@ -111,17 +111,20 @@ def main():
         check("%s is written at both exits" % k,
               len(re.findall(r"%s = %s" % (k, k[:3] + k[4:]), bs)) == 2)
 
-    # 5. The drop, at the one writer that can invalidate it: collision is
-    # static INSIDE a room, so the room load is the only stale-maker.
+    # 5. The drops, at the writers that can invalidate it: collision is static
+    # INSIDE a room but for `set_collision`, so the room load and vm.solid (it
+    # calls forget_walls after every change) are the only stale-makers.
     cw = "\n".join(code_lines(body("clear_wide")))
     check("clear_wide drops the whole-box memo", "bs_kx0 = 0xFFFF" in cw)
+    check("forget_walls (the room's collision changed) drops it too",
+          "bs_kx0 = 0xFFFF" in "\n".join(code_lines(body("forget_walls"))))
     check("the drop uses the unreachable 0xFFFF seed, not a second valid flag",
           not re.search(r"\bbs_ok\b", SRC))
 
-    # 6. Writer census: exactly the two stores and the one drop. A new site
+    # 6. Writer census: exactly the two stores and the two drops. A new site
     # belongs HERE with its reasoning, not slipped in.
-    check("bs_kx0 writers: exactly 2 stores + 1 drop",
-          len(re.findall(r"bs_kx0 = ", "\n".join(code_lines(SRC)))) == 3)
+    check("bs_kx0 writers: exactly 2 stores + 2 drops",
+          len(re.findall(r"bs_kx0 = ", "\n".join(code_lines(SRC)))) == 4)
 
     # 7. The fold: every memo token lives in the ELSE arm of a Lynx/PCE fork,
     # never in the THEN arm, which must stay the original body so the cc65

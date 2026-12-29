@@ -18,7 +18,7 @@ def emit(c, L):
     ticks, uniform, has_col, pkinds = c.ticks, c.uniform, c.has_col, c.pkinds
     pboxes, _pk_box, cfocus, _cf_var = c.pboxes, c._pk_box, c.cfocus, c._cf_var
     _cf_x1, boffs, _bo_var, _bo_x0 = c._cf_x1, c.boffs, c._bo_var, c._bo_x0
-    PARALLAX_GUARD, UI_REDRAW_GUARD, OBJ_TILE_CAP, SMSGG_OBJ_TILES = c.PARALLAX_GUARD, c.UI_REDRAW_GUARD, c.OBJ_TILE_CAP, c.SMSGG_OBJ_TILES
+    PARALLAX_GUARD, SMSGG_GUARD, OBJ_TILE_CAP, SMSGG_OBJ_TILES = c.PARALLAX_GUARD, c.SMSGG_GUARD, c.OBJ_TILE_CAP, c.SMSGG_OBJ_TILES
     SMSGG_TILE_CAP, emote = c.SMSGG_TILE_CAP, c.emote
     obj_top_fork = c.obj_top_fork
 
@@ -49,6 +49,8 @@ def emit(c, L):
         L.append('    import "vm.door"')
     if info.get("uses_projectile"):
         L.append('    import "vm.projectile"')
+    if info.get("uses_cells"):
+        L.append('    import "vm.solid"')      # the room's changed collision
     if info.get("uses_atan2"):
         L.append('    import "vm.trig"')      # the atan2() expression's pack
     if info.get("uses_save"):
@@ -73,8 +75,9 @@ def emit(c, L):
         # nibble map at sheet upload (see upload_kind). `any` because a map
         # of all-zero slots emits no call: slot 0 IS the default map.
         L.append('    import "graphics.palette"')
-    if info.get("tile_pal"):
-        L.append('    import "graphics.bkg"')     # bkg.set_attrs on the streamed path
+    if info.get("tile_pal") or c.ui_redraw:
+        # bkg.set_attrs on the streamed path; the rows a closed box covered
+        L.append('    import "graphics.bkg"')
     if fade:
         # the auto-fade rides vm.fx (the same 0..3 darkness LEVEL the FADE
         # opcode steps), so a scripted fade and this one cannot disagree
@@ -273,7 +276,7 @@ def emit(c, L):
             L += ["    -- SMS/GG: + each flip_left kind's mirror tiles (no",
                   "    -- hardware sprite flip there; the build appends them",
                   "    -- to the kind's own sheet)",
-                  "    " + UI_REDRAW_GUARD,
+                  "    " + SMSGG_GUARD,
                   "        " + kt_line % (nk, ", ".join(
                       str(t) for t in res["kt_smsgg"])),
                   "    } else {",
@@ -326,7 +329,7 @@ def emit(c, L):
             L.append("        %s k == %d {" % (kw, kid))
             slot = kslot.get(kid, 0) & 3
             if kslot and slot:
-                L.append("            " + UI_REDRAW_GUARD)
+                L.append("            " + SMSGG_GUARD)
                 L.append("                palette.set_2bpp(0x%04X)"
                          % _MAP2BPP[slot])
                 L.append("                sprite.set_data(vb, %s_tile_count, "
@@ -375,7 +378,21 @@ def emit(c, L):
     # `cell_at` is shared by every probe that needs the cell's TYPE rather than
     # a yes/no - the one-way platform and the ladder both do.
     _typed = info.get("has_platform_cells") or info.get("has_ladder_cells")
-    if has_col and _typed:
+    cells = info.get("uses_cells")
+
+    def _answer(own):
+        """The cell's collision: the layer's, or a script's change over it."""
+        if not cells:
+            return ["        return %s" % own]
+        return ["        var own: u8 = %s" % own,
+                "        if solid.n != 0 {       -- set_collision changed some cells",
+                "            return solid.at(cx, cy, own)",
+                "        }",
+                "        return own"]
+    # (the names exist only where a scene paints a collision layer)
+    SOLID, ONEWAY = (("scenes.COLLIDE_SOLID", "scenes.COLLIDE_PLATFORM") if has_col
+                     else ("1", "2"))
+    if (has_col and _typed) or cells:
         # TWO probes read the same cell (solid + one-way platform). Reading a
         # STREAMED asset pins a function resident (its seam read lowers to
         # SWITCH_ROM, which cannot execute from a switchable bank) and each one
@@ -398,21 +415,29 @@ def emit(c, L):
               "        var cy: u16 = y / 8"]
         if uniform:
             L += ["        if cx >= scenes.MAP_W or cy >= scenes.MAP_H {",
-                  "            return scenes.COLLIDE_SOLID",
+                  "            return %s" % SOLID,
                   "        }",
                   "        var idx: u16 = cy * scenes.MAP_W + cx"]
         else:
             L += ["        var w16: u16 = %s" % _dim_w("room", uniform, c.geom_far),
                   "        if cx >= w16 or cy >= %s {" % _dim_h("room", uniform, c.geom_far),
-                  "            return scenes.COLLIDE_SOLID",
+                  "            return %s" % SOLID,
                   "        }",
                   "        var idx: u16 = cy * w16 + cx"]
-        L += ["        return scenes.collision_at(room, idx)",
-              "    }",
+        if has_col:
+            L += _answer("scenes.collision_at(room, idx)")
+        elif has_solid:
+            L += ["        var tile_solid: u8 = 0",
+                  "        if scenes.is_solid(scenes.map_tile(room, idx)) {",
+                  "            tile_solid = 1",
+                  "        }"] + _answer("tile_solid")
+        else:
+            L += _answer("0")
+        L += ["    }",
               "",
               "    -- Is world pixel (x,y) solid in the current room?",
               "    " + HOT_PIN + "function solid_at(x: u16, y: u16) -> bool {",
-              "        return cell_at(x, y) == scenes.COLLIDE_SOLID",
+              "        return cell_at(x, y) == %s" % SOLID,
               "    }",
               ""]
     else:
@@ -451,7 +476,7 @@ def emit(c, L):
     if info.get("has_platform_cells"):
         L += ["    -- Is world pixel (x,y) a ONE-WAY platform cell?",
               "    " + HOT_PIN + "function platform_at(x: u16, y: u16) -> bool {",
-              "        return cell_at(x, y) == scenes.COLLIDE_PLATFORM",
+              "        return cell_at(x, y) == %s" % ONEWAY,
               "    }", ""]
     # ...and the LADDER probe, the same shape again. A ladder is not solid and
     # does not stop a fall, so like the platform cell it cannot ride solid_at
@@ -523,7 +548,7 @@ def emit(c, L):
     # without per-kind sizes, so it named a constant that was never declared
     # and failed to compile the moment its stale rooms.mos was regenerated.
     # Emit the declaration wherever a reference can be emitted.
-    if dyn_oam or info.get("uses_projectile"):
+    if dyn_oam or info.get("uses_projectile") or (fade and has_objs):
         # The console's HARDWARE SPRITE COUNT, which bounds both the per-room
         # OAM packing and the room-load sweep. It is 40 on the Game Boy family
         # and the cc65 consoles but **64 on the SMS, Game Gear and NES** - the

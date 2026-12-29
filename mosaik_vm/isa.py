@@ -29,7 +29,8 @@ _TEXT_TOKEN_RE = re.compile(_LIST_RE.pattern + "|" + _INTERP_RE.pattern)
 # space (spec §6 groups 0x2x+ are pack-backed). 0x47-0x49 held the turn-based
 # battle pack, removed 2026-09-17; W7c took 0x47/0x48 and W7h took 0x49, so
 # that block is spent. E5 took 0x5F (TBL_GET); E2 took 0x68 / 0x69 (GET_IND /
-# SET_IND); E3 took 0x6A (STR_PAGE); 0x6B+ are the free encodings now.
+# SET_IND); E3 took 0x6A (STR_PAGE); COL_SET 0x6B and PROJ_WALL 0x6C; 0x6D+ are
+# the free encodings now.
 # --------------------------------------------------------------------------
 OPS = {
     "STOP":       (0x00, []),
@@ -404,6 +405,13 @@ OPS = {
     # past 255, so every other blob is byte-identical. MENU options and list
     # items always sit in page 0 (the compiler places them there).
     "STR_PAGE": (0x6A, ["u8"]),
+    # The room's COLLISION changed while the game runs (lib/vm/solid.mos): the
+    # cells of a rectangle become free / solid / one-way until the room is
+    # loaded again. Pops y, then x (tiles).
+    "COL_SET": (0x6B, ["u8", "u8", "u8"]),   # w, h (tiles), cell 0 / 1 / 2
+    # The NEXT launch's shot ends at a solid cell (a one-shot latch like
+    # PROJ_PAL; without it a shot flies through the room's walls).
+    "PROJ_WALL": (0x6C, []),
     # The SHOT's own collision group (the reference engine's projectile def carries
     # `collision_group` beside `collision_mask`, and `projectiles.c` passes
     # it to the struck actor's script as parameter 0 - which is how one
@@ -622,6 +630,22 @@ STATES = {
     # exists on SMS/GG/NES or the cc65 consoles, where the verb behind it is an
     # honest no-op. Folds away under VM_ST_OVERLAY_CUT.
     "overlay_cut": 41,
+    # WRITE-only, PERSISTENT: what a PLATFORM player is able to do, so a game
+    # can hand out abilities while it runs (a found double jump, a dash). Each
+    # takes over ONE number of studio.toml's [player] table: the top run speed,
+    # the extra jumps in the air, the wall slide's fall speed (0 = no slide and
+    # no wall jump). A script's value outlives the room - every room load
+    # re-applies the project's tuning and must not take an ability back - and
+    # -1 gives the project's own number back. States rather than an opcode, the
+    # `player_speed` precedent; THREE CONSECUTIVE ids behind one flag
+    # (VM_PLAYER_ABILITY), so a game that switches none pays nothing.
+    "player_run_speed": 42,
+    "player_air_jumps": 43,
+    "player_wall_slide": 44,
+    # READ-only: 1 while the player stands on something or hangs on a ladder,
+    # 0 while a platform player is in the air. Folds away under
+    # VM_ST_PLAYER_GROUNDED.
+    "player_grounded": 45,
 }
 
 #: How many save slots the engine has - the reference engine's own three
@@ -713,7 +737,7 @@ _STATE_FUNCS = {"camera_x": STATES["camera_x"], "camera_y": STATES["camera_y"],
 _STATE_FUNCS.update({name: STATES[name] for name in (
     "held_a", "held_b", "held_start", "held_select",
     "held_up", "held_down", "held_left", "held_right", "ui_open",
-    "pad_held")})
+    "pad_held", "player_grounded")})
 
 # The expression-stack cap. VM8 (§14) pins VM_STACK at a UNIFORM 8 cells per
 # thread on every console -- one size set means one blob, one compiler check,

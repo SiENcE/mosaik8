@@ -327,10 +327,18 @@ class MosaikCompiler:
             # A wide room's scripted camera keeps a u16 pin (review M16):
             # stated TRUE by the build; statement- and module-level guards.
             all_defines.setdefault('VM_CAM_WIDE_PIN', False)
+            # Player abilities a script switches (states 42..44): the build
+            # states it from the blob.
+            all_defines.setdefault('VM_PLAYER_ABILITY', False)
             # A TALL shmup room (`player.setup_tall_shmup`, stated by the
             # build off the generated rooms.mos); statement- and module-level
             # guards in vm.player, so the default must exist for them to fold.
             all_defines.setdefault('VM_TALL_SHMUP', False)
+            # ...a PLATFORM room taller than the background, and the streamed
+            # row as one rectangle (engine.scroll2d) that either one takes.
+            all_defines.setdefault('VM_TALL_PLATFORM', False)
+            all_defines.setdefault('VM_ROW_RECT', bool(
+                all_defines['VM_TALL_SHMUP'] or all_defines['VM_TALL_PLATFORM']))
             # `[build] oam_on_wake` (sprite slots handed out on wake), stated
             # TRUE by the build on the GBDK consoles only; module- and
             # statement-level guards in vm.actor / vm.canim / vm.projectile.

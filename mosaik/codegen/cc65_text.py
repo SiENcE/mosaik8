@@ -213,64 +213,86 @@ class Cc65TextMixin:
         registers are the PREVIOUS frame's and a box mapped through them lands a
         tile out. The same reasoning the SMS half records for its own shadow.
 
+        A CELL IS WRITTEN HERE, not through conio, while the mapping is live
+        (2026-12-29). conio addresses the 28 screen rows only, and the mapped
+        row used to wrap at 32 onto the BAT's base copy - but BYR is not
+        wrapped, so with the camera 17 rows down the screen shows rows 17..44
+        and the box, written to row 10, was nowhere on it. The base cell plus
+        the scroll is always inside the 128x64 table, so nothing wraps.
+
         BAT GEOMETRY, measured rather than assumed (the reason this stage was
         deferred): the PCE bkg engine writes each cell at `(row << 7) + col` and
         replicates it at +32/+64/+96 columns and +32 rows, i.e. a 128x64-entry
         virtual screen filling the whole $0000-$1FFF BAT block -- and conio own
         text lands correctly on that same table, so both share the stride. The
         scroll is a u8, so its tile offset is 0..31 and a mapped cell can reach
-        column 62 of 128 and row 58 of 64: inside the table either way. The
-        wraps below are therefore defensive, not load-bearing.
+        column 62 of 128 and row 58 of 64: inside the table either way.
         """
         self.emit("/* ---- UI text in SCREEN space (text.to_window on the scrolling BAT) ---- */")
         self.emit("static uint8_t gbs_text_ui = 0;   /* a box/menu is routed to the screen */")
         self.emit("/* The scroll this frame will COMMIT: bkg.move only stores it and the")
         self.emit("   BXR/BYR write happens in vblank, so the live registers are last")
         self.emit("   frame's. The BAT is 128x64 entries (see the note above). */")
-        self.emit("static uint8_t gbs_ui_cx(uint8_t x) {")
-        self.emit("    if (gbs_text_ui) x = (uint8_t)((x + (gbs_bkg_x >> 3)) & 31);")
-        self.emit("    return x;")
+        self.emit("/* One character of UI text. conio's own entry (its font at tile $200,")
+        self.emit("   the text colour in the palette bits), at the cell the screen shows: base")
+        self.emit("   cell + scroll, columns 0..62 and rows 0..58 of the 128x64 BAT. */")
+        self.emit("static uint8_t gbs_ui_attr = 0;")
+        self.emit("static void gbs_ui_cell(uint8_t x, uint8_t y, char c) {")
+        self.emit("    if (!gbs_text_ui) { cputcxy(x, y, c); return; }")
+        self.emit("    if (!gbs_ui_attr) {")
+        self.emit("        gbs_ui_attr = textcolor(1);")
+        self.emit("        textcolor(gbs_ui_attr);")
+        self.emit("        gbs_ui_attr = (uint8_t)((gbs_ui_attr << 4) | 2);")
+        self.emit("    }")
+        self.emit("    y += gbs_bkg_y >> 3;")
+        self.emit("    x += gbs_bkg_x >> 3;")
+        self.emit("    gbs_vram_addr(((uint16_t)y << 7) + x);")
+        self.emit("    GBS_VDC_DL = (uint8_t)c;")
+        self.emit("    GBS_VDC_DH = gbs_ui_attr;")
         self.emit("}")
-        self.emit("static uint8_t gbs_ui_cy(uint8_t y) {")
-        self.emit("    if (gbs_text_ui) y = (uint8_t)((y + (gbs_bkg_y >> 3)) & 31);")
-        self.emit("    return y;")
+        self.emit("static void gbs_ui_puts(uint8_t x, uint8_t y, const char *s) {")
+        self.emit("    while (*s) { gbs_ui_cell(x, y, *s); ++x; ++s; }")
         self.emit("}")
 
-    def _cx(self, e, plain):
-        """A text COLUMN -> the cell to write.
+    def _puts(self, x, y, s):
+        """The C that prints the string `s` at a text cell: conio's cputs, or
+        the screen-space writer in a program that holds a box on the screen."""
+        if self._conio_ui_space:
+            return "gbs_ui_puts(%s, %s, %s);" % (x, y, s)
+        return "gotoxy(%s, %s); cputs(%s);" % (x, y, s)
 
-        Screen space while the UI mapping is live, otherwise `plain` - the
-        caller's HISTORICAL text, passed verbatim rather than re-derived. The
-        same rule `gbdk_text._ui_cell_x` records: re-deriving turns `r + j`
-        into `(uint8_t)(r + j)`, which is the same behaviour and pure churn,
-        and `fill_box_test` correctly fails it."""
-        return "gbs_ui_cx(%s)" % e if self._conio_ui_space else plain
-
-    def _cy(self, e, plain):
-        """A text ROW -> the cell to write (see `_cx`)."""
-        return "gbs_ui_cy(%s)" % e if self._conio_ui_space else plain
+    def _putc(self, x, y, c):
+        """The C that puts one character at a text cell (see `_puts`)."""
+        return "%s(%s, %s, %s);" % ("gbs_ui_cell" if self._conio_ui_space
+                                    else "cputcxy", x, y, c)
 
     def _emit_cc65_text_conio(self):
         """Text helpers for conio consoles (character-cell, e.g. PC Engine)."""
         if self._conio_ui_space:
             self._emit_conio_ui_space()
-        cx, cy = self._cx, self._cy
         self.emit("void gbs_print_string(uint8_t x, uint8_t y, const char *s) {")
         self.emit("    gbs_video_init();")
-        self.emit("    gotoxy(%s, %s); cputs(s);" % (cx("x", "x"), cy("y", "y")))
+        self.emit("    " + self._puts("x", "y", "s"))
         self.emit("}")
         self.emit("void gbs_print_number(uint8_t x, uint8_t y, uint16_t n) {")
         self.emit("    char buf[7];")
         self.emit("    gbs_video_init();")
         self.emit("    utoa(n, buf, 10);")
-        self.emit("    gotoxy(%s, %s); cputs(buf);" % (cx("x", "x"), cy("y", "y")))
+        self.emit("    " + self._puts("x", "y", "buf"))
         self.emit("}")
         replicate = self._conio_bat_replicas
         if replicate:
             self._emit_conio_bat_replicate()
         self.emit("void gbs_clear_area(uint8_t x, uint8_t y, uint8_t w, uint8_t h) {")
-        self.emit("    uint8_t j;")
+        ui = self._conio_ui_space
+        self.emit("    uint8_t %s;" % ("i, j" if ui else "j"))
         self.emit("    gbs_video_init();")
+        if ui:
+            self.emit("    if (gbs_text_ui) {")
+            self.emit("        for (j = 0; j < h; j++)")
+            self.emit("            for (i = 0; i < w; i++) gbs_ui_cell((uint8_t)(x + i), (uint8_t)(y + j), ' ');")
+            self.emit("        return;")
+            self.emit("    }")
         if replicate and getattr(self, 'view_used', False):
             # video.set_view (the letterbox): the margin clear reaches the BAT's
             # rows 28..31, because a centred room's TOP margin shows their
@@ -279,14 +301,11 @@ class Cc65TextMixin:
             # row) - so those rows are left to gbs_bat_replicate, which copies
             # the rect's first (cleared) cell into every cell and replica.
             self.emit("    for (j = 0; j < h; j++)")
-            self.emit("        if ((uint8_t)(y + j) < SCREEN_ROWS) cclearxy(%s, %s, w);"
-                      % (cx("x", "x"), cy("(uint8_t)(y + j)", "y + j")))
+            self.emit("        if ((uint8_t)(y + j) < SCREEN_ROWS) cclearxy(x, y + j, w);")
         else:
-            self.emit("    for (j = 0; j < h; j++) cclearxy(%s, %s, w);"
-                      % (cx("x", "x"), cy("(uint8_t)(y + j)", "y + j")))
+            self.emit("    for (j = 0; j < h; j++) cclearxy(x, y + j, w);")
         if replicate:
-            guard = "if (!gbs_text_ui) " if self._conio_ui_space else ""
-            self.emit("    %sgbs_bat_replicate(x, y, w, h);" % guard)
+            self.emit("    gbs_bat_replicate(x, y, w, h);")
         self.emit("}")
         if self.fill_box_used:
             self.emit("/* text.fill_box: the conio backend has no pixel primitives, so the box is")
@@ -296,23 +315,18 @@ class Cc65TextMixin:
             self.emit("void gbs_fill_box(uint8_t c, uint8_t r, uint8_t w, uint8_t h) {")
             self.emit("    uint8_t i, j;")
             self.emit("    gbs_video_init();")
-            self.emit("    for (j = 0; j < h; j++) cclearxy(%s, %s, w);"
-                      % (cx("c", "c"), cy("(uint8_t)(r + j)", "r + j")))
-            self.emit("    for (i = 0; i < w; i++) { cputcxy(%s, %s, '-'); cputcxy(%s, %s, '-'); }"
-                      % (cx("(uint8_t)(c + i)", "c + i"), cy("r", "r"),
-                         cx("(uint8_t)(c + i)", "c + i"),
-                         cy("(uint8_t)(r + h - 1)", "r + h - 1")))
-            self.emit("    for (j = 1; j + 1 < h; j++) { cputcxy(%s, %s, '|'); cputcxy(%s, %s, '|'); }"
-                      % (cx("c", "c"), cy("(uint8_t)(r + j)", "r + j"),
-                         cx("(uint8_t)(c + w - 1)", "c + w - 1"),
-                         cy("(uint8_t)(r + j)", "r + j")))
-            self.emit("    cputcxy(%s, %s, '+'); cputcxy(%s, %s, '+');"
-                      % (cx("c", "c"), cy("r", "r"),
-                         cx("(uint8_t)(c + w - 1)", "c + w - 1"), cy("r", "r")))
-            self.emit("    cputcxy(%s, %s, '+'); cputcxy(%s, %s, '+');"
-                      % (cx("c", "c"), cy("(uint8_t)(r + h - 1)", "r + h - 1"),
-                         cx("(uint8_t)(c + w - 1)", "c + w - 1"),
-                         cy("(uint8_t)(r + h - 1)", "r + h - 1")))
+            if ui:
+                self.emit("    gbs_clear_area(c, r, w, h);")
+            else:
+                self.emit("    for (j = 0; j < h; j++) cclearxy(c, r + j, w);")
+            put = self._putc
+            self.emit("    for (i = 0; i < w; i++) { %s %s }"
+                      % (put("c + i", "r", "'-'"), put("c + i", "r + h - 1", "'-'")))
+            self.emit("    for (j = 1; j + 1 < h; j++) { %s %s }"
+                      % (put("c", "r + j", "'|'"), put("c + w - 1", "r + j", "'|'")))
+            self.emit("    %s %s" % (put("c", "r", "'+'"), put("c + w - 1", "r", "'+'")))
+            self.emit("    %s %s" % (put("c", "r + h - 1", "'+'"),
+                                     put("c + w - 1", "r + h - 1", "'+'")))
             self.emit("}")
         # Custom font: no glyph-tile swap on the PCE conio backend -> no-ops.
         if self.font_set_used:

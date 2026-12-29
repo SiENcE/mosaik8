@@ -1810,11 +1810,19 @@ module "vm.actor" {
         var hs_r: i16
         var hs_b: i16
     }
-    function hit_scan(sx: i16, sy: i16, sw: i16, sh: i16, mask: u8) -> u8 {
-        hs_l = sx
-        hs_t = sy
-        hs_r = sx + sw
-        hs_b = sy + sh
+    --
+    -- The rectangle comes as its four EDGES, the form the caller holds and the
+    -- walk compares. It used to come as x, y, width, height, and sdcc-z80
+    -- compiled the two subtractions of the call wrongly: it kept the low byte
+    -- of `q_r - q_l` in L and then read the high byte THROUGH HL, so on the
+    -- SMS / Game Gear a shot's right edge was whatever lay at that address and
+    -- it flew through its target in one room and struck in the next (reported
+    -- 2026-12-28, hs_r = 211 * 256 + 74 for 74).
+    function hit_scan(sl: i16, st: i16, sr: i16, sb: i16, mask: u8) -> u8 {
+        hs_l = sl
+        hs_t = st
+        hs_r = sr
+        hs_b = sb
         var k: u8 = 0
         while k < n_live {
             var i: u8 = live[k]

@@ -341,6 +341,9 @@ def _ev_projectile(ev, cc):
     # emits nothing, so a program that never colours a shot is unchanged.
     if ev.get("palette") is not None:
         pre.append(("PROJ_PAL", [_u8(ev, "palette", 0)]))
+    # ...and whether a wall ends it.
+    if ev.get("walls"):
+        pre.append(("PROJ_WALL", []))
     if ev.get("angle") is not None:
         # ANGLE form (the reference engine's direction dial / angle variable / an atan2
         # aim): always expression-valued and always masked - see the ISA note.
@@ -395,6 +398,25 @@ def _ev_bkg_tile(ev, cc):
     if _is_expr(src):
         return [_rpn_instr(str(src), cc), ("BKG_TILE_E", [dst])]
     return [("BKG_TILE", [dst, _u8(ev, "src", 0)])]
+
+
+#: What `set_collision` can make of a cell, by name or by the layer's number.
+COLLISION_CELLS = {"free": 0, "solid": 1, "platform": 2}
+
+
+def _ev_set_collision(ev, cc):
+    """The cells of a rectangle become free, solid or a one-way platform until
+    the room is loaded again: a gate, a bridge, a wall that breaks. Tiles, like
+    the painted layer; the corner may be an expression."""
+    cell = ev.get("cell", 1)
+    cell = COLLISION_CELLS.get(str(cell).strip().lower(), cell)
+    if cell not in (0, 1, 2):
+        raise VmError("set_collision: cell must be free (0), solid (1) or "
+                      "platform (2), got %r" % ev.get("cell"))
+    size = [_u8(ev, k, 1) for k in ("w", "h")]
+    if 0 in size:
+        raise VmError("set_collision: w and h are at least 1")
+    return _rpn_seq([ev.get("x", 0), ev.get("y", 0)], cc) + [("COL_SET", size + [int(cell)])]
 
 
 def _song_idx(ev):
@@ -556,6 +578,14 @@ def _ev_set_state(ev, cc):
     sid = STATES[name]
     src = ev["expr"] if "expr" in ev else str(_i(ev, "value"))
     return [_rpn_instr(src, cc), ("SET_STATE", [sid])]
+
+
+def _ability(ev):
+    a = _i(ev, "ability", 1)
+    if not 0 <= a <= 2:
+        raise VmError("player_ability: ability must be 0 (run speed), 1 (air "
+                      "jumps) or 2 (wall slide), got %r" % a)
+    return a
 
 
 def _button_id(ev):
@@ -860,6 +890,12 @@ EVENTS = {
     "player_set_speed": lambda ev, cc: [
         _rpn_instr(str(max(1, _i(ev, "speed", 2))), cc),
         ("SET_STATE", [STATES["player_speed"]])],
+    # What a platform player can do, switched while the game runs (states
+    # 42..44): 0 run speed, 1 extra jumps in the air, 2 wall slide. -1 = the
+    # project's own number.
+    "player_ability": lambda ev, cc: [
+        _rpn_instr(str(ev.get("value", 1)), cc),
+        ("SET_STATE", [STATES["player_run_speed"] + _ability(ev)])],
     "player_set_anim_speed": lambda ev, cc: [
         _rpn_instr(str(_u8(ev, "speed", 15)), cc),
         ("SET_STATE", [STATES["player_anim_speed"]])],
@@ -987,6 +1023,7 @@ EVENTS = {
     # row by row.
     "overlay_show":    lambda ev, cc: [("OVERLAY_SHOW", [_u8(ev, "row", 0)])],
     "bkg_tile":        _ev_bkg_tile,
+    "set_collision":   _ev_set_collision,
     "palette_set":     _ev_palette_set,
     "overlay_hide":    lambda ev, cc: [("OVERLAY_SHOW", [18])],
     "overlay_move_to": lambda ev, cc: [("OVERLAY_MOVE_TO",

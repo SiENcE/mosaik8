@@ -10,7 +10,7 @@ except ImportError:  # pragma: no cover
 
 from ..loader import load_scripts
 from ..songs import load_song_defs
-from ..projio import _find_world, _project_sprite_pngs
+from ..projio import _find_world, _project_sprite_pngs, write_module
 from .config import (BKG_ROWS_SMSGG, BKG_TILES, _cells, _load_studio,
                      _targets_pce, _targets_smsgg, _target_screens, load_player_config,
                      load_pool_config)
@@ -149,6 +149,10 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     # camera (player.setup_tall_shmup), so it rides the roam plumbing: the
     # tile source, the stream seam and the no-paint load branch.
     tall_shmup = False
+    # ... and whether a PLATFORM room is taller than the background of a console
+    # it is built for: its rows stream the same way, under the follow camera
+    # (player.set_tall_platform).
+    tall_platform = False
     roam_rooms = False
     smsgg = _targets_smsgg(root)
     row_lim = BKG_ROWS_SMSGG if smsgg else BKG_TILES
@@ -167,12 +171,20 @@ def generate_rooms(root, out_path=None, world=None, base=None):
             # the new column or row). vm.player drives it with setup_roam.
             roam_rooms = True
             continue
+        if stype == "platform" and sh > row_lim:
+            # Both axes stream. A room of 29..32 rows does so on the SMS / Game
+            # Gear alone and keeps the column path elsewhere when it is wide,
+            # so such a room asks for both.
+            tall_platform = True
+            roam_rooms = True
+            if sh > BKG_TILES or sw <= BKG_TILES:
+                continue
         if sw <= BKG_TILES and sh <= BKG_TILES:
             # Only the SMS/GG row limit put this room in the loop, and its type
-            # has no 2D handler. It is not a NEW failure (a 29..32-row shmup or
-            # platform room has always drawn its bottom rows wrong there), so
-            # refusing it would break projects that build today; it stays out of
-            # scope and is reported by the converter instead.
+            # has no 2D handler. It is not a NEW failure (a 29..32-row shmup
+            # room has always drawn its bottom rows wrong there), so refusing
+            # it would break projects that build today; the build warns
+            # (`lints.short_backgrounds`).
             continue
         if sh > BKG_TILES and stype == "shmup":
             if sw > BKG_TILES:
@@ -188,10 +200,9 @@ def generate_rooms(root, out_path=None, world=None, base=None):
         if sh > BKG_TILES:
             raise VmError(
                 "scene %r is %dx%d, taller than the %d-tile hardware "
-                "background, and its type is %r: only a TOPDOWN, "
-                "POINT-AND-CLICK or SHMUP room streams rows (engine.scroll2d "
-                "via setup_roam / setup_tall_shmup); a %s room streams "
-                "COLUMNS only. Shrink the room, change its type, or write the "
+                "background, and its type is %r: only a TOPDOWN, PLATFORM, "
+                "POINT-AND-CLICK or SHMUP room streams rows "
+                "(engine.scroll2d); a %s room does not. Shrink the room, change its type, or write the "
                 "shell by hand and set [world] wide."
                 % (sc.get("name"), sw, sh, BKG_TILES, stype, stype))
         if stype not in ("platform", "shmup"):
@@ -313,6 +324,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
         "wide_rooms": wide_rooms,
         "wide_shmup": wide_shmup,
         "tall_shmup": tall_shmup,
+        "tall_platform": tall_platform,
         # [world] metatiles: the 2D streamer reads scenes.map_tile_rc (the
         # transpiler exports it under the same world fact).
         "metatiles": bool(w.get("metatiles")),
@@ -475,6 +487,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     uses_pvis = uses_curtain = uses_save = False
     uses_text_speed = False
     uses_tables = False
+    uses_cells = uses_oneway = uses_proj_wall = False
     save_build_id = 0
     scripts_seen = []
     try:
@@ -495,6 +508,15 @@ def generate_rooms(root, out_path=None, world=None, base=None):
             if _any_event(evs, lambda ev: (ev.get("event") == "projectile"
                                            and ev.get("palette") is not None)):
                 uses_proj_pal = True
+            if _any_event(evs, lambda ev: (ev.get("event") == "projectile"
+                                           and bool(ev.get("walls")))):
+                uses_proj_wall = True
+            if _uses(evs, ("set_collision",)):
+                uses_cells = True
+            if _any_event(evs, lambda ev: (
+                    ev.get("event") == "set_collision"
+                    and str(ev.get("cell")).strip().lower() in ("2", "platform"))):
+                uses_oneway = True
             if _uses(evs, ("projectile",)):
                 uses_proj = True
             if _uses(evs, ("set_player_hit",)):
@@ -545,6 +567,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
         uses_start_update = False
         uses_atan2 = uses_proj_angle = uses_proj_anim = False
         uses_proj_group = uses_proj_pal = False
+        uses_cells = uses_oneway = uses_proj_wall = False
         uses_consume = uses_pvis = uses_curtain = uses_save = False
         uses_text_speed = uses_tables = False
     # E10: a PINNED heap layout (scripts/heap.toml) promises compatible saves
@@ -630,6 +653,12 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     info["uses_proj_group"] = uses_proj_group
     # ...and one that names its sprite PALETTE wires PROJ_PAL the same way
     info["uses_proj_pal"] = uses_proj_pal
+    info["uses_proj_wall"] = uses_proj_wall
+    # `set_collision`: vm.solid's rectangles over the painted layer. One made a
+    # one-way platform needs that probe although no scene paints one.
+    info["uses_cells"] = uses_cells
+    if uses_oneway:
+        info["has_platform_cells"] = True
     # DATA-DRIVEN clips (Option X): wire vm.canim when the project has a clips
     # module. Meta size = the LARGEST animated sprite cell (the pool is uniform).
     clips_path = os.path.join(root, "src", "clips.mos")
@@ -1055,8 +1084,7 @@ def generate_rooms(root, out_path=None, world=None, base=None):
     from mosaik.hotmark import mark_hot
     text = mark_hot(text, "rooms", root)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_module(out_path, text)
     return out_path
 
 

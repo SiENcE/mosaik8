@@ -7,7 +7,7 @@ except ImportError:  # pragma: no cover
     toml = None
 
 from .loader import scripts_module_path
-from .projio import _project_sprite_pngs, _project_toml, _read_world_kinds
+from .projio import _project_sprite_pngs, _project_toml, _read_world_kinds, write_module
 
 
 # --------------------------------------------------------------------------
@@ -216,8 +216,7 @@ def generate_clips(root, out_path=None):
     from mosaik.hotmark import mark_hot
     src = mark_hot(src, "clips", root)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(src)
+    write_module(out_path, src)
     return out_path
 
 
